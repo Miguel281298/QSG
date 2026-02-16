@@ -1,19 +1,29 @@
 .btn-login {
     font-size: 18px;
     font-weight: bold;
-    border: none;
     padding: 10px;
 }
 
+/* Panel izquierdo verde */
+#sidePanel {
+    background-color: black;
+}
+
 .btn-opcion {
+    background-color: black;
     font-size: 18px;
     font-weight: bold;
+    color: white;
     border: none;
-    padding: 10px;
     background-color: transparent;
 }
 
 .btn-opcion:hover {
-    background-color: #000;
+    background-color: blac;
     border-radius: 8px;
+}
+
+/* Botón activo */
+.btn-opcion:checked {
+    background-color: #2b2b2b;
 }

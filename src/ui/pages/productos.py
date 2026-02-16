@@ -1,13 +1,11 @@
 from PyQt6.QtWidgets import (QApplication, QLabel, QWidget, QLineEdit, 
-                             QPushButton, QMessageBox, QCheckBox)
+                             QPushButton, QMessageBox, QCheckBox, QVBoxLayout)
 from PyQt6.QtGui import QFont, QPixmap
 from PyQt6.QtCore import Qt
 
 class Productos(QWidget):
     def __init__(self):
-        super().__init__()
-        self.initialize_ui()
-    
-    def initialize_ui(self):
-        self.setWindowTitle("Inventario - Quetzal Sport Gym")    
-        self.show()
+        super().__init__()  
+        layout = QVBoxLayout()
+        layout.addWidget(QLabel("Pantalla de Productos"))
+        self.setLayout(layout)

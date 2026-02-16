@@ -6,9 +6,7 @@ from PyQt6.QtCore import Qt
 
 class Miembros(QWidget):
     def __init__(self):
-        super().__init__()
-        self.initialize_ui()
-    
-    def initialize_ui(self):
-        self.setWindowTitle("Miembros - Quetzal Sport Gym")    
-        self.show()
+        super().__init__()  
+        layout = QVBoxLayout()
+        layout.addWidget(QLabel("Pantalla de Miembros"))
+        self.setLayout(layout)
