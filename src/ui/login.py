@@ -3,6 +3,7 @@ from PyQt6.QtWidgets import (QApplication, QLabel, QWidget, QLineEdit,
                              QPushButton, QMessageBox, QCheckBox)
 from PyQt6.QtGui import QFont, QPixmap
 from PyQt6.QtCore import Qt
+from dashboard import Dashboard
 
 class LoginWindow(QWidget):
     def __init__(self):
@@ -16,8 +17,6 @@ class LoginWindow(QWidget):
         self.show()
     
     def generate_form(self):
-        self.is_logged = False
-        
         self.label = QLabel(self)
         logo = QPixmap("/Users/miguel/Downloads/Entornos/QSG/resource/logo.png")
         self.label.setPixmap(logo.scaled(150, 80, Qt.AspectRatioMode.KeepAspectRatio, 
@@ -46,9 +45,35 @@ class LoginWindow(QWidget):
         self.check_password = QCheckBox("Ver Contraseña", self)
         self.check_password.move(120, 165)
         
+        self.check_password.toggled.connect(self.show_password)
+        
         login_button = QPushButton("Login", self)
         login_button.resize(120, 40)
         login_button.move(150, 200)
+        
+        login_button.clicked.connect(self.check_data)
+    
+    def show_password(self, clicked):
+        if clicked:
+            self.password_input.setEchoMode(QLineEdit.EchoMode.Normal)
+        else:
+            self.password_input.setEchoMode(QLineEdit.EchoMode.Password)
+            
+    def check_data(self):
+        user = self.user_input.text()
+        password = self.password_input.text()
+        
+        if user == "miguel" and password == "123":
+            QMessageBox.information(self, "Acceso correcto", "Bienvenido a QSG")
+            self.main_window()
+        else:
+            QMessageBox.warning(self, "Acceso denegado", "Usuario o contraseña incorrectos")
+
+    def main_window(self):
+        self.dashboard = Dashboard()
+        self.dashboard.showMaximized()
+        self.close()
+
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
