@@ -1,0 +1,19 @@
+.btn-login {
+    font-size: 18px;
+    font-weight: bold;
+    border: none;
+    padding: 10px;
+}
+
+.btn-opcion {
+    font-size: 18px;
+    font-weight: bold;
+    border: none;
+    padding: 10px;
+    background-color: transparent;
+}
+
+.btn-opcion:hover {
+    background-color: #000;
+    border-radius: 8px;
+}

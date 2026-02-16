@@ -4,6 +4,8 @@ from ui.login import LoginWindow
 
 def main():
     app = QApplication(sys.argv)
+    with open("src/styles.qss", "r") as file:
+            app.setStyleSheet(file.read())
 
     login = LoginWindow()
     login.show()

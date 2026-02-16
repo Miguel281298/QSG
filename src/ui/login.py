@@ -3,7 +3,7 @@ from PyQt6.QtWidgets import (QApplication, QLabel, QWidget, QLineEdit,
                              QPushButton, QMessageBox, QCheckBox)
 from PyQt6.QtGui import QFont, QPixmap
 from PyQt6.QtCore import Qt
-from dashboard import Dashboard
+from .pages.dashboard import Dashboard
 
 class LoginWindow(QWidget):
     def __init__(self):
@@ -18,7 +18,7 @@ class LoginWindow(QWidget):
     
     def generate_form(self):
         self.label = QLabel(self)
-        logo = QPixmap("/Users/miguel/Downloads/Entornos/QSG/resource/logo.png")
+        logo = QPixmap("resource/logo.png")
         self.label.setPixmap(logo.scaled(150, 80, Qt.AspectRatioMode.KeepAspectRatio, 
                                          Qt.TransformationMode.SmoothTransformation))
         self.label.move(140, 10)
@@ -48,6 +48,7 @@ class LoginWindow(QWidget):
         self.check_password.toggled.connect(self.show_password)
         
         login_button = QPushButton("Login", self)
+        login_button.setProperty("class", "btn-login")
         login_button.resize(120, 40)
         login_button.move(150, 200)
         

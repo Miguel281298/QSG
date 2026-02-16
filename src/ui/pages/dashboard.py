@@ -3,9 +3,9 @@ from PyQt6.QtWidgets import (QMainWindow, QWidget, QHBoxLayout,
 from PyQt6.QtGui import QIcon
 from PyQt6.QtCore import QSize, Qt
 
-from ventas import Ventas
-from miembros import Miembros
-from productos import Productos
+from .ventas import Ventas
+from .miembros import Miembros
+from .productos import Productos
 
 class Dashboard(QMainWindow):
     def __init__(self):
@@ -25,61 +25,25 @@ class Dashboard(QMainWindow):
         menu_layout.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
         
         self.btn_ventas = QToolButton()
+        self.btn_ventas.setProperty("class", "btn-opcion")
         self.btn_ventas.setText("Ventas")
-        self.btn_ventas.setIcon(QIcon("/Users/miguel/Downloads/Entornos/QSG/resource/ventas.ico"))
-        self.btn_ventas.setIconSize(QSize(100, 100))
+        self.btn_ventas.setIcon(QIcon("resource/ventas.ico"))
+        self.btn_ventas.setIconSize(QSize(100, 80))
         self.btn_ventas.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-        self.btn_ventas.setStyleSheet("""
-            QToolButton {
-                font-size: 18px;
-                font-weight: bold;
-                border: none;
-                padding: 10px;
-                background-color: transparent;
-            }
-            QToolButton:hover {
-                background-color: #000;
-                border-radius: 8px;
-            }
-        """)
         
         self.btn_miembros = QToolButton()
+        self.btn_miembros.setProperty("class", "btn-opcion")
         self.btn_miembros.setText("Miembros")
-        self.btn_miembros.setIcon(QIcon("/Users/miguel/Downloads/Entornos/QSG/resource/miembros.ico"))
-        self.btn_miembros.setIconSize(QSize(100, 100))
+        self.btn_miembros.setIcon(QIcon("resource/miembros.ico"))
+        self.btn_miembros.setIconSize(QSize(100, 80))
         self.btn_miembros.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-        self.btn_miembros.setStyleSheet("""
-            QToolButton {
-                font-size: 18px;
-                font-weight: bold;
-                border: none;
-                padding: 10px;
-                background-color: transparent;
-            }
-            QToolButton:hover {
-                background-color: #000;
-                border-radius: 8px;
-            }
-        """)
         
         self.btn_productos = QToolButton()
+        self.btn_productos.setProperty("class", "btn-opcion")
         self.btn_productos.setText("Productos")
-        self.btn_productos.setIcon(QIcon("/Users/miguel/Downloads/Entornos/QSG/resource/productos.ico"))
-        self.btn_productos.setIconSize(QSize(100, 100))
+        self.btn_productos.setIcon(QIcon("resource/productos.ico"))
+        self.btn_productos.setIconSize(QSize(100, 80))
         self.btn_productos.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-        self.btn_productos.setStyleSheet("""
-            QToolButton {
-                font-size: 18px;
-                font-weight: bold;
-                border: none;
-                padding: 10px;
-                background-color: transparent;
-            }
-            QToolButton:hover {
-                background-color: #000;
-                border-radius: 8px;
-            }
-        """)
 
         menu_layout.addWidget(self.btn_ventas)
         menu_layout.addWidget(self.btn_miembros)
