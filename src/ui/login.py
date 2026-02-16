@@ -63,7 +63,7 @@ class LoginWindow(QWidget):
         user = self.user_input.text()
         password = self.password_input.text()
         
-        if user == "miguel" and password == "123":
+        if user == "" and password == "":
             QMessageBox.information(self, "Acceso correcto", "Bienvenido a QSG")
             self.main_window()
         else:

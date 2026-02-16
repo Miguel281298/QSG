@@ -3,7 +3,7 @@ from PyQt6.QtWidgets import (QApplication, QLabel, QWidget, QLineEdit,
 from PyQt6.QtGui import QFont, QPixmap
 from PyQt6.QtCore import Qt
 
-class Inventario(QWidget):
+class Productos(QWidget):
     def __init__(self):
         super().__init__()
         self.initialize_ui()
