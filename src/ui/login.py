@@ -1,0 +1,57 @@
+import sys
+from PyQt6.QtWidgets import (QApplication, QLabel, QWidget, QLineEdit, 
+                             QPushButton, QMessageBox, QCheckBox)
+from PyQt6.QtGui import QFont, QPixmap
+from PyQt6.QtCore import Qt
+
+class LoginWindow(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.initialize_ui()
+    
+    def initialize_ui(self):
+        self.setFixedSize(400, 250)
+        self.setWindowTitle("Quetzal Sport Gym")
+        self.generate_form()
+        self.show()
+    
+    def generate_form(self):
+        self.is_logged = False
+        
+        self.label = QLabel(self)
+        logo = QPixmap("/Users/miguel/Downloads/Entornos/QSG/resource/logo.png")
+        self.label.setPixmap(logo.scaled(150, 80, Qt.AspectRatioMode.KeepAspectRatio, 
+                                         Qt.TransformationMode.SmoothTransformation))
+        self.label.move(140, 10)
+        
+        user_label = QLabel("Usuario:", self)
+        user_label.setFont(QFont('Arial', 20))
+        user_label.move(20, 100)
+        
+        self.user_input = QLineEdit(self)
+        self.user_input.resize(250, 30)
+        self.user_input.setFont(QFont('Arial', 20))
+        self.user_input.move(120, 98)
+        
+        password_label = QLabel("Password:", self)
+        password_label.setFont(QFont('Arial', 20))
+        password_label.move(20, 135)
+        
+        self.password_input = QLineEdit(self)
+        self.password_input.resize(250, 30)
+        self.password_input.setFont(QFont('Arial', 20))
+        self.password_input.move(120, 133)
+        self.password_input.setEchoMode(QLineEdit.EchoMode.Password)
+        
+        self.check_password = QCheckBox("Ver Contraseña", self)
+        self.check_password.move(120, 165)
+        
+        login_button = QPushButton("Login", self)
+        login_button.resize(120, 40)
+        login_button.move(150, 200)
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    ventana = LoginWindow()
+    sys.exit(app.exec()) # Liberar recursos al cerrar aplicacion
+    
