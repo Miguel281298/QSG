@@ -1,16 +1,22 @@
-.btn-login {
-    font-size: 18px;
+.btn-login, .btn-register {
+    font-size: 20px;
     font-weight: bold;
     padding: 10px;
+    border-radius: 15px;
+    background-color: #0064ce;
 }
 
-/* Panel izquierdo verde */
+.btn-login:hover, .btn-register:hover {
+    font-size: 23px;
+    background-color: #298ffb;
+}
+
 #sidePanel {
-    background-color: black;
+    background-color: #aa1b1b;
 }
 
 .btn-opcion {
-    background-color: black;
+    /* background-color: violet; */
     font-size: 18px;
     font-weight: bold;
     color: white;
@@ -19,11 +25,33 @@
 }
 
 .btn-opcion:hover {
-    background-color: blac;
+    background-color: #cfb911;
     border-radius: 8px;
 }
 
-/* Botón activo */
 .btn-opcion:checked {
-    background-color: #2b2b2b;
+    background-color: #2ea247;
+}
+
+.label-title {
+    font-size: 30px;
+    color: white;
+    padding: 5px;
+    font-weight: bold;
+}
+
+.label-form {
+    font-weight: bold;
+}
+
+.label-form, .input-form {
+    font-size: 18px;
+    color: white;
+    padding: 5px;
+}
+
+QComboBox[class="input-form"], QSpinBox[class="input-form"] {
+    padding: 5px;
+    font-size: 18px;
+    min-height: 36px
 }
