@@ -16,7 +16,6 @@
 }
 
 .btn-opcion {
-    /* background-color: violet; */
     font-size: 18px;
     font-weight: bold;
     color: white;
@@ -45,13 +44,37 @@
 }
 
 .label-form, .input-form {
-    font-size: 18px;
+    font-size: 20px;
     color: white;
     padding: 5px;
 }
 
-QComboBox[class="input-form"], QSpinBox[class="input-form"] {
-    padding: 5px;
-    font-size: 18px;
-    min-height: 36px
+QComboBox {
+    border: 1px solid #333;
+    border-radius: 4px;
+    background-color: #1e1e1e;
+}
+
+QComboBox::drop-down { /* Botón de la flecha del ComboBox */
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: 20px;
+    border-left: 1px solid #333;
+    background-color: #0064ce;
+}
+
+QComboBox::down-arrow { /* Icono de la flecha */
+    image: url(resource/flecha.png);
+    width: 20px;
+    height: 20px;
+}
+
+QSpinBox::up-button, QSpinBox::down-button {
+    width: 0px;
+    border: none;
+    background: transparent;
+}
+
+QSpinBox {
+    border: solid #2a2a2a 1px;
 }

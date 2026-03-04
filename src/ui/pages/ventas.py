@@ -18,14 +18,16 @@ class Ventas(QWidget):
         layout_form = QVBoxLayout()
         layout_form.setAlignment(Qt.AlignmentFlag.AlignTop)
         
+        # Title of membership section
         membresia_section = QLabel("Membresias", self)
         membresia_section.setAlignment(Qt.AlignmentFlag.AlignCenter)
         membresia_section.setProperty("class", "label-title")
         
-        register_label = QLabel("Matricula", self)
-        register_label.setFixedWidth(90)
-        register_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        register_label.setProperty("class", "label-form")
+        # Members Data
+        id_user_label = QLabel("Matricula", self)
+        id_user_label.setFixedWidth(90)
+        id_user_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        id_user_label.setProperty("class", "label-form")
         
         user_name_label = QLabel("Nombre", self)
         user_name_label.setMaximumWidth(200)
@@ -47,74 +49,63 @@ class Ventas(QWidget):
         total_1_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         total_1_label.setProperty("class", "label-form")
         
-        register_input = QLineEdit(self)
-        register_input.setValidator(QIntValidator(0, 9999, self))
-        register_input.setPlaceholderText("Matricula")
-        register_input.setFixedWidth(90)
-        register_input.setProperty("class", "input-form")
+        self.member_fields = {
+            "id_user": QLineEdit(self),
+            "user_name": QLineEdit(self),
+            "user_lastname": QLineEdit(self),
+            "service": QLineEdit(self),
+            "total": QLineEdit(self)
+        }
         
-        user_name_input = QLineEdit(self)
-        user_name_input.setReadOnly(True)
-        user_name_input.setMaximumWidth(200)
-        user_name_input.setProperty("class", "input-form")
+        for fiel in self.member_fields.values():
+            fiel.setProperty("class", "input-form")
         
-        user_lastname_input = QLineEdit(self)
-        user_lastname_input.setReadOnly(True)
-        user_lastname_input.setMaximumWidth(200)
-        user_lastname_input.setProperty("class", "input-form")
+        self.member_fields["id_user"].setValidator(QIntValidator(0, 9999, self))
+        self.member_fields["id_user"].setPlaceholderText("Matricula")
+        self.member_fields["id_user"].setFixedWidth(100)
+        self.member_fields["id_user"].editingFinished.connect(self.register_membership_payment)
         
-        service_input = QLineEdit(self)
-        service_input.setReadOnly(True)
-        service_input.setMaximumWidth(200)
-        service_input.setProperty("class", "input-form")
+        for key in ["user_name", "user_lastname", "service", "total"]:
+            self.member_fields[key].setReadOnly(True)
+            self.member_fields[key].setMaximumWidth(200)
         
-        total_1_input = QLineEdit(self)
-        total_1_input.setReadOnly(True)
-        total_1_input.setMaximumWidth(200)
-        total_1_input.setProperty("class", "input-form")
-        
-        register_1_button = QPushButton("Registrar Pago", self)
-        register_1_button.setFixedWidth(175)
-        register_1_button.setProperty("class", "btn-register")
-        register_1_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.button_membership_payment = QPushButton("Registrar Pago", self)
+        self.button_membership_payment.setFixedWidth(175)
+        self.button_membership_payment.setProperty("class", "btn-register")
+        self.button_membership_payment.setCursor(Qt.CursorShape.PointingHandCursor)
+        """Agregar conexión con el botón"""
         
         title_layout_1 = QHBoxLayout()
-        title_layout_2 = QHBoxLayout()
         v_layout_1 = QHBoxLayout()
         v_layout_2 = QHBoxLayout()
-        v_layout_3 = QHBoxLayout()
-        v_layout_4 = QHBoxLayout()
         
         title_layout_1.addWidget(membresia_section)
         
-        v_layout_1.addWidget(register_label)
+        v_layout_1.addWidget(id_user_label)
         v_layout_1.addWidget(user_name_label)
         v_layout_1.addWidget(user_lastname_label)
         v_layout_1.addWidget(service_label)
         v_layout_1.addWidget(total_1_label)
         
-        v_layout_2.addWidget(register_input)
-        v_layout_2.addWidget(user_name_input)
-        v_layout_2.addWidget(user_lastname_input)
-        v_layout_2.addWidget(service_input)
-        v_layout_2.addWidget(total_1_input)
+        v_layout_2.addWidget(self.member_fields["id_user"])
+        v_layout_2.addWidget(self.member_fields["user_name"])
+        v_layout_2.addWidget(self.member_fields["user_lastname"])
+        v_layout_2.addWidget(self.member_fields["service"])
+        v_layout_2.addWidget(self.member_fields["total"])
         
         layout_form.addLayout(title_layout_1)
         layout_form.addLayout(v_layout_1)
         layout_form.addLayout(v_layout_2)
-        layout_form.addWidget(register_1_button)
+        layout_form.addWidget(self.button_membership_payment)
         
+        # Title of products section
         products_section = QLabel("Productos", self)
         products_section.setAlignment(Qt.AlignmentFlag.AlignCenter)
         products_section.setProperty("class", "label-title")
         
-        self.setLayout(layout_form)
-        #register_1_button.clicked.connect(self.register_1)
-        
-        
-        
+        # Products Data
         products_label = QLabel("Productos", self)
-        products_label.setFixedWidth(250)
+        products_label.setFixedWidth(300)
         products_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         products_label.setProperty("class", "label-form")
         
@@ -134,39 +125,42 @@ class Ventas(QWidget):
         quantity_label.setProperty("class", "label-form")
         
         total_2_label = QLabel("Total", self)
-        total_2_label.setMaximumWidth(200)
+        total_2_label.setMaximumWidth(147)
         total_2_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         total_2_label.setProperty("class", "label-form")
         
-        products_input = QComboBox(self)
-        products_input.addItems(["Producto 1", "Producto 2", "Producto 3"])  # Ejemplo de productos
-        products_input.setPlaceholderText("Seleccionar producto")
-        products_input.setFixedWidth(250)
-        products_input.setProperty("class", "input-form")
+        self.product_fields = {
+            "selector": QComboBox(self),
+            "price": QLineEdit(self),
+            "stock": QLineEdit(self),
+            "quantity": QSpinBox(self),
+            "total": QLineEdit(self)
+        }
         
-        price_input = QLineEdit(self)
-        price_input.setReadOnly(True)
-        price_input.setMaximumWidth(147)
-        price_input.setProperty("class", "input-form")
+        for field in self.product_fields.values():
+            field.setProperty("class", "input-form")
         
-        stock_input = QLineEdit(self)
-        stock_input.setReadOnly(True)
-        stock_input.setMaximumWidth(147)
-        stock_input.setProperty("class", "input-form")
+        self.product_fields["selector"].addItems(["Seleccionar producto", "Producto 1", "Producto 2", "Producto 3"])  # Ejemplo de productos
+        self.product_fields["selector"].setCurrentIndex(0)
+        self.product_fields["selector"].setFixedWidth(300)
         
-        quantity_input = QSpinBox(self)
-        quantity_input.setMaximumWidth(147)
-        quantity_input.setProperty("class", "input-form")
+        for key in ["price", "stock", "total"]:
+            self.product_fields[key].setReadOnly(True)
+            
+        for key in ["price", "stock", "quantity", "total"]:
+            self.product_fields[key].setMaximumWidth(147)
         
-        total_2_input = QLineEdit(self)
-        total_2_input.setReadOnly(True)
-        total_2_input.setMaximumWidth(200)
-        total_2_input.setProperty("class", "input-form")
+        self.product_fields["price"].setText("$ 5000.00")
         
         register_2_button = QPushButton("Registrar Pago", self)
         register_2_button.setFixedWidth(175)
         register_2_button.setProperty("class", "btn-register")
         register_2_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        """Agregar conexión con el botón"""
+        
+        title_layout_2 = QHBoxLayout()
+        v_layout_3 = QHBoxLayout()
+        v_layout_4 = QHBoxLayout()
         
         title_layout_2.addWidget(products_section)
         
@@ -176,20 +170,25 @@ class Ventas(QWidget):
         v_layout_3.addWidget(quantity_label)
         v_layout_3.addWidget(total_2_label)
         
-        v_layout_4.addWidget(products_input)
-        v_layout_4.addWidget(price_input)
-        v_layout_4.addWidget(stock_input)
-        v_layout_4.addWidget(quantity_input)
-        v_layout_4.addWidget(total_2_input)
+        v_layout_4.addWidget(self.product_fields["selector"])
+        v_layout_4.addWidget(self.product_fields["price"])
+        v_layout_4.addWidget(self.product_fields["stock"])
+        v_layout_4.addWidget(self.product_fields["quantity"])
+        v_layout_4.addWidget(self.product_fields["total"])
         
         layout_form.addLayout(title_layout_2)
         layout_form.addLayout(v_layout_3)
         layout_form.addLayout(v_layout_4)
-        
         layout_form.addWidget(register_2_button)
         
         self.setLayout(layout_form)
-        #register_2_button.clicked.connect(self.register_2)
+        
+    def register_membership_payment(self):
+        if self.member_fields["id_user"].text() == "1234":  # Ejemplo de matrícula válida
+            self.member_fields["user_name"].setText("Juan")
+            self.member_fields["user_lastname"].setText("Pérez")
+            self.member_fields["service"].setText("General")
+            self.member_fields["total"].setText("$ 1200.00")
         
 if __name__ == "__main__":
     app = QApplication(sys.argv)
