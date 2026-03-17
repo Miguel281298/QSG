@@ -12,7 +12,7 @@ class Ventas(QWidget):
             self.setStyleSheet(file.read())
         
         self.membership_config = {
-            "user_id": {"label": "Matricula", "widget": QLineEdit},
+            "user_id": {"label": "Matricula", "widget": QLineEdit, "placeholder": "Ingrese matrícula"},
             "name": {"label": "Nombre", "widget": QLineEdit, "readonly": True},
             "lastname": {"label": "Apellido", "widget": QLineEdit, "readonly": True},
             "service": {"label": "Servicio", "widget": QLineEdit, "readonly": True},
@@ -68,7 +68,7 @@ class Ventas(QWidget):
         total_layout = QHBoxLayout()
         total_layout.setAlignment(Qt.AlignmentFlag.AlignHorizontal_Mask)
         
-        self.btn_cut = QPushButton("Hacer corte")
+        self.btn_cut = QPushButton("Hacer Corte")
         self.btn_cut.setProperty("class", "btn-register")
         
         self.label_total = QLabel("Total: $10000.00")
@@ -98,6 +98,9 @@ class Ventas(QWidget):
         for key, field in config.items():
             widget = field["widget"]()
             widget.setProperty("class", "input-form")
+            
+            if field.get("placeholder"):
+                widget.setPlaceholderText(field["placeholder"])
 
             if field.get("readonly"):
                 widget.setReadOnly(True)
@@ -107,7 +110,7 @@ class Ventas(QWidget):
             if field.get("full_row"):
 
                 grid.addWidget(widget, row, 0, 1, 2)
-                widget.addItems(["Seleccionar producto", "Producto 1", "Producto 2","Producto 3"])
+                widget.addItems(["----- Seleccionar producto -----", "Producto 1", "Producto 2","Producto 3"])
             else:
                 label = QLabel(field["label"])
                 label.setProperty("class", "label-form")

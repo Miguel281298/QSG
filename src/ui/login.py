@@ -1,7 +1,7 @@
 import sys
 from PyQt6.QtWidgets import (QApplication, QVBoxLayout, QGridLayout, QLabel, QWidget, 
                              QLineEdit, QPushButton, QMessageBox, QCheckBox)
-from PyQt6.QtGui import QFont, QPixmap
+from PyQt6.QtGui import QPixmap
 from PyQt6.QtCore import Qt
 from .pages.dashboard import Dashboard
 
@@ -11,7 +11,7 @@ class LoginWindow(QWidget):
         self.initialize_ui()
 
     def initialize_ui(self):
-        self.setFixedSize(450, 300)
+        self.setFixedSize(400, 275)
         self.setWindowTitle("Quetzal Sport Gym")
         self.generate_form()
         self.show()
@@ -21,7 +21,7 @@ class LoginWindow(QWidget):
         main_layout.setContentsMargins(30, 0, 30, 0)
         main_layout.setSpacing(10)
 
-        main_layout.addStretch()
+        # main_layout.addStretch()
 
         self.label = QLabel(self)
         logo = QPixmap("resource/logo.png")
@@ -30,23 +30,22 @@ class LoginWindow(QWidget):
         self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         user_label = QLabel("Usuario:", self)
-
-        user_label.setFont(QFont('Arial', 20))
+        user_label.setProperty("class", "label_login")
 
         self.user_input = QLineEdit(self)
-        self.user_input.setFont(QFont('Arial', 16))
+        self.user_input.setProperty("class", "input_login")
         self.user_input.setPlaceholderText("Ingrese usuario")
 
         password_label = QLabel("Password:", self)
-        password_label.setFont(QFont('Arial', 20))
+        password_label.setProperty("class", "label_login")
 
         self.password_input = QLineEdit(self)
-        self.password_input.setFont(QFont('Arial', 16))
+        self.password_input.setProperty("class", "input_login")
         self.password_input.setPlaceholderText("Ingrese contraseña")
         self.password_input.setEchoMode(QLineEdit.EchoMode.Password)
 
         self.check_password = QCheckBox("Ver Contraseña", self)
-        self.check_password.setFont(QFont('Arial', 12))
+        self.check_password.setProperty("class", "label_checkbox")
         self.check_password.toggled.connect(self.show_password)
 
         login_button = QPushButton("Login", self)

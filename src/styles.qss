@@ -1,3 +1,10 @@
+.label_login, .input_login,
+.label-form, .input-form {
+    font-size: 20px;
+    color: white;
+    padding: 5px;
+}
+
 .btn-login, .btn-register {
     font-size: 20px;
     font-weight: bold;
@@ -9,6 +16,10 @@
 .btn-login:hover, .btn-register:hover {
     font-size: 23px;
     background-color: #298ffb;
+}
+
+.btn-login {
+    margin-top: 10px
 }
 
 .btn-register {
@@ -36,6 +47,10 @@
     background-color: #2ea247;
 }
 
+.label_checkbox {
+    font-size: 16px;
+}
+
 .label-title {
     font-size: 30px;
     color: white;
@@ -45,12 +60,6 @@
 
 .label-form {
     font-weight: bold;
-}
-
-.label-form, .input-form {
-    font-size: 20px;
-    color: white;
-    padding: 5px;
 }
 
 QFrame#membership_frame, 
@@ -70,15 +79,15 @@ QComboBox {
 QComboBox::drop-down { /* Botón de la flecha del ComboBox */
     subcontrol-origin: padding;
     subcontrol-position: top right;
-    width: 20px;
+    width: 30px;
     border-left: 1px solid #333;
     background-color: #0064ce;
 }
 
 QComboBox::down-arrow { /* Icono de la flecha */
     image: url(resource/down_arrow.png);
-    width: 20px;
-    height: 20px;
+    width: 30px;
+    height: 25px;
 }
 
 QSpinBox {
@@ -86,21 +95,26 @@ QSpinBox {
 }
 
 QSpinBox::up-button, QSpinBox::down-button {
-    width: 20px;
-    font-size: 20px;
+    width: 30px;
     background-color: #0064ce;
+}
+
+QComboBox::drop-down:hover,
+QSpinBox::up-button:hover, 
+QSpinBox::down-button:hover {
+    background-color: #298ffb;
 }
 
 QSpinBox::up-arrow {
     image: url(resource/up_arrow.png);
-    width: 20px;
-    height: 20px;
+    width: 30px;
+    height: 25px;
 }
 
 QSpinBox::down-arrow {
     image: url(resource/down_arrow.png);
-    width: 20px;
-    height: 20px;
+    width: 30px;
+    height: 25px;
 }
 
 QTableWidget {
@@ -114,4 +128,5 @@ QHeaderView::section {
 
 QLineEdit, QComboBox, QSpinBox {
     background-color: #393939;
+    border-radius: 10px;
 }
