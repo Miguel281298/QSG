@@ -76,19 +76,31 @@ QComboBox::drop-down { /* Botón de la flecha del ComboBox */
 }
 
 QComboBox::down-arrow { /* Icono de la flecha */
-    image: url(resource/flecha.png);
+    image: url(resource/down_arrow.png);
     width: 20px;
     height: 20px;
 }
 
-QSpinBox::up-button, QSpinBox::down-button {
-    width: 0px;
-    border: none;
-    background: transparent;
+QSpinBox {
+    border-radius: 4px;
 }
 
-QSpinBox {
-    border: solid #2a2a2a 1px;
+QSpinBox::up-button, QSpinBox::down-button {
+    width: 20px;
+    font-size: 20px;
+    background-color: #0064ce;
+}
+
+QSpinBox::up-arrow {
+    image: url(resource/up_arrow.png);
+    width: 20px;
+    height: 20px;
+}
+
+QSpinBox::down-arrow {
+    image: url(resource/down_arrow.png);
+    width: 20px;
+    height: 20px;
 }
 
 QTableWidget {
@@ -98,4 +110,8 @@ QTableWidget {
 QHeaderView::section {
     font-size: 20px;
     font-weight: bold;
+}
+
+QLineEdit, QComboBox, QSpinBox {
+    background-color: #393939;
 }
