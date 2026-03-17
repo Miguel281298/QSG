@@ -11,8 +11,12 @@
     background-color: #298ffb;
 }
 
+.btn-register {
+    width: 200px;
+}
+
 #sidePanel {
-    background-color: #aa1b1b;
+    background-color: #000;
 }
 
 .btn-opcion {
@@ -49,6 +53,14 @@
     padding: 5px;
 }
 
+QFrame#membership_frame, 
+QFrame#products_frame {
+    background-color: #1e1e1e;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #2e2e2e;
+}
+
 QComboBox {
     border: 1px solid #333;
     border-radius: 4px;
@@ -77,4 +89,13 @@ QSpinBox::up-button, QSpinBox::down-button {
 
 QSpinBox {
     border: solid #2a2a2a 1px;
+}
+
+QTableWidget {
+    font-size: 20px;
+}
+
+QHeaderView::section {
+    font-size: 20px;
+    font-weight: bold;
 }
