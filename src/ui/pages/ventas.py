@@ -10,35 +10,35 @@ class Ventas(QWidget):
         super().__init__()
         with open("src/styles.qss", "r") as file:
             self.setStyleSheet(file.read())
-        
+
         self.membership_config = {
             "user_id": {"label": "Matricula", "widget": QLineEdit, "placeholder": "Ingrese matrícula"},
-            "name": {"label": "Nombre", "widget": QLineEdit, "readonly": True},
-            "lastname": {"label": "Apellido", "widget": QLineEdit, "readonly": True},
-            "service": {"label": "Servicio", "widget": QLineEdit, "readonly": True},
-            "total": {"label": "Total", "widget": QLineEdit, "readonly": True},
+            "name": {"label": "Nombre", "widget": QLineEdit, "readonly": True, "placeholder": "Nombre"},
+            "lastname": {"label": "Apellido", "widget": QLineEdit, "readonly": True, "placeholder": "Apellido"},
+            "service": {"label": "Servicio", "widget": QLineEdit, "readonly": True, "placeholder": "Tipo de Servicio"},
+            "total": {"label": "Total", "widget": QLineEdit, "readonly": True, "placeholder": "$"}
         }
 
         self.product_config = {
             "product": {"widget": QComboBox, "full_row": True},
-            "price": {"label": "Precio", "widget": QLineEdit, "readonly": True},
-            "stock": {"label": "Stock", "widget": QLineEdit, "readonly": True},
+            "price": {"label": "Precio", "widget": QLineEdit, "readonly": True, "placeholder": "$ 0.00"},
+            "stock": {"label": "Stock", "widget": QLineEdit, "readonly": True, "placeholder": "0"},
             "quantity": {"label": "Piezas", "widget": QSpinBox},
-            "total": {"label": "Total", "widget": QLineEdit, "readonly": True},
+            "total": {"label": "Total", "widget": QLineEdit, "readonly": True, "placeholder": "$"}
         }
 
         self.membership_fields = {}
         self.product_fields = {} 
-        
+
         self.initialize_ui()
         self.show()
-        
+
     def initialize_ui(self):
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(150, 30, 150, 50)
-        # main_layout.setSpacing(10)
+        main_layout.setSpacing(20)
         panels_layout = QHBoxLayout()
-        # panels_layout.setSpacing(50)
+        panels_layout.setSpacing(50)
 
         panels_layout.addWidget(self.create_section("Membresías",
                                                     "membership_frame",
@@ -50,12 +50,12 @@ class Ventas(QWidget):
                                                     self.product_config,
                                                     self.product_fields,
                                                     "Registrar Venta"))
-        
+
         self.configure_membership_logic()
         self.configure_product_logic()
 
         main_layout.addLayout(panels_layout)
-        
+
         table_section = QVBoxLayout()
 
         table_title = QLabel("Ventas Diarias")
@@ -66,23 +66,23 @@ class Ventas(QWidget):
         table_section.addWidget(self.create_sales_table())
 
         main_layout.addLayout(table_section)
-        
+
         total_layout = QHBoxLayout()
         total_layout.setAlignment(Qt.AlignmentFlag.AlignHorizontal_Mask)
-        
+
         self.btn_cut = QPushButton("Hacer Corte")
         self.btn_cut.setProperty("class", "btn-register")
-        
+
         self.label_total = QLabel("Total: $10000.00")
         self.label_total.setProperty("class", "label-form")
-        
+
         total_layout.addWidget(self.btn_cut)
         total_layout.addWidget(self.label_total)
-        
+
         main_layout.addLayout(total_layout)
-    
+
         self.setLayout(main_layout)
-        
+
     def create_section(self, title_section, frame_name, config, fields_dict, button_text):
         frame = QFrame()
         frame.setObjectName(frame_name)
@@ -101,7 +101,7 @@ class Ventas(QWidget):
         for key, field in config.items():
             widget = field["widget"]()
             widget.setProperty("class", "input-form")
-            
+
             if field.get("placeholder"):
                 widget.setPlaceholderText(field["placeholder"])
 
@@ -114,6 +114,7 @@ class Ventas(QWidget):
 
                 grid.addWidget(widget, row, 0, 1, 2)
                 widget.addItems(["----- Seleccionar producto -----", "Producto 1", "Producto 2","Producto 3"])
+                widget.setStyleSheet("QAbstractItemView::item:hover { background-color: #298ffb; }")
             else:
                 label = QLabel(field["label"])
                 label.setProperty("class", "label-form")
@@ -132,7 +133,7 @@ class Ventas(QWidget):
 
         frame.setLayout(layout)
         return frame
-    
+
     def create_sales_table(self):
         table = QTableWidget()
         table.setColumnCount(4)
@@ -149,7 +150,7 @@ class Ventas(QWidget):
 
         table.verticalHeader().setDefaultSectionSize(32)
         table.setFixedHeight(300)
-        
+
         row = table.rowCount()
         table.insertRow(row)
 
@@ -159,23 +160,29 @@ class Ventas(QWidget):
         table.setItem(row, 3, QTableWidgetItem("$400"))
 
         return table
-    
+
     def configure_membership_logic(self):
         self.membership_fields["user_id"].editingFinished.connect(self.register_membership_payment)
-    
+
     def configure_product_logic(self):
         pass
-    
+
     def register_membership_payment(self):
         if self.membership_fields["user_id"].text() == "1234":  # Ejemplo de matrícula válida
             self.membership_fields["name"].setText("Juan")
             self.membership_fields["lastname"].setText("Pérez")
             self.membership_fields["service"].setText("General")
             self.membership_fields["total"].setText("$ 1200.00")
-    
+
+        if self.membership_fields["user_id"].text() == "":  # Matrícula válida
+            self.membership_fields["name"].setText("")
+            self.membership_fields["lastname"].setText("")
+            self.membership_fields["service"].setText("")
+            self.membership_fields["total"].setText("")
+
     def register_products_payment(self):
         pass
-        
+
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     ventas = Ventas()

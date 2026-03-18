@@ -61,6 +61,17 @@ QPushButton:hover {
     width: 200px;
 }
 
+.label_checkbox::indicator {
+    background-color: #fff;
+}
+
+.label_checkbox::indicator:checked {
+    background-color: #0064ce;
+    image: url(resource/down_arrow.png);
+    width: 16px;
+    height: 16px;
+}
+
 /* Side Panel */
 #sidePanel {
     background-color: #eaeaea;
