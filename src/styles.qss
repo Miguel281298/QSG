@@ -1,108 +1,131 @@
-.label_login, .input_login,
-.label-form, .input-form {
-    font-size: 20px;
-    color: white;
-    padding: 5px;
+/* Global */
+QWidget {
+    background-color: #f2f2f2;
+    color: #222;
+    font-family: Arial;
 }
 
-.btn-login, .btn-register {
+/* Labels */
+QLabel {
+    color: #222;
+    border: none;
+    background: transparent;
+}
+
+.label_login, .label-form {
     font-size: 20px;
     font-weight: bold;
-    padding: 10px;
-    border-radius: 15px;
-    background-color: #0064ce;
 }
 
-.btn-login:hover, .btn-register:hover {
-    font-size: 23px;
+.label_checkbox {
+    font-size: 16px;
+    color: #222;
+}
+
+.label-title {
+    font-size: 30px;
+    font-weight: bold;
+    color: #111;
+}
+
+/* Inputs */
+QLineEdit, QComboBox, QSpinBox {
+    background-color: #f9f9f9;
+    color: #222;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    padding: 5px;
+    font-size: 18px;
+}
+
+/* Buttons */
+QPushButton {
+    background-color: #0064ce;
+    color: white;
+    border-radius: 10px;
+    padding: 8px;
+    font-weight: bold;
+    font-size: 20px;
+}
+
+QPushButton:hover {
     background-color: #298ffb;
+    font-size: 25px;
 }
 
 .btn-login {
-    margin-top: 10px
+    margin-top: 10px;
 }
 
 .btn-register {
     width: 200px;
 }
 
+/* Side Panel */
 #sidePanel {
-    background-color: #000;
+    background-color: #eaeaea;
 }
 
+/* Botones del menú */
 .btn-opcion {
     font-size: 18px;
     font-weight: bold;
-    color: white;
+    color: #222;
     border: none;
     background-color: transparent;
 }
 
 .btn-opcion:hover {
-    background-color: #cfb911;
+    background-color: #cfcfcf;
     border-radius: 8px;
 }
 
 .btn-opcion:checked {
-    background-color: #2ea247;
+    background-color: #bcd7ff;
 }
 
-.label_checkbox {
-    font-size: 16px;
-}
-
-.label-title {
-    font-size: 30px;
-    color: white;
-    padding: 5px;
-    font-weight: bold;
-}
-
-.label-form {
-    font-weight: bold;
-}
-
+/* Frames */
 QFrame#membership_frame, 
 QFrame#products_frame {
-    background-color: #1e1e1e;
-    border-radius: 12px;
+    background-color: #ffffff;
+    border-radius: 20px;
+    border: 1px solid #ddd;
     padding: 20px;
-    border: 1px solid #2e2e2e;
 }
 
+/* Combobox */
 QComboBox {
-    border: 1px solid #333;
-    border-radius: 4px;
-    background-color: #1e1e1e;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: #ffffff;
 }
 
-QComboBox::drop-down { /* Botón de la flecha del ComboBox */
+/* Botón flecha */
+QComboBox::drop-down {
     subcontrol-origin: padding;
     subcontrol-position: top right;
     width: 30px;
-    border-left: 1px solid #333;
+    border-left: 1px solid #ccc;
     background-color: #0064ce;
 }
 
-QComboBox::down-arrow { /* Icono de la flecha */
+QComboBox::down-arrow {
     image: url(resource/down_arrow.png);
     width: 30px;
     height: 25px;
 }
 
+/* Spinbox */
 QSpinBox {
-    border-radius: 4px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    background-color: #ffffff;
 }
 
-QSpinBox::up-button, QSpinBox::down-button {
+QSpinBox::up-button, 
+QSpinBox::down-button {
     width: 30px;
     background-color: #0064ce;
-}
-
-QComboBox::drop-down:hover,
-QSpinBox::up-button:hover, 
-QSpinBox::down-button:hover {
-    background-color: #298ffb;
 }
 
 QSpinBox::up-arrow {
@@ -117,16 +140,48 @@ QSpinBox::down-arrow {
     height: 25px;
 }
 
+/* Hover buttons */
+QComboBox::drop-down:hover,
+QSpinBox::up-button:hover, 
+QSpinBox::down-button:hover {
+    background-color: #298ffb;
+}
+
+/* Tables */
 QTableWidget {
-    font-size: 20px;
+    background-color: #ffffff;
+    font-size: 18px;
+    gridline-color: #ddd;
+    border-radius: 10px;
+    height: 100px;
 }
 
 QHeaderView::section {
-    font-size: 20px;
+    background-color: #eaeaea;
+    color: #222;
+    border: 1px solid #ddd;
+    font-size: 18px;
     font-weight: bold;
 }
 
-QLineEdit, QComboBox, QSpinBox {
-    background-color: #393939;
-    border-radius: 10px;
+/* QMessageBox */
+QMessageBox {
+    background-color: #ffffff;
+}
+
+QMessageBox QLabel {
+    color: #222;
+    font-size: 16px;
+}
+
+QMessageBox QPushButton {
+    background-color: #0064ce;
+    color: white;
+    border-radius: 6px;
+    padding: 6px 12px;
+    width: 50px;
+}
+
+QMessageBox QPushButton:hover {
+    background-color: #298ffb;
 }

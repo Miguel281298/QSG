@@ -35,16 +35,18 @@ class Ventas(QWidget):
         
     def initialize_ui(self):
         main_layout = QVBoxLayout()
-        main_layout.setContentsMargins(150, 30, 150, 30)
+        main_layout.setContentsMargins(150, 30, 150, 50)
         # main_layout.setSpacing(10)
         panels_layout = QHBoxLayout()
-        panels_layout.setSpacing(50)
+        # panels_layout.setSpacing(50)
 
         panels_layout.addWidget(self.create_section("Membresías",
+                                                    "membership_frame",
                                                     self.membership_config,
                                                     self.membership_fields,
                                                     "Registrar Pago"))
         panels_layout.addWidget(self.create_section("Productos",
+                                                    "products_frame",
                                                     self.product_config,
                                                     self.product_fields,
                                                     "Registrar Venta"))
@@ -81,8 +83,9 @@ class Ventas(QWidget):
     
         self.setLayout(main_layout)
         
-    def create_section(self, title_section, config, fields_dict, button_text):
+    def create_section(self, title_section, frame_name, config, fields_dict, button_text):
         frame = QFrame()
+        frame.setObjectName(frame_name)
         frame.setFrameShape(QFrame.Shape.StyledPanel)
 
         layout = QVBoxLayout()
@@ -145,8 +148,7 @@ class Ventas(QWidget):
         table.setAlternatingRowColors(True)
 
         table.verticalHeader().setDefaultSectionSize(32)
-
-        table.setMinimumHeight(300)
+        table.setFixedHeight(300)
         
         row = table.rowCount()
         table.insertRow(row)
