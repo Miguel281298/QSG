@@ -12,12 +12,12 @@ QLabel {
     background: transparent;
 }
 
-.label_login, .label-form {
+.label-login, .label-form {
     font-size: 20px;
     font-weight: bold;
 }
 
-.label_checkbox {
+.label-checkbox {
     font-size: 16px;
     color: #222;
 }
@@ -73,11 +73,11 @@ QPushButton:hover {
     font-size: 40px;
 }
 
-.label_checkbox::indicator {
+.label-checkbox::indicator {
     background-color: #fff;
 }
 
-.label_checkbox::indicator:checked {
+.label-checkbox::indicator:checked {
     background-color: #0064ce;
     image: url(resource/down_arrow.png);
     width: 16px;
@@ -108,8 +108,8 @@ QPushButton:hover {
 }
 
 /* Frames */
-QFrame#membership_frame, 
-QFrame#products_frame,
+QFrame#membership-frame, 
+QFrame#products-frame,
 QFrame#footer {
     background-color: #ffffff;
     border-radius: 20px;

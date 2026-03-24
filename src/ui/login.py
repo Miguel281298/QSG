@@ -30,22 +30,22 @@ class LoginWindow(QWidget):
         self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         user_label = QLabel("Usuario:", self)
-        user_label.setProperty("class", "label_login")
+        user_label.setProperty("class", "label-login")
 
         self.user_input = QLineEdit(self)
-        self.user_input.setProperty("class", "input_login")
+        self.user_input.setProperty("class", "input-login")
         self.user_input.setPlaceholderText("Ingrese usuario")
 
         password_label = QLabel("Password:", self)
-        password_label.setProperty("class", "label_login")
+        password_label.setProperty("class", "label-login")
 
         self.password_input = QLineEdit(self)
-        self.password_input.setProperty("class", "input_login")
+        self.password_input.setProperty("class", "input-login")
         self.password_input.setPlaceholderText("Ingrese contraseña")
         self.password_input.setEchoMode(QLineEdit.EchoMode.Password)
 
         self.check_password = QCheckBox("Ver Contraseña", self)
-        self.check_password.setProperty("class", "label_checkbox")
+        self.check_password.setProperty("class", "label-checkbox")
         self.check_password.toggled.connect(self.show_password)
 
         login_button = QPushButton("Login", self)

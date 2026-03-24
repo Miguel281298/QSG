@@ -24,7 +24,7 @@ class Ventas(QWidget):
             "product": {"widget": QComboBox, "full_row": True},
             "price": {"label": "Precio", "widget": QLineEdit, "readonly": True, "placeholder": "$ 0.00"},
             "stock": {"label": "Stock", "widget": QLineEdit, "readonly": True, "placeholder": "0"},
-            "quantity": {"label": "Piezas", "widget": QSpinBox},
+            "quantity": {"label": "Piezas", "widget": QSpinBox, "readonly": True},
             "total": {"label": "Total", "widget": QLineEdit, "readonly": True, "placeholder": "$"}
         }
 
@@ -52,12 +52,12 @@ class Ventas(QWidget):
         panels_layout.setSpacing(50)
 
         panels_layout.addWidget(self.create_section("Membresías",
-                                                    "membership_frame",
+                                                    "membership-frame",
                                                     self.membership_config,
                                                     self.membership_fields,
                                                     "Registrar Pago"))
         panels_layout.addWidget(self.create_section("Productos",
-                                                    "products_frame",
+                                                    "products-frame",
                                                     self.product_config,
                                                     self.product_fields,
                                                     "Registrar Venta"))
