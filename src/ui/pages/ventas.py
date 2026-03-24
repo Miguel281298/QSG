@@ -1,7 +1,8 @@
 from PyQt6.QtWidgets import (QApplication, QLabel, QWidget, QLineEdit, QPushButton,
                               QMessageBox, QVBoxLayout, QHBoxLayout, QGridLayout,
-                              QFrame ,QComboBox, QTableWidget, QTableWidgetItem, QHeaderView, QSpinBox)
-from PyQt6.QtGui import QFont, QPixmap, QIntValidator
+                              QFrame ,QComboBox, QTableWidget, QTableWidgetItem, 
+                              QHeaderView, QSpinBox, QGraphicsDropShadowEffect)
+from PyQt6.QtGui import QColor, QFont, QPixmap, QIntValidator
 from PyQt6.QtCore import Qt
 import sys
 
@@ -35,8 +36,18 @@ class Ventas(QWidget):
 
     def initialize_ui(self):
         main_layout = QVBoxLayout()
-        main_layout.setContentsMargins(150, 30, 150, 50)
-        main_layout.setSpacing(20)
+        main_layout.setContentsMargins(150, 10, 150, 15)
+        # main_layout.setSpacing(20)
+        main_layout.addStretch()
+        
+        label_logo = QLabel()
+        logo = QPixmap("resource/logo.png")
+        label_logo.setPixmap(logo.scaled(350, 160, Qt.AspectRatioMode.KeepAspectRatio, 
+                                         Qt.TransformationMode.SmoothTransformation))
+        label_logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        
+        main_layout.addWidget(label_logo)
+        
         panels_layout = QHBoxLayout()
         panels_layout.setSpacing(50)
 
@@ -66,20 +77,10 @@ class Ventas(QWidget):
         table_section.addWidget(self.create_sales_table())
 
         main_layout.addLayout(table_section)
-
-        total_layout = QHBoxLayout()
-        total_layout.setAlignment(Qt.AlignmentFlag.AlignHorizontal_Mask)
-
-        self.btn_cut = QPushButton("Hacer Corte")
-        self.btn_cut.setProperty("class", "btn-register")
-
-        self.label_total = QLabel("Total: $10000.00")
-        self.label_total.setProperty("class", "label-form")
-
-        total_layout.addWidget(self.btn_cut)
-        total_layout.addWidget(self.label_total)
-
-        main_layout.addLayout(total_layout)
+        
+        layout_footer = QHBoxLayout()
+        layout_footer.addWidget(self.create_footer())
+        main_layout.addLayout(layout_footer)
 
         self.setLayout(main_layout)
 
@@ -87,6 +88,15 @@ class Ventas(QWidget):
         frame = QFrame()
         frame.setObjectName(frame_name)
         frame.setFrameShape(QFrame.Shape.StyledPanel)
+        
+        shadow = QGraphicsDropShadowEffect()
+        shadow.setBlurRadius(30)
+        shadow.setXOffset(0)
+        shadow.setYOffset(0)
+        shadow.setColor(QColor(0, 0, 0, 150))
+
+        # 3. Aplicar el efecto al marco
+        frame.setGraphicsEffect(shadow)
 
         layout = QVBoxLayout()
 
@@ -149,7 +159,16 @@ class Ventas(QWidget):
         table.setAlternatingRowColors(True)
 
         table.verticalHeader().setDefaultSectionSize(32)
-        table.setFixedHeight(300)
+        table.setFixedHeight(250)
+        
+        shadow = QGraphicsDropShadowEffect()
+        shadow.setBlurRadius(100)
+        shadow.setXOffset(0)
+        shadow.setYOffset(0)
+        shadow.setColor(QColor(0, 0, 0, 150))
+
+        # 3. Aplicar el efecto al marco
+        table.setGraphicsEffect(shadow)
 
         row = table.rowCount()
         table.insertRow(row)
@@ -160,9 +179,46 @@ class Ventas(QWidget):
         table.setItem(row, 3, QTableWidgetItem("$400"))
 
         return table
+    
+    def create_footer(self):
+        frame = QFrame()
+        frame.setObjectName("footer")
+        frame.setFrameShape(QFrame.Shape.StyledPanel)
+        
+        shadow = QGraphicsDropShadowEffect()
+        shadow.setBlurRadius(30)
+        shadow.setXOffset(0)
+        shadow.setYOffset(0)
+        shadow.setColor(QColor(0, 0, 0, 150))
+
+        # 3. Aplicar el efecto al marco
+        frame.setGraphicsEffect(shadow)
+
+        grid = QGridLayout()
+        
+        # layout.addStretch()
+        
+        icons = QLabel()
+        image = QPixmap("resource/iconos.png")
+        icons.setPixmap(image.scaled(300, 75, Qt.AspectRatioMode.KeepAspectRatio, 
+                                         Qt.TransformationMode.SmoothTransformation))
+        icons.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        
+        self.btn_cut = QPushButton("Hacer Corte")
+        self.btn_cut.setProperty("class", "btn-register btn-cut")
+
+        self.label_total = QLabel("Total: $10000.00")
+        self.label_total.setProperty("class", "label-form total")
+        
+        grid.addWidget(icons, 0, 0, Qt.AlignmentFlag.AlignCenter)
+        grid.addWidget(self.btn_cut, 0, 1)
+        grid.addWidget(self.label_total, 0, 2, Qt.AlignmentFlag.AlignCenter)
+        
+        frame.setLayout(grid)
+        return frame
 
     def configure_membership_logic(self):
-        self.membership_fields["user_id"].editingFinished.connect(self.register_membership_payment)
+        self.membership_fields["user_id"].returnPressed.connect(self.register_membership_payment)
 
     def configure_product_logic(self):
         pass

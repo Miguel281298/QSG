@@ -37,7 +37,7 @@ class Dashboard(QMainWindow):
         # ===== Botones =====
         self.btn_ventas = QToolButton()
         self.btn_ventas.setText("Ventas")
-        self.btn_ventas.setIcon(QIcon("resource/ventas.ico"))
+        self.btn_ventas.setIcon(QIcon("resource/ventas.png"))
         self.btn_ventas.setIconSize(QSize(100, 100))
         self.btn_ventas.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
         self.btn_ventas.setProperty("class", "btn-opcion")
@@ -45,7 +45,7 @@ class Dashboard(QMainWindow):
 
         self.btn_miembros = QToolButton()
         self.btn_miembros.setText("Miembros")
-        self.btn_miembros.setIcon(QIcon("resource/miembros.ico"))
+        self.btn_miembros.setIcon(QIcon("resource/miembros.png"))
         self.btn_miembros.setIconSize(QSize(100, 100))
         self.btn_miembros.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
         self.btn_miembros.setProperty("class", "btn-opcion")
@@ -53,7 +53,7 @@ class Dashboard(QMainWindow):
 
         self.btn_productos = QToolButton()
         self.btn_productos.setText("Productos")
-        self.btn_productos.setIcon(QIcon("resource/productos.ico"))
+        self.btn_productos.setIcon(QIcon("resource/productos.png"))
         self.btn_productos.setIconSize(QSize(100, 100))
         self.btn_productos.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
         self.btn_productos.setProperty("class", "btn-opcion")

@@ -11,7 +11,7 @@ class LoginWindow(QWidget):
         self.initialize_ui()
 
     def initialize_ui(self):
-        self.setFixedSize(400, 275)
+        self.setFixedSize(400, 250)
         self.setWindowTitle("Quetzal Sport Gym")
         self.generate_form()
         self.show()
@@ -21,7 +21,7 @@ class LoginWindow(QWidget):
         main_layout.setContentsMargins(30, 0, 30, 0)
         main_layout.setSpacing(10)
 
-        # main_layout.addStretch()
+        main_layout.addStretch()
 
         self.label = QLabel(self)
         logo = QPixmap("resource/logo.png")

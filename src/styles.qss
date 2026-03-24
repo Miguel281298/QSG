@@ -28,6 +28,10 @@ QLabel {
     color: #111;
 }
 
+.total {
+    font-size: 30px;
+}
+
 /* Inputs */
 QLineEdit, QComboBox, QSpinBox {
     background-color: #f9f9f9;
@@ -59,6 +63,14 @@ QPushButton:hover {
 
 .btn-register {
     width: 200px;
+}
+
+.btn-cut {
+    font-size: 30px;
+}
+
+.btn-cut:hover {
+    font-size: 40px;
 }
 
 .label_checkbox::indicator {
@@ -97,11 +109,12 @@ QPushButton:hover {
 
 /* Frames */
 QFrame#membership_frame, 
-QFrame#products_frame {
+QFrame#products_frame,
+QFrame#footer {
     background-color: #ffffff;
     border-radius: 20px;
     border: 1px solid #ddd;
-    padding: 20px;
+    padding: 0 20px;
 }
 
 /* Combobox */
