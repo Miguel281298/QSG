@@ -11,7 +11,7 @@ class LoginWindow(QWidget):
         self.initialize_ui()
 
     def initialize_ui(self):
-        self.setFixedSize(400, 250)
+        self.setFixedSize(400, 260)
         self.setWindowTitle("Quetzal Sport Gym")
         self.generate_form()
         self.show()

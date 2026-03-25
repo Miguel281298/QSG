@@ -1,7 +1,7 @@
 from PyQt6.QtWidgets import (QApplication, QLabel, QWidget, QLineEdit, QPushButton,
                               QMessageBox, QVBoxLayout, QHBoxLayout, QGridLayout,
                               QFrame ,QComboBox, QTableWidget, QTableWidgetItem, 
-                              QHeaderView, QSpinBox, QGraphicsDropShadowEffect)
+                              QHeaderView, QSpinBox, QGraphicsDropShadowEffect, QListView)
 from PyQt6.QtGui import QColor, QFont, QPixmap, QIntValidator
 from PyQt6.QtCore import Qt
 import sys
@@ -42,7 +42,7 @@ class Ventas(QWidget):
         
         label_logo = QLabel()
         logo = QPixmap("resource/logo.png")
-        label_logo.setPixmap(logo.scaled(350, 160, Qt.AspectRatioMode.KeepAspectRatio, 
+        label_logo.setPixmap(logo.scaled(350, 130, Qt.AspectRatioMode.KeepAspectRatio, 
                                          Qt.TransformationMode.SmoothTransformation))
         label_logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
         
@@ -90,17 +90,15 @@ class Ventas(QWidget):
         frame.setFrameShape(QFrame.Shape.StyledPanel)
         
         shadow = QGraphicsDropShadowEffect()
-        shadow.setBlurRadius(30)
+        shadow.setBlurRadius(50)
         shadow.setXOffset(0)
         shadow.setYOffset(0)
-        shadow.setColor(QColor(0, 0, 0, 150))
-
-        # 3. Aplicar el efecto al marco
+        shadow.setColor(QColor("#d4b85a"))
+        
         frame.setGraphicsEffect(shadow)
 
         layout = QVBoxLayout()
 
-        # Título
         title = QLabel(title_section)
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         title.setProperty("class", "label-title")
@@ -124,7 +122,7 @@ class Ventas(QWidget):
 
                 grid.addWidget(widget, row, 0, 1, 2)
                 widget.addItems(["----- Seleccionar producto -----", "Producto 1", "Producto 2","Producto 3"])
-                widget.setStyleSheet("QAbstractItemView::item:hover { background-color: #298ffb; }")
+                widget.setView(QListView())
             else:
                 label = QLabel(field["label"])
                 label.setProperty("class", "label-form")
@@ -147,6 +145,7 @@ class Ventas(QWidget):
     def create_sales_table(self):
         table = QTableWidget()
         table.setColumnCount(4)
+        
         table.setHorizontalHeaderLabels(["Concepto", "Cantidad", "Precio", "Total"])
 
         table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
@@ -159,15 +158,14 @@ class Ventas(QWidget):
         table.setAlternatingRowColors(True)
 
         table.verticalHeader().setDefaultSectionSize(32)
-        table.setFixedHeight(250)
+        table.setFixedHeight(225)
         
         shadow = QGraphicsDropShadowEffect()
         shadow.setBlurRadius(100)
         shadow.setXOffset(0)
         shadow.setYOffset(0)
-        shadow.setColor(QColor(0, 0, 0, 150))
+        shadow.setColor(QColor("#d4b85a"))
 
-        # 3. Aplicar el efecto al marco
         table.setGraphicsEffect(shadow)
 
         row = table.rowCount()
@@ -175,8 +173,64 @@ class Ventas(QWidget):
 
         table.setItem(row, 0, QTableWidgetItem("Proteína"))
         table.setItem(row, 1, QTableWidgetItem("2"))
-        table.setItem(row, 2, QTableWidgetItem("$200"))
-        table.setItem(row, 3, QTableWidgetItem("$400"))
+        table.setItem(row, 2, QTableWidgetItem("$350"))
+        table.setItem(row, 3, QTableWidgetItem("$700"))
+        
+        row = row + 1
+        table.insertRow(row)
+
+        table.setItem(row, 0, QTableWidgetItem("Agua Ciel 600 ml"))
+        table.setItem(row, 1, QTableWidgetItem("1"))
+        table.setItem(row, 2, QTableWidgetItem("$20"))
+        table.setItem(row, 3, QTableWidgetItem("$20"))
+        
+        row = row + 1
+        table.insertRow(row)
+
+        table.setItem(row, 0, QTableWidgetItem("General"))
+        table.setItem(row, 1, QTableWidgetItem("1"))
+        table.setItem(row, 2, QTableWidgetItem("$350"))
+        table.setItem(row, 3, QTableWidgetItem("$350"))
+        
+        row = row + 1
+        table.insertRow(row)
+
+        table.setItem(row, 0, QTableWidgetItem("Visita"))
+        table.setItem(row, 1, QTableWidgetItem("2"))
+        table.setItem(row, 2, QTableWidgetItem("$40"))
+        table.setItem(row, 3, QTableWidgetItem("$80"))
+        
+        row = row + 1
+        table.insertRow(row)
+
+        table.setItem(row, 0, QTableWidgetItem("Estudiante"))
+        table.setItem(row, 1, QTableWidgetItem("1"))
+        table.setItem(row, 2, QTableWidgetItem("$300"))
+        table.setItem(row, 3, QTableWidgetItem("$300"))
+        
+        row = row + 1
+        table.insertRow(row)
+
+        table.setItem(row, 0, QTableWidgetItem("Patre Quetzal"))
+        table.setItem(row, 1, QTableWidgetItem("1"))
+        table.setItem(row, 2, QTableWidgetItem("$250"))
+        table.setItem(row, 3, QTableWidgetItem("$250"))
+        
+        row = row + 1
+        table.insertRow(row)
+
+        table.setItem(row, 0, QTableWidgetItem("Quetzal"))
+        table.setItem(row, 1, QTableWidgetItem("1"))
+        table.setItem(row, 2, QTableWidgetItem("$250"))
+        table.setItem(row, 3, QTableWidgetItem("$250"))
+        
+        row = row + 1
+        table.insertRow(row)
+
+        table.setItem(row, 0, QTableWidgetItem("Creatina"))
+        table.setItem(row, 1, QTableWidgetItem("2"))
+        table.setItem(row, 2, QTableWidgetItem("$400"))
+        table.setItem(row, 3, QTableWidgetItem("$800"))
 
         return table
     
@@ -186,33 +240,30 @@ class Ventas(QWidget):
         frame.setFrameShape(QFrame.Shape.StyledPanel)
         
         shadow = QGraphicsDropShadowEffect()
-        shadow.setBlurRadius(30)
+        shadow.setBlurRadius(40)
         shadow.setXOffset(0)
         shadow.setYOffset(0)
         shadow.setColor(QColor(0, 0, 0, 150))
 
-        # 3. Aplicar el efecto al marco
         frame.setGraphicsEffect(shadow)
 
         grid = QGridLayout()
         
-        # layout.addStretch()
-        
-        icons = QLabel()
+        icons_left = QLabel()
         image = QPixmap("resource/iconos.png")
-        icons.setPixmap(image.scaled(300, 75, Qt.AspectRatioMode.KeepAspectRatio, 
+        icons_left.setPixmap(image.scaled(300, 75, Qt.AspectRatioMode.KeepAspectRatio, 
                                          Qt.TransformationMode.SmoothTransformation))
-        icons.setAlignment(Qt.AlignmentFlag.AlignCenter)
         
-        self.btn_cut = QPushButton("Hacer Corte")
-        self.btn_cut.setProperty("class", "btn-register btn-cut")
+        icons_right = QLabel()
+        icons_right.setPixmap(image.scaled(300, 75, Qt.AspectRatioMode.KeepAspectRatio, 
+                                         Qt.TransformationMode.SmoothTransformation))
 
         self.label_total = QLabel("Total: $10000.00")
         self.label_total.setProperty("class", "label-form total")
         
-        grid.addWidget(icons, 0, 0, Qt.AlignmentFlag.AlignCenter)
-        grid.addWidget(self.btn_cut, 0, 1)
-        grid.addWidget(self.label_total, 0, 2, Qt.AlignmentFlag.AlignCenter)
+        grid.addWidget(icons_left, 0, 0)
+        grid.addWidget(self.label_total, 0, 1, Qt.AlignmentFlag.AlignCenter)
+        grid.addWidget(icons_right, 0, 2)
         
         frame.setLayout(grid)
         return frame
@@ -224,13 +275,13 @@ class Ventas(QWidget):
         pass
 
     def register_membership_payment(self):
-        if self.membership_fields["user_id"].text() == "1234":  # Ejemplo de matrícula válida
+        if self.membership_fields["user_id"].text() == "1234":
             self.membership_fields["name"].setText("Juan")
             self.membership_fields["lastname"].setText("Pérez")
             self.membership_fields["service"].setText("General")
             self.membership_fields["total"].setText("$ 1200.00")
 
-        if self.membership_fields["user_id"].text() == "":  # Matrícula válida
+        if self.membership_fields["user_id"].text() == "":
             self.membership_fields["name"].setText("")
             self.membership_fields["lastname"].setText("")
             self.membership_fields["service"].setText("")

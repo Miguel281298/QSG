@@ -1,6 +1,7 @@
 from PyQt6.QtWidgets import (QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, 
-                             QStackedWidget, QToolButton, QButtonGroup)
-from PyQt6.QtGui import QIcon
+                             QStackedWidget, QToolButton, QButtonGroup,
+                             QGraphicsDropShadowEffect)
+from PyQt6.QtGui import QIcon, QColor
 from PyQt6.QtCore import QSize, Qt
 
 from .ventas import Ventas
@@ -19,8 +20,8 @@ class Dashboard(QMainWindow):
         # Layout principal horizontal
         main_layout = QHBoxLayout()
         central_widget.setLayout(main_layout)
-        main_layout.setContentsMargins(0, 0, 0, 0)
-        main_layout.setSpacing(0)
+        main_layout.setContentsMargins(0, 0, 10, 0)
+        main_layout.setSpacing(20)
 
         # ===== Panel Izquierdo (contenedor real) =====
         side_container = QWidget()
@@ -29,7 +30,7 @@ class Dashboard(QMainWindow):
         side_layout = QVBoxLayout()
         side_layout.setContentsMargins(0, 0, 0, 0)
         side_layout.setSpacing(0)
-        side_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
+        side_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         side_container.setLayout(side_layout)
         side_container.setFixedWidth(100)
@@ -89,6 +90,14 @@ class Dashboard(QMainWindow):
         self.btn_ventas.clicked.connect(lambda: self.stack.setCurrentIndex(0))
         self.btn_miembros.clicked.connect(lambda: self.stack.setCurrentIndex(1))
         self.btn_productos.clicked.connect(lambda: self.stack.setCurrentIndex(2))
+        
+        shadow = QGraphicsDropShadowEffect()
+        shadow.setBlurRadius(30)
+        shadow.setXOffset(10)
+        shadow.setYOffset(0)
+        shadow.setColor(QColor(0, 0, 0, 150))
+        
+        side_container.setGraphicsEffect(shadow)
 
         # ===== Agregar al layout principal =====
         main_layout.addWidget(side_container)
