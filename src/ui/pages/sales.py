@@ -6,7 +6,7 @@ from PyQt6.QtGui import QColor, QPixmap, QIntValidator
 from PyQt6.QtCore import Qt
 import sys
 
-class Ventas(QWidget):
+class Sales(QWidget):
     def __init__(self):
         super().__init__()
         with open("src/styles.qss", "r") as file:
@@ -21,10 +21,10 @@ class Ventas(QWidget):
             "btn_pay": {"text": "Registrar Pago", "widget": QPushButton, "enabled": False}
         }
         self.product_config = {
-            "product": {"widget": QComboBox, "full_row": True},
+            "product": {"widget": QComboBox},
             "price": {"label": "Precio", "widget": QLineEdit, "readonly": True, "placeholder": "$ 0.00"},
             "stock": {"label": "Stock", "widget": QLineEdit, "readonly": True, "placeholder": "0"},
-            "quantity": {"label": "Piezas", "widget": QSpinBox, "range": (0, 0)},
+            "quantity": {"label": "Piezas", "widget": QSpinBox},
             "total": {"label": "Total", "widget": QLineEdit, "readonly": True, "placeholder": "$"},
             "btn_sale": {"text": "Registrar Venta", "widget": QPushButton, "enabled": False}
         }
@@ -67,7 +67,7 @@ class Ventas(QWidget):
 
         table_title = QLabel("Ventas Diarias")
         table_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        table_title.setProperty("class", "label-title")
+        table_title.setProperty("class", "title-label")
 
         table_section.addWidget(table_title)
         table_section.addWidget(self.create_sales_table())
@@ -84,9 +84,10 @@ class Ventas(QWidget):
         
     def setup_connections(self):
         self.membership_fields["user_id"].returnPressed.connect(self.search_member)
-        self.product_fields["product"].currentTextChanged.connect(self.search_product)
+        self.membership_fields["user_id"].textEdited.connect(self.clean_membership_fields)
         self.membership_fields["btn_pay"].clicked.connect(self.register_membership_payment)
         
+        self.product_fields["product"].currentTextChanged.connect(self.search_product)
         self.product_fields["quantity"].valueChanged.connect(self.update_total)
         self.product_fields["btn_sale"].clicked.connect(self.register_products_payment)
 
@@ -107,46 +108,47 @@ class Ventas(QWidget):
 
         title = QLabel(title_section)
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        title.setProperty("class", "label-title")
+        title.setProperty("class", "title-label")
 
         grid = QGridLayout()
+        button = None
         
         row = 0
         for key, field in config.items():
             widget = field["widget"]()
-            widget.setProperty("class", "input-form")
-
-            if field.get("placeholder"):
-                widget.setPlaceholderText(field["placeholder"])
-
-            if field.get("readonly"):
-                widget.setReadOnly(True)
-            
-            if field.get("range"):
-                widget.setRange(field["range"][0], field["range"][1])
-
+            widget.setProperty("class", "form-input")
             fields[key] = widget
-
-            if field.get("full_row"):
-                grid.addWidget(widget, row, 0, 1, 2)
-                widget.addItems(["----- Seleccionar producto -----", "Producto 1", "Producto 2","Producto 3"])
-                widget.setView(QListView())
-            elif field.get("text"):
+            
+            if isinstance(widget, QPushButton):
                 widget.setText(field["text"])
                 widget.setEnabled(field["enabled"])
                 widget.setProperty("class", "btn-register")
+                button = widget
+            
+            elif isinstance(widget, QComboBox):
+                grid.addWidget(widget, row, 0, 1, 2)
+                widget.addItems(["----- Seleccionar producto -----", "Producto 1", "Producto 2","Producto 3"])
+                widget.setView(QListView())
+                row += 1
             else:
                 label = QLabel(field["label"])
-                label.setProperty("class", "label-form")
-
+                label.setProperty("class", "form-label")
+                if isinstance(widget, QLineEdit):
+                    widget.setPlaceholderText(field["placeholder"])
+                    widget.setReadOnly(field.get("readonly", False))
+                    if field.get("validator"):
+                        widget.setValidator(field["validator"])
+                elif isinstance(widget, QSpinBox):
+                    widget.setRange(0, 0)
+                
                 grid.addWidget(label, row, 0)
                 grid.addWidget(widget, row, 1)
-
-            row += 1
+                row += 1
 
         layout.addWidget(title)
         layout.addLayout(grid)
-        layout.addWidget(widget, alignment=Qt.AlignmentFlag.AlignCenter)
+        if button:
+            layout.addWidget(button, alignment=Qt.AlignmentFlag.AlignCenter)
 
         frame.setLayout(layout)
         return frame
@@ -259,7 +261,7 @@ class Ventas(QWidget):
         grid = QGridLayout()
         
         icons_left = QLabel()
-        image = QPixmap("resource/iconos.png")
+        image = QPixmap("resource/icons.png")
         icons_left.setPixmap(image.scaled(300, 75, Qt.AspectRatioMode.KeepAspectRatio, 
                                          Qt.TransformationMode.SmoothTransformation))
         
@@ -268,7 +270,7 @@ class Ventas(QWidget):
                                          Qt.TransformationMode.SmoothTransformation))
 
         self.label_total = QLabel("Total: $10000.00")
-        self.label_total.setProperty("class", "label-form total")
+        self.label_total.setProperty("class", "form-label total")
         
         grid.addWidget(icons_left, 0, 0)
         grid.addWidget(self.label_total, 0, 1, Qt.AlignmentFlag.AlignCenter)
@@ -278,29 +280,30 @@ class Ventas(QWidget):
         return frame
 
     def search_member(self):
+        ''' Aquí va consulta para obtener datos del usuario. Por el se muestran 2 ejemplos'''
         if self.membership_fields["user_id"].text() == "1234":
             self.membership_fields["name"].setText("Juan")
             self.membership_fields["lastname"].setText("Pérez")
             self.membership_fields["service"].setText("General")
             self.membership_fields["total"].setText("$ 1200.00")
             self.membership_fields["btn_pay"].setEnabled(True)
-
-        if self.membership_fields["user_id"].text() == "":
-            self.membership_fields["name"].setText("")
-            self.membership_fields["lastname"].setText("")
-            self.membership_fields["service"].setText("")
-            self.membership_fields["total"].setText("")
-            self.membership_fields["btn_pay"].setEnabled(False)
+        
+        if self.membership_fields["user_id"].text() == "12":
+            self.membership_fields["name"].setText("Manuel")
+            self.membership_fields["lastname"].setText("Lopez")
+            self.membership_fields["service"].setText("Estudiante")
+            self.membership_fields["total"].setText("$ 2500.00")
+            self.membership_fields["btn_pay"].setEnabled(True)
 
     def search_product(self):
+        ''' Este IF es de Test para probar el llenado del producto 1
+            Solo debe que aplicarse para el index 0'''
         if self.product_fields["product"].currentIndex() != 1:
-            self.product_fields["price"].setText("")
-            self.product_fields["stock"].setText("")
-            self.product_fields["quantity"].setRange(0, 0)
-            self.product_fields["total"].setText("")
-            self.product_fields["btn_sale"].setEnabled(False)
+            self.clean_product_fields()
             
         if self.product_fields["product"].currentText() == "Producto 1":
+            ''' Aquí va consulta para obtener precio y stock del producto 
+                Por el se muestra un ejemplo'''
             self.product_fields["price"].setText("$ 100.00")
             self.product_fields["stock"].setText("10")
             self.product_fields["quantity"].setReadOnly(False)
@@ -315,14 +318,43 @@ class Ventas(QWidget):
             cantidad = int(self.product_fields["quantity"].value())
             total = precio * cantidad
             self.product_fields["total"].setText(f"$ {total:.2f}")
+    
+    def clean_membership_fields(self):
+        for field in self.membership_fields.values():
+            if isinstance(field, QPushButton):
+                field.setEnabled(False)
+            elif field.isReadOnly():
+                field.setText("")
+            
+    
+    def clean_product_fields(self):
+        for field in self.product_fields.values():
+            if isinstance(field, QLineEdit):
+                field.setText("")
+            elif isinstance(field, QSpinBox):
+                field.setRange(0, 0)
+            elif isinstance(field, QPushButton):
+                field.setEnabled(False)
         
     def register_membership_payment(self):
-        pass
+        try:
+            ''' Aquí va consulta para guardar el pago en la base de datos '''
+            QMessageBox.information(self, "Pago correcto", "Se ha registrado el pago")
+            self.membership_fields["user_id"].setText("")
+            self.clean_membership_fields()
+        except Exception as e:
+            QMessageBox.critical(self, "Error", f"No se pudo registrar el pago: {str(e)}")
 
     def register_products_payment(self):
-        pass
+        try:
+            ''' Aquí va consulta para guardar el pago en la base de datos '''
+            QMessageBox.information(self, "Pago correcto", "Se ha registrado el pago")
+            self.product_fields["product"].setCurrentIndex(0)
+            self.clean_product_fields()
+        except Exception as e:
+            QMessageBox.critical(self, "Error", f"No se pudo registrar el pago: {str(e)}")
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    ventas = Ventas()
+    ventas = Sales()
     sys.exit(app.exec()) # Liberar recursos al cerrar aplicacion

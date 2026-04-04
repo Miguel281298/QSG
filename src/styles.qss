@@ -1,6 +1,6 @@
 /* Global */
 QWidget {
-    background-color: #f3f0e2;
+    background-color: #efede4;
     color: #222;
     font-family: Arial;
 }
@@ -12,21 +12,18 @@ QLabel {
     background: transparent;
 }
 
-.label-login, .label-form {
+.form-label {
     font-size: 20px;
     font-weight: bold;
-}
-
-.label-login {
     color: #005d4d;
 }
 
-.label-checkbox {
+.checkbox-label {
     font-size: 16px;
     color: #222;
 }
 
-.label-title {
+.title-label {
     font-size: 30px;
     font-weight: bold;
     color: #005d4d;
@@ -37,11 +34,11 @@ QLabel {
     color: #800010;
 }
 
-QFrame#membership-frame .label-form {
+QFrame#membership-frame .form-label {
     color: #005d4d;
 }
 
-QFrame#products-frame .label-form {
+QFrame#products-frame .form-label {
     color: #735b0e
 }
 
@@ -53,6 +50,10 @@ QLineEdit, QComboBox, QSpinBox {
     border-radius: 10px;
     padding: 5px;
     font-size: 18px;
+}
+
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus {
+    border: 3px solid #e0b84c;
 }
 
 /* Buttons */
@@ -80,19 +81,11 @@ QPushButton:hover {
     width: 200px;
 }
 
-/* .btn-cut {
-    font-size: 30px;
-}
-
-.btn-cut:hover {
-    font-size: 40px;
-} */
-
-.label-checkbox::indicator {
+.checkbox-label::indicator {
     background-color: #fff;
 }
 
-.label-checkbox::indicator:checked {
+.checkbox-label::indicator:checked {
     background-color: #0064ce;
     image: url(resource/down_arrow.png);
     width: 16px;
@@ -107,7 +100,7 @@ QPushButton:hover {
 }
 
 /* Botones del menú */
-.btn-opcion {
+.btn-option {
     font-size: 18px;
     font-weight: bold;
     color: #005d4d;
@@ -115,11 +108,11 @@ QPushButton:hover {
     background-color: transparent;
 }
 
-.btn-opcion:hover {
+.btn-option:hover {
     background-color: #E0F2F1;
 }
 
-.btn-opcion:checked {
+.btn-option:checked {
     background-color: #eada8b;
     border-left: 10px solid #005d4d;
 }
@@ -217,7 +210,6 @@ QTableWidget {
 
 QTableWidget::item {
     background-color: #ede7c4; 
-    /* border-bottom: 1px solid #eee; */
     padding: 10px;
 }
 

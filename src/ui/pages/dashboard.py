@@ -4,9 +4,9 @@ from PyQt6.QtWidgets import (QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
 from PyQt6.QtGui import QIcon, QColor
 from PyQt6.QtCore import QSize, Qt
 
-from .ventas import Ventas
-from .miembros import Miembros
-from .productos import Productos
+from .sales import Sales
+from .members import Members
+from .products import Products
 
 class Dashboard(QMainWindow):
     def __init__(self):
@@ -36,60 +36,60 @@ class Dashboard(QMainWindow):
         side_container.setFixedWidth(100)
 
         # ===== Botones =====
-        self.btn_ventas = QToolButton()
-        self.btn_ventas.setText("Ventas")
-        self.btn_ventas.setIcon(QIcon("resource/ventas.png"))
-        self.btn_ventas.setIconSize(QSize(100, 100))
-        self.btn_ventas.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-        self.btn_ventas.setProperty("class", "btn-opcion")
-        self.btn_ventas.setCheckable(True)
+        self.btn_sales = QToolButton()
+        self.btn_sales.setText("Ventas")
+        self.btn_sales.setIcon(QIcon("resource/sales.png"))
+        self.btn_sales.setIconSize(QSize(100, 100))
+        self.btn_sales.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
+        self.btn_sales.setProperty("class", "btn-option")
+        self.btn_sales.setCheckable(True)
 
-        self.btn_miembros = QToolButton()
-        self.btn_miembros.setText("Miembros")
-        self.btn_miembros.setIcon(QIcon("resource/miembros.png"))
-        self.btn_miembros.setIconSize(QSize(100, 100))
-        self.btn_miembros.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-        self.btn_miembros.setProperty("class", "btn-opcion")
-        self.btn_miembros.setCheckable(True)
+        self.btn_members = QToolButton()
+        self.btn_members.setText("Miembros")
+        self.btn_members.setIcon(QIcon("resource/members.png"))
+        self.btn_members.setIconSize(QSize(100, 100))
+        self.btn_members.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
+        self.btn_members.setProperty("class", "btn-option")
+        self.btn_members.setCheckable(True)
 
-        self.btn_productos = QToolButton()
-        self.btn_productos.setText("Productos")
-        self.btn_productos.setIcon(QIcon("resource/productos.png"))
-        self.btn_productos.setIconSize(QSize(100, 100))
-        self.btn_productos.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-        self.btn_productos.setProperty("class", "btn-opcion")
-        self.btn_productos.setCheckable(True)
+        self.btn_products = QToolButton()
+        self.btn_products.setText("Productos")
+        self.btn_products.setIcon(QIcon("resource/products.png"))
+        self.btn_products.setIconSize(QSize(100, 100))
+        self.btn_products.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
+        self.btn_products.setProperty("class", "btn-option")
+        self.btn_products.setCheckable(True)
 
         # ===== Grupo exclusivo =====
         self.group = QButtonGroup()
         self.group.setExclusive(True)
-        self.group.addButton(self.btn_ventas)
-        self.group.addButton(self.btn_miembros)
-        self.group.addButton(self.btn_productos)
+        self.group.addButton(self.btn_sales)
+        self.group.addButton(self.btn_members)
+        self.group.addButton(self.btn_products)
 
         # Activar primero por defecto
-        self.btn_ventas.setChecked(True)
+        self.btn_sales.setChecked(True)
 
         # Agregar botones al panel
-        side_layout.addWidget(self.btn_ventas)
-        side_layout.addWidget(self.btn_miembros)
-        side_layout.addWidget(self.btn_productos)
+        side_layout.addWidget(self.btn_sales)
+        side_layout.addWidget(self.btn_members)
+        side_layout.addWidget(self.btn_products)
 
         # ===== Panel Derecho (Stack) =====
         self.stack = QStackedWidget()
 
-        self.ventas = Ventas()
-        self.miembros = Miembros()
-        self.productos = Productos()
+        self.sales = Sales()
+        self.members = Members()
+        self.products = Products()
 
-        self.stack.addWidget(self.ventas)
-        self.stack.addWidget(self.miembros)
-        self.stack.addWidget(self.productos)
+        self.stack.addWidget(self.sales)
+        self.stack.addWidget(self.members)
+        self.stack.addWidget(self.products)
 
         # ===== Conexiones =====
-        self.btn_ventas.clicked.connect(lambda: self.stack.setCurrentIndex(0))
-        self.btn_miembros.clicked.connect(lambda: self.stack.setCurrentIndex(1))
-        self.btn_productos.clicked.connect(lambda: self.stack.setCurrentIndex(2))
+        self.btn_sales.clicked.connect(lambda: self.stack.setCurrentIndex(0))
+        self.btn_members.clicked.connect(lambda: self.stack.setCurrentIndex(1))
+        self.btn_products.clicked.connect(lambda: self.stack.setCurrentIndex(2))
         
         shadow = QGraphicsDropShadowEffect()
         shadow.setBlurRadius(30)
