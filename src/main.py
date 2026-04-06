@@ -1,10 +1,10 @@
 import sys
 from PyQt6.QtWidgets import QApplication
-from ui.login import LoginWindow
+from views.login import LoginWindow
 
 def main():
     app = QApplication(sys.argv)
-    with open("src/styles.qss", "r") as file:
+    with open("src/views/styles.qss", "r") as file:
             app.setStyleSheet(file.read())
 
     login = LoginWindow()

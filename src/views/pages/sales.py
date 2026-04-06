@@ -9,7 +9,7 @@ import sys
 class Sales(QWidget):
     def __init__(self):
         super().__init__()
-        with open("src/styles.qss", "r") as file:
+        with open("src/views/styles.qss", "r") as file:
             self.setStyleSheet(file.read())
 
         self.membership_config = {
