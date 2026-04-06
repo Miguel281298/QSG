@@ -43,6 +43,7 @@ class LoginWindow(QWidget):
         self.password_input.setProperty("class", "form-input")
         self.password_input.setPlaceholderText("Ingrese contraseña")
         self.password_input.setEchoMode(QLineEdit.EchoMode.Password)
+        self.password_input.returnPressed.connect(self.check_data)
 
         self.check_password = QCheckBox("Ver Contraseña", self)
         self.check_password.setProperty("class", "checkbox-label")
@@ -76,20 +77,24 @@ class LoginWindow(QWidget):
     def check_data(self):
         user = self.user_input.text()
         password = self.password_input.text()
-
-        if user == "" and password == "":
+        
+        if user == "admin" and password == "admin":
+            QMessageBox.information(self, "Acceso correcto", "Bienvenido, Administrador")
+            self.main_window(user)
+        elif user == "" and password == "":
             QMessageBox.information(self, "Acceso correcto", "Bienvenido a QSG")
-            self.main_window()
+            self.main_window(user)
         else:
             QMessageBox.warning(self, "Acceso denegado", "Usuario o contraseña incorrectos")
+            self.user_input.clear()
+            self.password_input.clear()
 
-    def main_window(self):
-        self.dashboard = Dashboard()
+    def main_window(self, user=None):
+        self.dashboard = Dashboard(user, login_window=self)
         self.dashboard.showMaximized()
-        self.close()
-
+        self.hide()
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     ventana = LoginWindow()
-    sys.exit(app.exec()) # Liberar recursos al cerrar aplicacion
+    sys.exit(app.exec())
