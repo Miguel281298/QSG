@@ -53,7 +53,7 @@ class Dashboard(QMainWindow):
             
         # ===== Admin Button =====
         self.btn_admin = None
-        if self.user == "admin":
+        if self.user == "Admin":
             self.btn_admin = self.create_nav_btn("Admin", "resource/admin.png")
             side_layout.addWidget(self.btn_admin)
             self.nav_group.addButton(self.btn_admin)

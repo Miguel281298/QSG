@@ -83,8 +83,8 @@ class LoginWindow(QWidget):
         result = authenticate(username, password)
 
         if result["success"]:
-            QMessageBox.information(self, "Éxito", "Bienvenido")
-            self.main_window(username)
+            QMessageBox.information(self, "Éxito", "Bienvenido a QSG")
+            self.main_window(result["role"])
         else:
             QMessageBox.warning(self, "Error", result["message"])
 
