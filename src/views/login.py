@@ -3,7 +3,9 @@ from PyQt6.QtWidgets import (QApplication, QVBoxLayout, QGridLayout, QLabel, QWi
                              QLineEdit, QPushButton, QMessageBox, QCheckBox)
 from PyQt6.QtGui import QPixmap
 from PyQt6.QtCore import Qt
+
 from .pages.dashboard import Dashboard
+from controllers.auth_controller import authenticate
 
 class LoginWindow(QWidget):
     def __init__(self):
@@ -75,19 +77,16 @@ class LoginWindow(QWidget):
             self.password_input.setEchoMode(QLineEdit.EchoMode.Password)
 
     def check_data(self):
-        user = self.user_input.text()
+        username = self.user_input.text()
         password = self.password_input.text()
         
-        if user == "admin" and password == "admin":
-            QMessageBox.information(self, "Acceso correcto", "Bienvenido, Administrador")
-            self.main_window(user)
-        elif user == "" and password == "":
-            QMessageBox.information(self, "Acceso correcto", "Bienvenido a QSG")
-            self.main_window(user)
+        result = authenticate(username, password)
+
+        if result["success"]:
+            QMessageBox.information(self, "Éxito", "Bienvenido")
+            self.main_window(username)
         else:
-            QMessageBox.warning(self, "Acceso denegado", "Usuario o contraseña incorrectos")
-            self.user_input.clear()
-            self.password_input.clear()
+            QMessageBox.warning(self, "Error", result["message"])
 
     def main_window(self, user=None):
         self.dashboard = Dashboard(user, login_window=self)

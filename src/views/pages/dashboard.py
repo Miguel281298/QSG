@@ -122,7 +122,7 @@ class Dashboard(QMainWindow):
 
     def toggle_theme(self):
         if self.dark_mode:
-            self.setStyleSheet(open("src/styles.qss").read())
+            self.setStyleSheet(open("src/views/styles.qss").read())
             self.dark_mode = False
         else:
             """ Como aun no esta implementado el tema oscuro, solo se cambia el color de fondo """
