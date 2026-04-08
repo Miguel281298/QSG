@@ -1,11 +1,12 @@
 import sys
 from PyQt6.QtWidgets import (QApplication, QVBoxLayout, QGridLayout, QLabel, QWidget, 
-                             QLineEdit, QPushButton, QMessageBox, QCheckBox)
+                             QLineEdit, QMessageBox, QCheckBox)
 from PyQt6.QtGui import QPixmap
 from PyQt6.QtCore import Qt
 
 from .pages.dashboard import Dashboard
 from controllers.auth_controller import authenticate
+from utils.factory import create_label, create_button, create_line_edit
 
 class LoginWindow(QWidget):
     def __init__(self):
@@ -31,19 +32,12 @@ class LoginWindow(QWidget):
                                          Qt.TransformationMode.SmoothTransformation))
         self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        user_label = QLabel("Usuario:", self)
-        user_label.setProperty("class", "form-label")
+        user_label = create_label("Usuario:", "form-label")
+        self.user_input = create_line_edit("Ingrese usuario", "form-input")
 
-        self.user_input = QLineEdit(self)
-        self.user_input.setProperty("class", "form-input")
-        self.user_input.setPlaceholderText("Ingrese usuario")
-
-        password_label = QLabel("Password:", self)
-        password_label.setProperty("class", "form-label")
-
-        self.password_input = QLineEdit(self)
-        self.password_input.setProperty("class", "form-input")
-        self.password_input.setPlaceholderText("Ingrese contraseña")
+        password_label = create_label("Password:", "form-label")
+        self.password_input = create_line_edit("Ingrese contraseña", "form-input")
+        
         self.password_input.setEchoMode(QLineEdit.EchoMode.Password)
         self.password_input.returnPressed.connect(self.check_data)
 
@@ -51,8 +45,7 @@ class LoginWindow(QWidget):
         self.check_password.setProperty("class", "checkbox-label")
         self.check_password.toggled.connect(self.show_password)
 
-        login_button = QPushButton("Login", self)
-        login_button.setProperty("class", "btn-login")
+        login_button = create_button("Login", "btn-login")
         login_button.clicked.connect(self.check_data)
 
         grid = QGridLayout()

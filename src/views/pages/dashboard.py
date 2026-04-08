@@ -1,13 +1,14 @@
 from PyQt6.QtWidgets import (QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, 
-                             QStackedWidget, QToolButton, QButtonGroup,
-                             QGraphicsDropShadowEffect, QMessageBox)
-from PyQt6.QtGui import QIcon, QColor
-from PyQt6.QtCore import QSize, Qt
+                             QStackedWidget, QButtonGroup, QGraphicsDropShadowEffect, 
+                             QMessageBox)
+from PyQt6.QtGui import QColor
+from PyQt6.QtCore import Qt
 
 from .sales import Sales
 from .members import Members
 from .products import Products
 from .admin import Admin
+from utils.factory import create_nav_btn, shadow
 
 class Dashboard(QMainWindow):
     def __init__(self, user=None, login_window=None):
@@ -43,38 +44,30 @@ class Dashboard(QMainWindow):
         self.nav_group.setExclusive(True)
         
         # Create navegation buttons
-        self.btn_sales = self.create_nav_btn("Ventas", "resource/sales.png")
-        self.btn_members = self.create_nav_btn("Miembros", "resource/members.png")
-        self.btn_products = self.create_nav_btn("Productos", "resource/products.png")
+        self.btn_sales = create_nav_btn("Ventas", "resource/sales.png")
+        self.btn_members = create_nav_btn("Miembros", "resource/members.png")
+        self.btn_products = create_nav_btn("Productos", "resource/products.png")
         
         for btn in [self.btn_sales, self.btn_members, self.btn_products]:
+            btn.setCheckable(True)
             side_layout.addWidget(btn)
             self.nav_group.addButton(btn)
             
         # ===== Admin Button =====
         self.btn_admin = None
         if self.user == "Admin":
-            self.btn_admin = self.create_nav_btn("Admin", "resource/admin.png")
+            self.btn_admin = create_nav_btn("Admin", "resource/admin.png")
+            self.btn_admin.setCheckable(True)
             side_layout.addWidget(self.btn_admin)
             self.nav_group.addButton(self.btn_admin)
 
         # ===== Themes Button =====
-        self.btn_modes = QToolButton()
-        self.btn_modes.setText("Temas")
-        self.btn_modes.setIcon(QIcon("resource/modes.png"))
-        self.btn_modes.setIconSize(QSize(100, 100))
-        self.btn_modes.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-        self.btn_modes.setProperty("class", "btn-option")
+        self.btn_modes = create_nav_btn("Temas", "resource/modes.png")
         self.btn_modes.clicked.connect(self.toggle_theme)
         side_layout.addWidget(self.btn_modes)
         
         # ===== Logout Button =====
-        self.btn_logout = QToolButton()
-        self.btn_logout.setText("Salir")
-        self.btn_logout.setIcon(QIcon("resource/close_session.png"))
-        self.btn_logout.setIconSize(QSize(100, 100))
-        self.btn_logout.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-        self.btn_logout.setProperty("class", "btn-option")
+        self.btn_logout = create_nav_btn("Salir", "resource/close_session.png")
         self.btn_logout.clicked.connect(self.logout)
         side_layout.addWidget(self.btn_logout)
 
@@ -99,26 +92,10 @@ class Dashboard(QMainWindow):
 
         self.btn_sales.setChecked(True)
         
-        shadow = QGraphicsDropShadowEffect()
-        shadow.setBlurRadius(30)
-        shadow.setXOffset(10)
-        shadow.setYOffset(0)
-        shadow.setColor(QColor(0, 0, 0, 150))
-        
-        side_container.setGraphicsEffect(shadow)
+        side_container.setGraphicsEffect(shadow(30, 10, 0))
 
         main_layout.addWidget(side_container)
         main_layout.addWidget(self.stack)
-        
-    def create_nav_btn(self, text, icon_path):
-        btn = QToolButton()
-        btn.setText(text)
-        btn.setIcon(QIcon(icon_path))
-        btn.setIconSize(QSize(100, 100))
-        btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-        btn.setProperty("class", "btn-option")
-        btn.setCheckable(True)
-        return btn
 
     def toggle_theme(self):
         if self.dark_mode:
