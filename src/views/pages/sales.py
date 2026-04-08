@@ -1,17 +1,13 @@
-from PyQt6.QtWidgets import (QApplication, QLabel, QWidget, QLineEdit, QPushButton,
+from PyQt6.QtWidgets import (QApplication, QWidget, QLineEdit, QPushButton,
                               QMessageBox, QVBoxLayout, QHBoxLayout, QComboBox, QSpinBox)
-from PyQt6.QtGui import QPixmap, QIntValidator
-from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QIntValidator
 import sys
 
-from utils import factory
+from utils.builders import *
 
 class Sales(QWidget):
     def __init__(self):
         super().__init__()
-        with open("src/views/styles.qss", "r") as file:
-            self.setStyleSheet(file.read())
-
         self.membership_config = {
             "user_id": {"label": "Matricula", "widget": QLineEdit, "placeholder": "Ingrese matrícula", "validator": QIntValidator(0, 9999)},
             "name": {"label": "Nombre", "widget": QLineEdit, "readonly": True, "placeholder": "Nombre"},
@@ -41,22 +37,18 @@ class Sales(QWidget):
         # main_layout.setSpacing(20)
         main_layout.addStretch()
         
-        label_logo = QLabel()
-        logo = QPixmap("resource/logo.png")
-        label_logo.setPixmap(logo.scaled(350, 130, Qt.AspectRatioMode.KeepAspectRatio, 
-                                         Qt.TransformationMode.SmoothTransformation))
-        label_logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        logo = create_image(350, 130, "resource/logo.png")
         
-        main_layout.addWidget(label_logo)
+        main_layout.addWidget(logo)
         
         panels_layout = QHBoxLayout()
         panels_layout.setSpacing(50)
 
-        panels_layout.addWidget(factory.create_section("Membresías",
+        panels_layout.addWidget(create_section("Membresías",
                                                     "membership-frame",
                                                     self.membership_config,
                                                     self.membership_fields))
-        panels_layout.addWidget(factory.create_section("Productos",
+        panels_layout.addWidget(create_section("Productos",
                                                     "products-frame",
                                                     self.product_config,
                                                     self.product_fields))
@@ -65,15 +57,17 @@ class Sales(QWidget):
 
         table_section = QVBoxLayout()
 
-        table_title = factory.create_label("Ventas del Día", "title-label")
+        table_title = create_label("Ventas del Día", "title-label")
 
         table_section.addWidget(table_title)
-        table_section.addWidget(factory.create_sales_table())
+        table_section.addWidget(create_sales_table())
 
         main_layout.addLayout(table_section)
         
         layout_footer = QHBoxLayout()
-        layout_footer.addWidget(factory.create_footer(self))
+        
+        self.total_label = create_label("Total: $10000.00", "form-label total")
+        layout_footer.addWidget(create_footer(self.total_label))
         main_layout.addLayout(layout_footer)
         
         self.setup_connections()

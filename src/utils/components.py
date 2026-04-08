@@ -1,0 +1,39 @@
+from PyQt6.QtWidgets import QLabel, QPushButton, QLineEdit, QToolButton
+from PyQt6.QtGui import QIcon, QPixmap
+from PyQt6.QtCore import QSize, Qt
+
+from .effects import *
+
+def create_image(width, height, path):
+    label = QLabel()
+    logo = QPixmap(path)
+    label.setPixmap(logo.scaled(width, height, Qt.AspectRatioMode.KeepAspectRatio, 
+                                 Qt.TransformationMode.SmoothTransformation))
+    label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    return label
+
+def create_label(text, class_name):
+    label = QLabel(text)
+    label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    label.setProperty("class", class_name)
+    return label
+
+def create_button(text, class_name):
+    btn = QPushButton(text)
+    btn.setProperty("class", class_name)
+    return btn
+
+def create_line_edit(placeholder, class_name):
+    line_edit = QLineEdit()
+    line_edit.setPlaceholderText(placeholder)
+    line_edit.setProperty("class", class_name)
+    return line_edit
+
+def create_nav_btn(text, icon_path):
+    btn = QToolButton()
+    btn.setText(text)
+    btn.setIcon(QIcon(icon_path))
+    btn.setIconSize(QSize(100, 100))
+    btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
+    btn.setProperty("class", "btn-option")
+    return btn

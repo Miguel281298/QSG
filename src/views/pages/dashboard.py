@@ -1,14 +1,14 @@
 from PyQt6.QtWidgets import (QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, 
-                             QStackedWidget, QButtonGroup, QGraphicsDropShadowEffect, 
-                             QMessageBox)
-from PyQt6.QtGui import QColor
+                             QStackedWidget, QButtonGroup, QMessageBox)
 from PyQt6.QtCore import Qt
 
 from .sales import Sales
 from .members import Members
 from .products import Products
 from .admin import Admin
-from utils.factory import create_nav_btn, shadow
+
+from utils.components import create_nav_btn
+from utils.effects import black_shadow
 
 class Dashboard(QMainWindow):
     def __init__(self, user=None, login_window=None):
@@ -92,7 +92,7 @@ class Dashboard(QMainWindow):
 
         self.btn_sales.setChecked(True)
         
-        side_container.setGraphicsEffect(shadow(30, 10, 0))
+        side_container.setGraphicsEffect(black_shadow(30, 10, 0))
 
         main_layout.addWidget(side_container)
         main_layout.addWidget(self.stack)

@@ -1,12 +1,10 @@
 import sys
-from PyQt6.QtWidgets import (QApplication, QVBoxLayout, QGridLayout, QLabel, QWidget, 
+from PyQt6.QtWidgets import (QApplication, QVBoxLayout, QGridLayout, QWidget, 
                              QLineEdit, QMessageBox, QCheckBox)
-from PyQt6.QtGui import QPixmap
-from PyQt6.QtCore import Qt
 
 from .pages.dashboard import Dashboard
 from controllers.auth_controller import authenticate
-from utils.factory import create_label, create_button, create_line_edit
+from utils.components import image, create_label, create_button, create_line_edit
 
 class LoginWindow(QWidget):
     def __init__(self):
@@ -26,11 +24,7 @@ class LoginWindow(QWidget):
 
         main_layout.addStretch()
 
-        self.label = QLabel(self)
-        logo = QPixmap("resource/logo.png")
-        self.label.setPixmap(logo.scaled(150, 80, Qt.AspectRatioMode.KeepAspectRatio, 
-                                         Qt.TransformationMode.SmoothTransformation))
-        self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        logo = image(150, 80, "resource/logo.png")
 
         user_label = create_label("Usuario:", "form-label")
         self.user_input = create_line_edit("Ingrese usuario", "form-input")
@@ -57,7 +51,7 @@ class LoginWindow(QWidget):
         grid.addWidget(self.check_password, 2, 1)
         grid.addWidget(login_button, 3, 1)
 
-        main_layout.addWidget(self.label)
+        main_layout.addWidget(logo)
         main_layout.addLayout(grid)
         self.setLayout(main_layout)
 
