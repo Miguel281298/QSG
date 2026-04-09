@@ -1,14 +1,19 @@
 import sys
 from PyQt6.QtWidgets import QApplication
-from views.login import LoginWindow
+from controllers.app_controller import AppController
 
 def main():
     app = QApplication(sys.argv)
-    with open("src/views/styles.qss", "r") as file:
+    try:
+        with open("src/views/styles.qss", "r") as file:
             app.setStyleSheet(file.read())
-
-    login = LoginWindow()
-    login.show()
+    except FileNotFoundError:
+        print("Advertencia: No se encontró el archivo de estilos QSS. Usando diseño nativo.")
+    except Exception as e:
+        print(f"Error inesperado al cargar estilos: {e}")
+    
+    controller = AppController()
+    controller.show_login()
 
     sys.exit(app.exec())
 

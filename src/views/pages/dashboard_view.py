@@ -11,10 +11,9 @@ from utils.components import create_nav_btn
 from utils.effects import black_shadow
 
 class Dashboard(QMainWindow):
-    def __init__(self, user=None, login_window=None):
+    def __init__(self, role):
         super().__init__()
-        self.user = user
-        self.login_window = login_window
+        self.role = role
         self.dark_mode = False
         self.setWindowTitle("QSG - Sistema de Ventas")
 
@@ -55,7 +54,7 @@ class Dashboard(QMainWindow):
             
         # ===== Admin Button =====
         self.btn_admin = None
-        if self.user == "Admin":
+        if self.role == "Admin":
             self.btn_admin = create_nav_btn("Admin", "resource/admin.png")
             self.btn_admin.setCheckable(True)
             side_layout.addWidget(self.btn_admin)
@@ -68,7 +67,6 @@ class Dashboard(QMainWindow):
         
         # ===== Logout Button =====
         self.btn_logout = create_nav_btn("Salir", "resource/close_session.png")
-        self.btn_logout.clicked.connect(self.logout)
         side_layout.addWidget(self.btn_logout)
 
         # ===== Config Actions Side Panel =====
@@ -107,20 +105,20 @@ class Dashboard(QMainWindow):
             # self.setStyleSheet(open("dark_style.qss").read())
             self.dark_mode = True
     
-    def logout(self):
-        msg = QMessageBox(self)
-        msg.setWindowTitle("Cerrar sesión")
-        msg.setText("¿Seguro que quieres cerrar sesión?")
-        msg.setIcon(QMessageBox.Icon.Question)
+    # def logout(self):
+    #     msg = QMessageBox(self)
+    #     msg.setWindowTitle("Cerrar sesión")
+    #     msg.setText("¿Seguro que quieres cerrar sesión?")
+    #     msg.setIcon(QMessageBox.Icon.Question)
         
-        msg.addButton("No", QMessageBox.ButtonRole.NoRole)
-        btn_si = msg.addButton("Sí", QMessageBox.ButtonRole.YesRole)
+    #     msg.addButton("No", QMessageBox.ButtonRole.NoRole)
+    #     btn_si = msg.addButton("Sí", QMessageBox.ButtonRole.YesRole)
 
-        msg.exec()
+    #     msg.exec()
 
-        if msg.clickedButton() == btn_si:
-            if self.login_window:
-                self.login_window.user_input.clear()
-                self.login_window.password_input.clear()
-                self.login_window.show()
-            self.close()
+    #     if msg.clickedButton() == btn_si:
+    #         if self.login_window:
+    #             self.login_window.user_input.clear()
+    #             self.login_window.password_input.clear()
+    #             self.login_window.show()
+    #         self.close()
