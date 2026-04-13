@@ -1,6 +1,6 @@
 from views.pages.dashboard_view import Dashboard
 
-from views.pages.sales import Sales
+from views.pages.sales_view import Sales
 from views.pages.members import Members
 from views.pages.products import Products
 from views.pages.admin import Admin
@@ -9,12 +9,12 @@ class DashboardController:
     def __init__(self, app_controller, user):
         self.app_controller = app_controller
         self.user = user
-        self.view = Dashboard(user["role"])
+        self.view = Dashboard(user.role)
         
         self.page_sales = Sales()
         self.page_members = Members()
         self.page_products = Products()
-        self.page_admin = Admin() if user["role"] == "Admin" else None
+        self.page_admin = Admin() if user.role == "Admin" else None
         
         self.view.add_page(self.page_sales)
         self.view.add_page(self.page_members)

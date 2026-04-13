@@ -13,6 +13,7 @@ class AppController:
     def login_success(self, user):
         self.current_user = user
         self.dashboard_controller = DashboardController(self, user)
+        self.switch_window(self.dashboard_controller.view)
 
     def logout(self):
         self.current_user = None
