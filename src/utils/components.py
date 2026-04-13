@@ -29,11 +29,21 @@ def create_line_edit(placeholder, class_name):
     line_edit.setProperty("class", class_name)
     return line_edit
 
-def create_nav_btn(text, icon_path):
+def create_nav_btn(text, icon_path, layout=None, button_group=None, checkable=True):
     btn = QToolButton()
     btn.setText(text)
     btn.setIcon(QIcon(icon_path))
     btn.setIconSize(QSize(100, 100))
     btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
     btn.setProperty("class", "btn-option")
+
+    if checkable:
+        btn.setCheckable(True)
+
+    if layout is not None:
+        layout.addWidget(btn)
+
+    if button_group is not None:
+        button_group.addButton(btn)
+
     return btn

@@ -5,7 +5,7 @@ from controllers.app_controller import AppController
 def main():
     app = QApplication(sys.argv)
     try:
-        with open("src/views/styles.qss", "r") as file:
+        with open("src/views/light_styles.qss", "r") as file:
             app.setStyleSheet(file.read())
     except FileNotFoundError:
         print("Advertencia: No se encontró el archivo de estilos QSS. Usando diseño nativo.")
