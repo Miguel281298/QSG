@@ -46,15 +46,11 @@ class Dashboard(QMainWindow):
         self.btn_members = create_nav_btn("Miembros", "resource/members.png", side_layout, self.nav_group)
         self.btn_products = create_nav_btn("Productos", "resource/products.png", side_layout, self.nav_group)
         
-        # ===== Admin Button =====
         self.btn_admin = None
-        if self.role == "Admin":
+        if self.role == "admin":
             self.btn_admin = create_nav_btn("Admin", "resource/admin.png", side_layout, self.nav_group)
 
-        # ===== Themes Button =====
         self.btn_modes = create_nav_btn("Temas", "resource/modes.png", side_layout, checkable=False)
-        
-        # ===== Logout Button =====
         self.btn_logout = create_nav_btn("Salir", "resource/close_session.png", side_layout, checkable=False)
 
         # ===== Stack Side Panel =====

@@ -11,37 +11,64 @@ class DashboardController:
         self.user = user
         self.view = Dashboard(user.role)
         
-        self.page_sales = Sales()
-        self.page_members = Members()
-        self.page_products = Products()
-        self.page_admin = Admin() if user.role == "Admin" else None
+        self.pages = {}
         
-        self.view.add_page(self.page_sales)
-        self.view.add_page(self.page_members)
-        self.view.add_page(self.page_products)
-        
-        if self.page_admin:
-            self.view.add_page(self.page_admin)
+        self.page_classes = {
+            "sales": Sales,
+            "members": Members,
+            "products": Products,
+            "admin": Admin
+        }
+
+        self.allowed_pages = {"sales", "members", "products"}
+
+        if self.user.role == "admin":
+            self.allowed_pages.add("admin")
         
         self.setup_connections()
         
-        self.view.set_default_page(self.page_sales, self.view.btn_sales)
+        self.load_page("sales")
+        self.view.set_default_page(self.pages["sales"], self.view.btn_sales) 
         
-        self.app_controller.switch_window(self.view) 
+        self.app_controller.switch_window(self.view)
+        
+    def load_page(self, page_name):
+        # Validate access
+        if page_name not in self.allowed_pages:
+            return
+
+        # If it already exists, just show it
+        if page_name in self.pages:
+            self.view.set_page(self.pages[page_name])
+            return
+
+        # Get page class
+        page_class = self.page_classes.get(page_name)
+
+        if not page_class:
+            return  # Page not found
+
+        # Create page (Lazy Loading)
+        page = page_class()
+
+        # Save in cache
+        self.pages[page_name] = page
+
+        # Inject into the view
+        self.view.add_page(page)
+
+        self.view.set_page(page)
 
     def setup_connections(self):
-        nav_map = {
-            self.view.btn_sales: self.page_sales,
-            self.view.btn_members: self.page_members,
-            self.view.btn_products: self.page_products,
-        }
+        self.view.btn_sales.clicked.connect(lambda checked=True: self.load_page("sales"))
+
+        self.view.btn_members.clicked.connect(lambda checked=True: self.load_page("members"))
+
+        self.view.btn_products.clicked.connect(lambda checked=True: self.load_page("products"))
 
         if self.view.btn_admin:
-            nav_map[self.view.btn_admin] = self.page_admin
-
-        for btn, page in nav_map.items():
-            btn.clicked.connect(lambda checked, p=page: self.view.stack.setCurrentWidget(p))
-
+            self.view.btn_admin.clicked.connect(lambda checked=False: self.load_page("admin"))
+            
         self.view.btn_modes.clicked.connect(self.toggle_theme)
         self.view.btn_logout.clicked.connect(self.handle_logout)
         
