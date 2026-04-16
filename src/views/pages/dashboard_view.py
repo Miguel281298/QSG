@@ -1,4 +1,4 @@
-import os
+from pathlib import Path
 from PyQt6.QtWidgets import (QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, 
                              QStackedWidget, QButtonGroup, QMessageBox)
 from PyQt6.QtCore import Qt
@@ -13,9 +13,12 @@ class Dashboard(QMainWindow):
         self.dark_mode = False
         self.setWindowTitle("QSG - Sistema de Ventas")
         
-        self.style_light = self._load_stylesheet("src/views/light_styles.qss")
-        # self.style_dark = self._load_stylesheet("src/views/dark_style.qss")
-        self.setStyleSheet(self.style_light)
+        STYLES_DIR = Path(__file__).resolve().parent / "styles"
+        LIGHT_PATH = STYLES_DIR / "light.qss"
+        DARK_PATH = STYLES_DIR / "dark.qss"
+        
+        self.style_light = self._load_stylesheet(LIGHT_PATH)
+        self.style_dark = self._load_stylesheet(DARK_PATH)
         
         # ===== Central Widget =====
         central_widget = QWidget()
@@ -71,9 +74,9 @@ class Dashboard(QMainWindow):
         self.set_page(widget)
         button.setChecked(True) 
     
-    def _load_stylesheet(self, path):
-        if os.path.exists(path):
-            with open(path, "r") as f:
+    def _load_stylesheet(self, style_path):
+        if style_path.exists():
+            with open(style_path, "r") as f:
                 return f.read()
         return ""   
 
