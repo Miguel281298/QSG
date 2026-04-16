@@ -1,18 +1,14 @@
-from models.database import get_connection
-from models.user_model import User
+from models.user_model import get_user_by_credentials
 
 class UserService:
-    # @staticmethod
+    
+    @staticmethod
     def authenticate(username, password):
-        conn = get_connection()
-        try:
-            cursor = conn.cursor()
-            query = "SELECT id, username, role FROM users WHERE username = ? AND password = ?"
-            cursor.execute(query, (username, password))
-            row = cursor.fetchone()
-            
-            if row:
-                return User.from_row(row)
+        if not username or not password:
             return None
-        finally:
-            conn.close()
+
+        user = get_user_by_credentials(username, password)
+
+        if not user:
+            return None
+        return user
