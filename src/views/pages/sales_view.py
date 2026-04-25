@@ -96,10 +96,10 @@ class Sales(QWidget):
     #         QMessageBox.critical(self, "Error", f"No se pudo registrar el pago: {str(e)}")
     
     def display_member(self, member):
-        self.membership_fields["name"].setText(member.name)
-        self.membership_fields["lastname"].setText(member.lastname)
-        self.membership_fields["service"].setText(member.service)
-        self.membership_fields["total"].setText(f"$ {member.price:.2f}")
+        self.membership_fields["name"].setText(member["name"])
+        self.membership_fields["lastname"].setText(member["lastname"])
+        self.membership_fields["service"].setText(member["service"])
+        self.membership_fields["total"].setText(f"$ {member["price"]:.2f}")
         self.membership_fields["btn_pay"].setEnabled(True)
 
     def display_product(self, product):

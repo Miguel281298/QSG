@@ -5,6 +5,11 @@ class SalesService:
         if not member_id:
             return None
         return get_member_by_id(member_id)
+    
+    def get_member_info(self, member_id):
+        if not member_id:
+            return None
+        return get_member_info(member_id)
 
     def get_all_products(self):
         return get_all_products()

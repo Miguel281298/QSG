@@ -29,8 +29,8 @@ class SalesController:
 
     def search_member(self):
         member_id = self.view.membership_fields["member_id"].text()
-        member = self.service.find_member(member_id)
-        if member:
+        if self.service.find_member(member_id):
+            member = self.service.get_member_info(member_id)
             self.view.display_member(member)
         else:
             self.view.show_message("Error", "Miembro inexistente")

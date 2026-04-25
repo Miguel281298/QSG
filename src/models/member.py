@@ -6,4 +6,4 @@ class Member:
 
     @classmethod
     def from_row(cls, data):
-        return cls(id=data[0], username=data[1], role=data[2])
+        return cls(id=data[0], name=data[1], lastname=data[2])

@@ -25,6 +25,29 @@ def get_all_products():
         return [Product.from_row(row) for row in rows]
     finally:
         conn.close()
+        
+def get_member_info(member_id):
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        query = """ SELECT m.name, m.lastname, s.name, s.price
+        FROM members  as m
+        JOIN membership as ms ON m.id = ms.member_id  
+        JOIN services as s ON ms.service_id = s.id
+        WHERE ms.member_id = ? 
+        order by ms.id DESC 
+        LIMIT 1 """
+        cursor.execute(query, (member_id,))
+        row = cursor.fetchone()
+        
+        return  {
+            "name": row[0],
+            "lastname": row[1],
+            "service": row[2],
+            "price": row[3]
+        } if row else None
+    finally:
+        conn.close()
 
 def insert_membership_payment(member_id, service_id):
     conn = get_connection()
