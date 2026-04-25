@@ -37,7 +37,6 @@ def create_section(title_section, frame_name, config, fields):
         
         elif isinstance(widget, QComboBox):
             grid.addWidget(widget, row, 0, 1, 2)
-            widget.addItems(["----- Seleccionar producto -----", "Producto 1", "Producto 2","Producto 3"])
             widget.setView(QListView())
             row += 1
         else:

@@ -5,19 +5,25 @@ from views.pages.members import Members
 from views.pages.products import Products
 from views.pages.admin import Admin
 
+from controllers.dashboard.sales_controller import SalesController
+
 class DashboardController:
     def __init__(self, app_controller, user):
         self.app_controller = app_controller
         self.user = user
         self.view = Dashboard(user.role)
         
-        self.pages = {}
-        
+        self.pages = {}  
         self.page_classes = {
             "sales": Sales,
             "members": Members,
             "products": Products,
             "admin": Admin
+        }
+        
+        self.controlles = {}
+        self.page_controllers = {
+            "sales": SalesController,
         }
 
         self.allowed_pages = {"sales", "members", "products"}
@@ -43,27 +49,21 @@ class DashboardController:
             return
 
         # Get page class
-        page_class = self.page_classes.get(page_name)
-
-        if not page_class:
-            return  # Page not found
-
-        # Create page (Lazy Loading)
-        page = page_class()
+        view = self.page_classes[page_name]()
+        controller_class = self.page_controllers.get(page_name)
+        
+        if controller_class:
+            controller = controller_class(view)
+            self.controlles[page_name] = controller
 
         # Save in cache
-        self.pages[page_name] = page
-
-        # Inject into the view
-        self.view.add_page(page)
-
-        self.view.set_page(page)
+        self.pages[page_name] = view
+        self.view.add_page(view)
+        self.view.set_page(view)
 
     def setup_connections(self):
         self.view.btn_sales.clicked.connect(lambda checked=True: self.load_page("sales"))
-
         self.view.btn_members.clicked.connect(lambda checked=True: self.load_page("members"))
-
         self.view.btn_products.clicked.connect(lambda checked=True: self.load_page("products"))
 
         if self.view.btn_admin:
