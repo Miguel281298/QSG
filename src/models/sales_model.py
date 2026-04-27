@@ -49,19 +49,41 @@ def get_member_info(member_id):
     finally:
         conn.close()
 
-def insert_membership_payment(member_id, service_id):
+def insert_membership_payment(member_id, service_name):
     conn = get_connection()
     try:
-        date_today = date.today()
-        date_end = date_today + relativedelta(months=1)
         cursor = conn.cursor()
-
-        query = """ INSERT INTO membership (member_id, service_id, date, date_end) VALUES (?, ?, ?, ?) """
+        query = """ SELECT id, price, duration FROM services WHERE name = ? """
+        cursor.execute(query, (service_name,))
+        result = cursor.fetchone()
+        
+        if not result:
+            return False
+        
+        service_id, price, duration = result
+        date_today = date.today()
+        
+        if duration == 30:
+            date_end = date_today + relativedelta(months=1)
+        elif duration == 7:
+            date_end = date_today + relativedelta(days=7)
+                
+        query = """ INSERT INTO sales (date, total) VALUES (?, ?) """
+        cursor.execute(query, (date_today, price))
+        
+        sale_id = cursor.lastrowid
+        
+        query = """ INSERT INTO details_sale (sale_id, service_id, quantity, price, subtotal) VALUES (?, ?, ?, ?, ?) """
+        cursor.execute(query, (sale_id, service_id, 1, price, price))
+        
+        query = """ INSERT INTO membership (member_id, service_id, date_start, date_end) VALUES (?, ?, ?, ?) """
         cursor.execute(query, (member_id, service_id, date_today, date_end))
 
         conn.commit()
         return True
-    except:
+    except Exception as e:
+        print(f"Error en la transacción: {e}")
+        conn.rollback()
         return False
     finally:
         conn.close()
@@ -71,9 +93,9 @@ def insert_product_sale(product_id, quantity):
     try:
         cursor = conn.cursor()
         
-        query = """ INSERT INTO sales (product_id, quantity, date) 
-                VALUES (?, ?, date('now')) """
-        cursor.execute(query, (product_id, quantity))
+        query = """ INSERT INTO detail_sales (product_id, quantity, price, subtotal) 
+                VALUES (?, ?, ?, ?) """
+        cursor.execute(query, (product_id, quantity,))
         
         query = """ UPDATE products SET stock = stock + ? WHERE id = ? """
         cursor.execute(query, (quantity, product_id))

@@ -52,8 +52,10 @@ class SalesController:
 
     def register_membership_payment(self):
         member_id = self.view.membership_fields["member_id"].text()
-        if self.service.pay_membership(member_id):
-            self.view.show_notification("Éxito", "Pago registrado")
+        service_name = self.view.membership_fields["service"].text()
+        if self.service.pay_membership(member_id, service_name):
+            self.view.show_message("Éxito", "Pago registrado")
+            self.view.membership_fields["member_id"].setText("")
             self.view.clean_membership_fields()
 
     def register_products_payment(self):

@@ -19,10 +19,10 @@ class SalesService:
             return 0
         return price * quantity
 
-    def pay_membership(self, member_id):
+    def pay_membership(self, member_id, service_name):
         if not member_id:
             return False
-        return insert_membership_payment(member_id)
+        return insert_membership_payment(member_id, service_name)
 
     def pay_product(self, product_id, quantity):
         if not product_id or quantity <= 0:
