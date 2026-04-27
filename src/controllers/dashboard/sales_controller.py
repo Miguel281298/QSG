@@ -68,4 +68,6 @@ class SalesController:
 
         if self.service.pay_product(product.id, quantity):
             self.view.show_message("Éxito", "Venta registrada")
-            self.view.clean_product_fields()
+            if product.id != 1:
+                product.stock -= quantity
+            self.view.product_fields["product"].setCurrentIndex(0)

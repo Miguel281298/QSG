@@ -92,17 +92,33 @@ def insert_product_sale(product_id, quantity):
     conn = get_connection()
     try:
         cursor = conn.cursor()
+        query = """ SELECT price FROM products WHERE id = ? """
+        cursor.execute(query, (product_id,))
+        result = cursor.fetchone()
         
-        query = """ INSERT INTO detail_sales (product_id, quantity, price, subtotal) 
-                VALUES (?, ?, ?, ?) """
-        cursor.execute(query, (product_id, quantity,))
+        if not result:
+            return False
         
-        query = """ UPDATE products SET stock = stock + ? WHERE id = ? """
-        cursor.execute(query, (quantity, product_id))
-
+        price = result[0]
+        total = price * quantity
+        date_today = date.today()
+                
+        query = """ INSERT INTO sales (date, total) VALUES (?, ?) """
+        cursor.execute(query, (date_today, total))
+        
+        sale_id = cursor.lastrowid
+        
+        query = """ INSERT INTO details_sale (sale_id, product_id, quantity, price, subtotal) VALUES (?, ?, ?, ?, ?) """
+        cursor.execute(query, (sale_id, product_id, quantity, price, total))
+        
+        if product_id != 1:
+            query = """ UPDATE products SET stock = stock - ? WHERE id = ? """
+            cursor.execute(query, (quantity, product_id))
         conn.commit()
         return True
-    except:
+    except Exception as e:
+        print(f"Error en la transacción: {e}")
+        conn.rollback()
         return False
     finally:
         conn.close()
