@@ -12,7 +12,7 @@ def create_image(width, height, path):
     label.setAlignment(Qt.AlignmentFlag.AlignCenter)
     return label
 
-def create_label(text, class_name):
+def create_label(text="", class_name=""):
     label = QLabel(text)
     label.setAlignment(Qt.AlignmentFlag.AlignCenter)
     label.setProperty("class", class_name)

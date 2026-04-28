@@ -14,7 +14,7 @@ class SalesService:
     def get_all_products(self):
         return get_all_products()
 
-    def calculate_total(self, price, quantity):
+    def calculate_subtotal(self, price, quantity):
         if not price or quantity <= 0:
             return 0
         return price * quantity

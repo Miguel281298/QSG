@@ -65,11 +65,14 @@ class Sales(QWidget):
         
         layout_footer = QHBoxLayout()
         
-        self.total_label = create_label("Total: $0.00", "form-label total")
+        self.total_label = create_label("", "form-label total")
         layout_footer.addWidget(create_footer(self.total_label))
         main_layout.addLayout(layout_footer)
 
         self.setLayout(main_layout)
+    
+    def update_daily_total(self, total):
+        self.total_label.setText(f"Total: ${total:.2f}")
     
     def display_member(self, member):
         self.membership_fields["name"].setText(member["name"])
@@ -86,7 +89,7 @@ class Sales(QWidget):
         self.product_fields["btn_sale"].setEnabled(True)
         self.product_fields["total"].setText(f"$ {product.total:.2f}")
 
-    def update_total_label(self, total):
+    def update_subtotal_label(self, total):
         self.product_fields["total"].setText(f"$ {total:.2f}")
 
     def show_message(self, title, message, type_="info"):

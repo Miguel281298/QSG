@@ -3,6 +3,7 @@ from utils.builders import add_row_to_table
 
 class SalesController:
     def __init__(self, view):
+        self.daily_total = 0.0
         self.view = view
         self.service = SalesService()
         
@@ -16,7 +17,7 @@ class SalesController:
         self.view.membership_fields["btn_pay"].clicked.connect(self.register_membership_payment)
         
         self.view.product_fields["product"].currentTextChanged.connect(self.search_product)
-        self.view.product_fields["quantity"].valueChanged.connect(self.update_total)
+        self.view.product_fields["quantity"].valueChanged.connect(self.update_subtotal)
         self.view.product_fields["btn_sale"].clicked.connect(self.register_products_payment)
         
     def load_products(self):
@@ -32,12 +33,13 @@ class SalesController:
     def load_sales(self):
         sales_data = self.service.get_all_sales()
         if sales_data:
-            table_rows = []
-            for sale in sales_data:
-                table_rows.append([sale.concept, sale.quantity,
-                f"${sale.price:.2f}", f"${sale.subtotal:.2f}"])
+            table_rows = [[s.concept, s.quantity, f"${s.price:.2f}", 
+                               f"${s.subtotal:.2f}"] for s in sales_data]
+            self.daily_total = sum(s.subtotal for s in sales_data)    
+            print(self.daily_total)
             from utils.builders import fill_table
             fill_table(self.view.sales_table, table_rows)
+        self.view.update_daily_total(self.daily_total)
 
     def search_member(self):
         member_id = self.view.membership_fields["member_id"].text()
@@ -52,15 +54,20 @@ class SalesController:
         if not product:
             self.view.clean_product_fields()
             return
-        product.total = self.service.calculate_total(product.price, min(1, product.stock))
+        product.total = self.service.calculate_subtotal(product.price, min(1, product.stock))
         self.view.display_product(product)
     
-    def update_total(self):
+    def update_subtotal(self):
         if self.view.product_fields["product"].currentIndex() != 0:
             price = float(self.view.product_fields["price"].text().replace("$", "").strip())
             quantity = self.view.product_fields["quantity"].value()
-            total = self.service.calculate_total(price, quantity)
-            self.view.update_total_label(total)
+            total = self.service.calculate_subtotal(price, quantity)
+            self.view.update_subtotal_label(total)
+            
+    def refresh_sales_display(self, last_sale):
+        add_row_to_table(self.view.sales_table, [last_sale.concept, last_sale.quantity, f"${last_sale.price:.2f}", f"${last_sale.subtotal:.2f}"])
+        self.daily_total += last_sale.subtotal
+        self.view.update_daily_total(self.daily_total)
 
     def register_membership_payment(self):
         member_id = self.view.membership_fields["member_id"].text()
@@ -69,8 +76,7 @@ class SalesController:
             self.view.show_message("Éxito", "Pago registrado")
             self.view.membership_fields["member_id"].setText("")
             self.view.clean_membership_fields()
-            last_sale = self.service.get_last_sale()
-            add_row_to_table(self.view.sales_table, [last_sale.concept, last_sale.quantity, f"${last_sale.price:.2f}", f"${last_sale.subtotal:.2f}"])
+            self.refresh_sales_display(self.service.get_last_sale())
 
     def register_products_payment(self):
         product = self.view.product_fields["product"].currentData()
@@ -85,5 +91,4 @@ class SalesController:
             if product.id != 1:
                 product.stock -= quantity
             self.view.product_fields["product"].setCurrentIndex(0)
-            last_sale = self.service.get_last_sale()
-            add_row_to_table(self.view.sales_table, [last_sale.concept, last_sale.quantity, f"${last_sale.price:.2f}", f"${last_sale.subtotal:.2f}"])
+            self.refresh_sales_display(self.service.get_last_sale())
