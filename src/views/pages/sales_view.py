@@ -58,7 +58,8 @@ class Sales(QWidget):
         table_title = create_label("Ventas del Día", "title-label")
 
         table_section.addWidget(table_title)
-        table_section.addWidget(create_sales_table())
+        self.sales_table = create_table(["Concepto", "Cantidad", "Precio", "Total"])
+        table_section.addWidget(self.sales_table)
 
         main_layout.addLayout(table_section)
         
@@ -69,31 +70,6 @@ class Sales(QWidget):
         main_layout.addLayout(layout_footer)
 
         self.setLayout(main_layout)
-        
-    # def update_total(self):
-    #     if self.product_fields["quantity"].value() > 0:
-    #         precio = float(self.product_fields["price"].text().replace("$", "").strip())
-    #         cantidad = int(self.product_fields["quantity"].value())
-    #         total = precio * cantidad
-    #         self.product_fields["total"].setText(f"$ {total:.2f}")
-        
-    # def register_membership_payment(self):
-    #     try:
-    #         ''' Aquí va consulta para guardar el pago en la base de datos '''
-    #         QMessageBox.information(self, "Pago correcto", "Se ha registrado el pago")
-    #         self.membership_fields["user_id"].setText("")
-    #         self.clean_membership_fields()
-    #     except Exception as e:
-    #         QMessageBox.critical(self, "Error", f"No se pudo registrar el pago: {str(e)}")
-
-    # def register_products_payment(self):
-    #     try:
-    #         ''' Aquí va consulta para guardar el pago en la base de datos '''
-    #         QMessageBox.information(self, "Pago correcto", "Se ha registrado el pago")
-    #         self.product_fields["product"].setCurrentIndex(0)
-    #         self.clean_product_fields()
-    #     except Exception as e:
-    #         QMessageBox.critical(self, "Error", f"No se pudo registrar el pago: {str(e)}")
     
     def display_member(self, member):
         self.membership_fields["name"].setText(member["name"])

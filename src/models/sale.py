@@ -1,4 +1,4 @@
-class Product:
+class Sale:
     def __init__(self, concept, quantity, price, subtotal):
         self.concept = concept
         self.quantity = quantity

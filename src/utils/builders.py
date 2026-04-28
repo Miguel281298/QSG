@@ -61,11 +61,11 @@ def create_section(title_section, frame_name, config, fields):
     frame.setLayout(layout)
     return frame
 
-def create_sales_table():
+def create_table(headers):
     table = QTableWidget()
-    table.setColumnCount(4)
+    table.setColumnCount(len(headers))
     
-    table.setHorizontalHeaderLabels(["Concepto", "Cantidad", "Precio", "Total"])
+    table.setHorizontalHeaderLabels(headers)
 
     table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
 
@@ -81,15 +81,24 @@ def create_sales_table():
 
     table.setGraphicsEffect(gold_shadow())
 
-    row = table.rowCount()
-    table.insertRow(row)
-
-    table.setItem(row, 0, QTableWidgetItem("Proteína"))
-    table.setItem(row, 1, QTableWidgetItem("2"))
-    table.setItem(row, 2, QTableWidgetItem("$350"))
-    table.setItem(row, 3, QTableWidgetItem("$700"))
-
     return table
+
+def fill_table(table, sales_list):
+    table.setRowCount(0)
+    for row_idx, row_data in enumerate(sales_list):
+        table.insertRow(row_idx)
+        for col_idx, value in enumerate(row_data):
+            item = QTableWidgetItem(str(value))
+            item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            table.setItem(row_idx, col_idx, item)
+            
+def add_row_to_table(table, row_data):
+    table.insertRow(0)
+    for col_idx, value in enumerate(row_data):
+        item = QTableWidgetItem(str(value))
+        item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+        table.setItem(0, col_idx, item)
+    table.scrollToTop()
 
 def create_footer(total_label):
     frame = QFrame()

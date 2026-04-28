@@ -129,11 +129,10 @@ def get_all_sales():
     try: 
         date_today = date.today()
         cursor = conn.cursor()
-        query = """ SELECT  COALESCE(p.name, s.name) AS concept, 
+        query = """ SELECT COALESCE(p.name, s.name) AS concept, 
             ds.quantity, 
             ds.price, 
-            (ds.quantity * ds.price) AS subtotal,
-            sales.date
+            (ds.quantity * ds.price) AS subtotal
         FROM sales 
         JOIN details_sale ds ON sales.id = ds.sale_id
         LEFT JOIN products p ON ds.product_id = p.id
@@ -141,7 +140,7 @@ def get_all_sales():
         WHERE sales.date = ?
         ORDER BY ds.id DESC """
         cursor.execute(query, (date_today,))
-        rows = cursor.fetchone()
+        rows = cursor.fetchall()
         
         return [Sale.from_row(row) for row in rows] if rows else None
     except Exception as e:
@@ -151,41 +150,22 @@ def get_all_sales():
     finally:
         conn.close()
         
-def get_last_membership():
+def get_last_sale():
     conn = get_connection()
     try:
         date_today = date.today()
         cursor = conn.cursor()
-        query = """ SELECT s.name, ds.quantity, ds.price, ds.subtotal
-		FROM sales
-		JOIN details_sale as ds ON sales.id = ds.sale_id
-        JOIN services as s ON ds.service_id = s.id
+        query = """ SELECT COALESCE(p.name, s.name) AS concept, 
+            ds.quantity, 
+            ds.price, 
+            (ds.quantity * ds.price) AS subtotal
+        FROM sales 
+        JOIN details_sale ds ON sales.id = ds.sale_id
+        LEFT JOIN products p ON ds.product_id = p.id
+        LEFT JOIN services s ON ds.service_id = s.id
         WHERE sales.date = ?
-        ORDER BY ds.id DESC 
+        ORDER BY ds.id DESC
         LIMIT 1 """
-        cursor.execute(query, (date_today,))
-        row = cursor.fetchone()
-        
-        return Sale.from_row(row) if row else None
-    except Exception as e:
-        print(f"Error en la transacción: {e}")
-        conn.rollback()
-        return False
-    finally:
-        conn.close()
-        
-def get_last_product():
-    conn = get_connection()
-    try:
-        date_today = date.today()
-        cursor = conn.cursor()
-        query = """ SELECT p.name, ds.quantity, ds.price, ds.subtotal
-        FROM sales
-		JOIN details_sale as ds ON sales.id = ds.sale_id
-        JOIN products as p ON ds.product_id = p.id
-        WHERE sales.date = ?
-		ORDER by ds.id DESC
-		LIMIT 1 """
         cursor.execute(query, (date_today,))
         row = cursor.fetchone()
         

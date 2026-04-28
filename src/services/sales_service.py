@@ -32,8 +32,5 @@ class SalesService:
     def get_all_sales(self):
         return get_all_sales()
     
-    def get_last_sale_membership(self):
-        return get_last_membership()
-    
-    def get_last_sale_product(self):
-        return get_last_product()
+    def get_last_sale(self):
+        return get_last_sale()

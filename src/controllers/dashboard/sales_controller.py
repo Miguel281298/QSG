@@ -1,4 +1,5 @@
 from services.sales_service import SalesService
+from utils.builders import add_row_to_table
 
 class SalesController:
     def __init__(self, view):
@@ -7,6 +8,7 @@ class SalesController:
         
         self.setup_connections()
         self.load_products()
+        self.load_sales()
         
     def setup_connections(self):
         self.view.membership_fields["member_id"].returnPressed.connect(self.search_member)
@@ -28,7 +30,14 @@ class SalesController:
             combo.addItem(product.name, product)
             
     def load_sales(self):
-        sales = self.service.get_all_sales()
+        sales_data = self.service.get_all_sales()
+        if sales_data:
+            table_rows = []
+            for sale in sales_data:
+                table_rows.append([sale.concept, sale.quantity,
+                f"${sale.price:.2f}", f"${sale.subtotal:.2f}"])
+            from utils.builders import fill_table
+            fill_table(self.view.sales_table, table_rows)
 
     def search_member(self):
         member_id = self.view.membership_fields["member_id"].text()
@@ -60,6 +69,8 @@ class SalesController:
             self.view.show_message("Éxito", "Pago registrado")
             self.view.membership_fields["member_id"].setText("")
             self.view.clean_membership_fields()
+            last_sale = self.service.get_last_sale()
+            add_row_to_table(self.view.sales_table, [last_sale.concept, last_sale.quantity, f"${last_sale.price:.2f}", f"${last_sale.subtotal:.2f}"])
 
     def register_products_payment(self):
         product = self.view.product_fields["product"].currentData()
@@ -74,3 +85,5 @@ class SalesController:
             if product.id != 1:
                 product.stock -= quantity
             self.view.product_fields["product"].setCurrentIndex(0)
+            last_sale = self.service.get_last_sale()
+            add_row_to_table(self.view.sales_table, [last_sale.concept, last_sale.quantity, f"${last_sale.price:.2f}", f"${last_sale.subtotal:.2f}"])
