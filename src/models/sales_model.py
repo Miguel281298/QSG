@@ -1,6 +1,7 @@
 from models.database import get_connection
 from models.product import Product
 from models.member import Member
+from models.sale import Sale
 
 from datetime import date
 from dateutil.relativedelta import relativedelta
@@ -116,6 +117,79 @@ def insert_product_sale(product_id, quantity):
             cursor.execute(query, (quantity, product_id))
         conn.commit()
         return True
+    except Exception as e:
+        print(f"Error en la transacción: {e}")
+        conn.rollback()
+        return False
+    finally:
+        conn.close()
+        
+def get_all_sales():
+    conn = get_connection()
+    try: 
+        date_today = date.today()
+        cursor = conn.cursor()
+        query = """ SELECT  COALESCE(p.name, s.name) AS concept, 
+            ds.quantity, 
+            ds.price, 
+            (ds.quantity * ds.price) AS subtotal,
+            sales.date
+        FROM sales 
+        JOIN details_sale ds ON sales.id = ds.sale_id
+        LEFT JOIN products p ON ds.product_id = p.id
+        LEFT JOIN services s ON ds.service_id = s.id
+        WHERE sales.date = ?
+        ORDER BY ds.id DESC """
+        cursor.execute(query, (date_today,))
+        rows = cursor.fetchone()
+        
+        return [Sale.from_row(row) for row in rows] if rows else None
+    except Exception as e:
+        print(f"Error en la transacción: {e}")
+        conn.rollback()
+        return False
+    finally:
+        conn.close()
+        
+def get_last_membership():
+    conn = get_connection()
+    try:
+        date_today = date.today()
+        cursor = conn.cursor()
+        query = """ SELECT s.name, ds.quantity, ds.price, ds.subtotal
+		FROM sales
+		JOIN details_sale as ds ON sales.id = ds.sale_id
+        JOIN services as s ON ds.service_id = s.id
+        WHERE sales.date = ?
+        ORDER BY ds.id DESC 
+        LIMIT 1 """
+        cursor.execute(query, (date_today,))
+        row = cursor.fetchone()
+        
+        return Sale.from_row(row) if row else None
+    except Exception as e:
+        print(f"Error en la transacción: {e}")
+        conn.rollback()
+        return False
+    finally:
+        conn.close()
+        
+def get_last_product():
+    conn = get_connection()
+    try:
+        date_today = date.today()
+        cursor = conn.cursor()
+        query = """ SELECT p.name, ds.quantity, ds.price, ds.subtotal
+        FROM sales
+		JOIN details_sale as ds ON sales.id = ds.sale_id
+        JOIN products as p ON ds.product_id = p.id
+        WHERE sales.date = ?
+		ORDER by ds.id DESC
+		LIMIT 1 """
+        cursor.execute(query, (date_today,))
+        row = cursor.fetchone()
+        
+        return Sale.from_row(row) if row else None
     except Exception as e:
         print(f"Error en la transacción: {e}")
         conn.rollback()

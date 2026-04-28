@@ -26,6 +26,9 @@ class SalesController:
 
         for product in products:
             combo.addItem(product.name, product)
+            
+    def load_sales(self):
+        sales = self.service.get_all_sales()
 
     def search_member(self):
         member_id = self.view.membership_fields["member_id"].text()

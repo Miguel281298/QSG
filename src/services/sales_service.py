@@ -28,3 +28,12 @@ class SalesService:
         if not product_id or quantity <= 0:
             return False
         return insert_product_sale(product_id, quantity)
+    
+    def get_all_sales(self):
+        return get_all_sales()
+    
+    def get_last_sale_membership(self):
+        return get_last_membership()
+    
+    def get_last_sale_product(self):
+        return get_last_product()
