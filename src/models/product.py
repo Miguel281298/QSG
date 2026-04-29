@@ -7,4 +7,9 @@ class Product:
         
     @classmethod
     def from_row(cls, data):
-        return cls(id=data[0], name=data[1], price=data[2], stock=data[3])
+        return cls(
+            id=data["id"], 
+            name=data["name"], 
+            price=data["price"], 
+            stock=data["stock"]
+        )

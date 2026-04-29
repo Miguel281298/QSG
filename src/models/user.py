@@ -6,4 +6,8 @@ class User:
 
     @classmethod
     def from_row(cls, data):
-        return cls(id=data[0], username=data[1], role=data[2])
+        return cls(
+            id=data["id"], 
+            username=data["username"], 
+            role=data["role"]
+        )

@@ -6,6 +6,7 @@ from views.pages.products import Products
 from views.pages.admin import Admin
 
 from controllers.dashboard.sales_controller import SalesController
+from controllers.dashboard.members_controller import MembersController
 
 class DashboardController:
     def __init__(self, app_controller, user):
@@ -24,6 +25,7 @@ class DashboardController:
         self.controlles = {}
         self.page_controllers = {
             "sales": SalesController,
+            "members": MembersController
         }
 
         self.allowed_pages = {"sales", "members", "products"}

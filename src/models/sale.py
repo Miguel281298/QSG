@@ -7,4 +7,9 @@ class Sale:
         
     @classmethod
     def from_row(cls, data):
-        return cls(concept=data[0], quantity=data[1], price=data[2], subtotal=data[3])
+        return cls(
+            concept=data["concept"], 
+            quantity=data["quantity"], 
+            price=data["price"], 
+            subtotal=data["subtotal"]
+        )

@@ -14,6 +14,10 @@ def get_member_by_id(member_id):
         cursor.execute(query, (member_id,))
         row = cursor.fetchone()
         return Member.from_row(row) if row else None
+    except Exception as e:
+        print(f"Error en la transacción: {e}")
+        conn.rollback()
+        return False
     finally:
         conn.close()
 
@@ -31,7 +35,7 @@ def get_member_info(member_id):
     conn = get_connection()
     try:
         cursor = conn.cursor()
-        query = """ SELECT m.name, m.lastname, s.name, s.price
+        query = """ SELECT m.name, m.lastname, s.name As service, s.price
         FROM members  as m
         JOIN membership as ms ON m.id = ms.member_id  
         JOIN services as s ON ms.service_id = s.id
@@ -41,12 +45,7 @@ def get_member_info(member_id):
         cursor.execute(query, (member_id,))
         row = cursor.fetchone()
         
-        return  {
-            "name": row[0],
-            "lastname": row[1],
-            "service": row[2],
-            "price": row[3]
-        } if row else None
+        return Member.from_row(row) if row else None
     finally:
         conn.close()
 
