@@ -30,4 +30,4 @@ class MembersController:
         if members_data:
             table_rows = [[m.id, m.name, m.lastname, m.service, m.date_end, m.expiration] for m in members_data]
             from utils.builders import fill_table
-            fill_table(self.view.sales_table, table_rows)
+            fill_table(self.view.members_table, table_rows, "resource/edit.png")

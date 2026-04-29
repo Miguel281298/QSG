@@ -1,8 +1,9 @@
-from PyQt6.QtWidgets import (QFrame, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, 
+from PyQt6.QtWidgets import (QFrame, QVBoxLayout, QHBoxLayout, QGridLayout, 
                              QPushButton, QComboBox, QListView, QLineEdit, QSpinBox, 
-                             QTableWidget, QHeaderView,QTableWidgetItem,
+                             QTableWidget, QHeaderView, QTableWidgetItem,
                              )
 from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QIcon
 
 from .components import *
 from .effects import *
@@ -79,13 +80,13 @@ def create_search_section(frame_name, config, fields):
     frame.setLayout(layout)
     return frame
 
-def create_table(headers, height=322):
+def create_table(headers, height=322, resize_mode=QHeaderView.ResizeMode.Stretch):
     table = QTableWidget()
     table.setColumnCount(len(headers))
     
     table.setHorizontalHeaderLabels(headers)
 
-    table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+    table.horizontalHeader().setSectionResizeMode(resize_mode)
 
     table.verticalHeader().setVisible(False)
 
@@ -96,19 +97,28 @@ def create_table(headers, height=322):
 
     table.verticalHeader().setDefaultSectionSize(32)
     table.setFixedHeight(height)
+    table.setIconSize(QSize(32, 32))
 
     table.setGraphicsEffect(gold_shadow())
 
     return table
 
-def fill_table(table, sales_list):
+def fill_table(table, data_list, icon_path=None):
     table.setRowCount(0)
-    for row_idx, row_data in enumerate(sales_list):
+    for row_idx, row_data in enumerate(data_list):
         table.insertRow(row_idx)
         for col_idx, value in enumerate(row_data):
             item = QTableWidgetItem(str(value))
             item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
             table.setItem(row_idx, col_idx, item)
+        
+        if icon_path:
+            icon_item = QTableWidgetItem()
+            icon_item.setIcon(QIcon(icon_path))
+            icon_item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
+            
+            last_col = len(row_data)
+            table.setItem(row_idx, last_col, icon_item)
             
 def add_row_to_table(table, row_data):
     table.insertRow(0)

@@ -35,8 +35,7 @@ class SalesController:
         if sales_data:
             table_rows = [[s.concept, s.quantity, f"${s.price:.2f}", 
                                f"${s.subtotal:.2f}"] for s in sales_data]
-            self.daily_total = sum(s.subtotal for s in sales_data)    
-            print(self.daily_total)
+            self.daily_total = sum(s.subtotal for s in sales_data)
             from utils.builders import fill_table
             fill_table(self.view.sales_table, table_rows)
         self.view.update_daily_total(self.daily_total)

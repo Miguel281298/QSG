@@ -26,7 +26,7 @@ class Members(QWidget):
 
     def initialize_ui(self):
         main_layout = QVBoxLayout()
-        main_layout.setContentsMargins(20, 10, 10, 20)
+        main_layout.setContentsMargins(150, 10, 150, 15)
         # main_layout.setSpacing(20)
         main_layout.addStretch()
         
@@ -50,8 +50,13 @@ class Members(QWidget):
         table_section.addWidget(table_title)
         table_section.addWidget(create_search_section("search-frame", self.search_config, self.search_fields))
         
-        self.sales_table = create_table(["ID", "Nombre(s)", "Apellidos", "Servicio", "Fecha Fin", "Vencimiento", "Editar"])
-        table_section.addWidget(self.sales_table)
+        self.members_table = create_table(
+            ["ID", "Nombre(s)", "Apellidos", "Servicio", "Fecha Fin", "Vencimiento", "Editar"],
+            resize_mode=QHeaderView.ResizeMode.ResizeToContents)
+        header = self.members_table.horizontalHeader()
+        header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
+        table_section.addWidget(self.members_table)
 
         main_layout.addLayout(table_section)
 
