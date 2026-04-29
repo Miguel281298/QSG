@@ -16,42 +16,36 @@ def create_section(title_section, frame_name, config, fields):
 
     layout = QVBoxLayout()
 
-    title = QLabel(title_section)
+    title = create_label(title_section, "title-label")
     title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    title.setProperty("class", "title-label")
 
     grid = QGridLayout()
     button = None
     
     row = 0
-    for key, field in config.items():
-        widget = field["widget"]()
-        widget.setProperty("class", "form-input")
-        fields[key] = widget
-        
-        if isinstance(widget, QPushButton):
-            widget.setText(field["text"])
-            widget.setEnabled(field.get("enabled", True))
-            widget.setProperty("class", "btn-register")
+    for key, field in config.items():        
+        if field["widget"] == QPushButton:
+            widget = create_button(field["text"], "btn-register", field.get("enabled", True))
             button = widget
-        
-        elif isinstance(widget, QComboBox):
+        elif field["widget"] == QComboBox:
+            widget = create_comobobox("form-input")
             grid.addWidget(widget, row, 0, 1, 2)
             widget.setView(QListView())
             row += 1
         else:
             label = create_label(field["label"], "form-label")
-            if isinstance(widget, QLineEdit):
-                widget.setPlaceholderText(field["placeholder"])
-                widget.setReadOnly(field.get("readonly", False))
+            if field["widget"] == QLineEdit:
+                widget = create_line_edit(field["placeholder"], "form-input", field.get("readonly", False))
                 if field.get("validator"):
                     widget.setValidator(field["validator"])
-            elif isinstance(widget, QSpinBox):
+            elif field["widget"] == QSpinBox:
+                widget = create_spinbox("form-input")
                 widget.setRange(0, 0)
             
             grid.addWidget(label, row, 0)
             grid.addWidget(widget, row, 1)
             row += 1
+        fields[key] = widget
 
     layout.addWidget(title)
     layout.addLayout(grid)
@@ -70,27 +64,22 @@ def create_search_section(frame_name, config, fields):
     layout.setSpacing(8)
 
     for key, field in config.items():
-        widget = field["widget"]()
-        fields[key] = widget
-        
-        if isinstance(widget, QPushButton):
-            widget.setText(field["text"])
-            widget.setProperty("class", "btn-search")
-            layout.addWidget(widget)
-        
-        elif isinstance(widget, QLineEdit):
+        if field["widget"] == QPushButton:
+            widget = create_button(field["text"], "btn-search")
+        elif field["widget"] == QLineEdit:
             label = create_label(field["label"], "form-label")
-            widget.setPlaceholderText(field["placeholder"])
-            widget.setProperty("class", "form-input")
+            widget = create_line_edit(field["placeholder"], "form-input")
             if field.get("validator"):
                 widget.setValidator(field["validator"])
             layout.addWidget(label) 
-            layout.addWidget(widget)
+            
+        fields[key] = widget
+        layout.addWidget(widget)
 
     frame.setLayout(layout)
     return frame
 
-def create_table(headers, height=325):
+def create_table(headers, height=322):
     table = QTableWidget()
     table.setColumnCount(len(headers))
     
