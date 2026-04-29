@@ -13,7 +13,7 @@ QLabel {
 }
 
 .form-label {
-    font-size: 20px;
+    font-size: 23px;
     font-weight: bold;
     color: #005d4d;
 }
@@ -34,7 +34,8 @@ QLabel {
     color: #800010;
 }
 
-QFrame#membership-frame .form-label {
+QFrame#membership-frame .form-label,
+QFrame#member-frame .form-label {
     color: #005d4d;
 }
 
@@ -49,7 +50,7 @@ QLineEdit, QComboBox, QSpinBox {
     border: 2px solid #005d4d;
     border-radius: 10px;
     padding: 5px;
-    font-size: 18px;
+    font-size: 20px;
 }
 
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus {
@@ -69,7 +70,7 @@ QPushButton {
 
 QPushButton:hover {
     background-color: #74010e;
-    font-size: 25px;
+    font-size: 23px;
 }
 
 .btn-login {
@@ -79,6 +80,10 @@ QPushButton:hover {
 
 .btn-register {
     width: 200px;
+}
+
+.btn-search {
+    width: 100px;
 }
 
 .checkbox-label::indicator {
@@ -120,13 +125,25 @@ QPushButton:hover {
 /* Frames */
 QFrame#membership-frame, 
 QFrame#products-frame,
+QFrame#member-frame,
 QFrame#footer {
     border-radius: 20px;
     border: 2px solid #D4AF37;
     padding: 0 20px;
 }
 
+QFrame#membership-frame, 
+QFrame#products-frame,
+QFrame#member-frame {
+    max-width: 375px;
+}
+
+QFrame#search-frame {
+    max-width: 435px
+}
+
 QFrame#membership-frame,
+QFrame#member-frame,
 QFrame#footer {
     background-color: #E0F2F1;
 }
@@ -143,9 +160,13 @@ QFrame#footer {
     margin: 0;
 }
 
+QFrame#search-frame { 
+    border: none;
+}
+
 /* Combobox */
 QComboBox QAbstractItemView {
-    font-size: 16px;
+    font-size: 20px;
     background-color: #ede7c4;
     border: 1px solid #d4b24c;
 }

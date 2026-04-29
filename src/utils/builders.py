@@ -31,7 +31,7 @@ def create_section(title_section, frame_name, config, fields):
         
         if isinstance(widget, QPushButton):
             widget.setText(field["text"])
-            widget.setEnabled(field["enabled"])
+            widget.setEnabled(field.get("enabled", True))
             widget.setProperty("class", "btn-register")
             button = widget
         
@@ -61,7 +61,36 @@ def create_section(title_section, frame_name, config, fields):
     frame.setLayout(layout)
     return frame
 
-def create_table(headers):
+def create_search_section(frame_name, config, fields):
+    frame = QFrame()
+    frame.setObjectName(frame_name)
+    frame.setFrameShape(QFrame.Shape.StyledPanel)
+
+    layout = QHBoxLayout()
+    layout.setSpacing(8)
+
+    for key, field in config.items():
+        widget = field["widget"]()
+        fields[key] = widget
+        
+        if isinstance(widget, QPushButton):
+            widget.setText(field["text"])
+            widget.setProperty("class", "btn-search")
+            layout.addWidget(widget)
+        
+        elif isinstance(widget, QLineEdit):
+            label = create_label(field["label"], "form-label")
+            widget.setPlaceholderText(field["placeholder"])
+            widget.setProperty("class", "form-input")
+            if field.get("validator"):
+                widget.setValidator(field["validator"])
+            layout.addWidget(label) 
+            layout.addWidget(widget)
+
+    frame.setLayout(layout)
+    return frame
+
+def create_table(headers, height=325):
     table = QTableWidget()
     table.setColumnCount(len(headers))
     
@@ -77,7 +106,7 @@ def create_table(headers):
     table.setAlternatingRowColors(True)
 
     table.verticalHeader().setDefaultSectionSize(32)
-    table.setFixedHeight(225)
+    table.setFixedHeight(height)
 
     table.setGraphicsEffect(gold_shadow())
 

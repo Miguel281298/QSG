@@ -1,0 +1,58 @@
+from PyQt6.QtWidgets import (QWidget, QLineEdit, QPushButton, QMessageBox,
+                            QVBoxLayout, QHBoxLayout, QComboBox, QSpinBox)
+from PyQt6.QtGui import QIntValidator
+
+from utils.builders import *
+
+class Members(QWidget):
+    def __init__(self):
+        super().__init__()  
+        self.member_config = {
+            "name": {"label": "Nombre", "widget": QLineEdit, "placeholder": "Ingrese el nombre"},
+            "lastname": {"label": "Apellido", "widget": QLineEdit, "placeholder": "Ingrese el apellido"},
+            "service": {"widget": QComboBox},
+            "total": {"label": "Total", "widget": QLineEdit, "readonly": True, "placeholder": "$"},
+            "btn_register": {"text": "Registrar Miembro", "widget": QPushButton}
+        }
+        self.search_config = {
+            "member_id": {"label": "Matricula", "widget": QLineEdit, "placeholder": "Ingrese matrícula", "validator": QIntValidator(0, 9999)},
+            "btn_search": {"text": "Buscar", "widget": QPushButton}
+        }
+
+        self.member_fields = {}
+        self.search_fields = {}
+        
+        self.initialize_ui()
+
+    def initialize_ui(self):
+        main_layout = QVBoxLayout()
+        main_layout.setContentsMargins(150, 10, 150, 15)
+        # main_layout.setSpacing(20)
+        main_layout.addStretch()
+        
+        logo = create_image(350, 130, "resource/logo.png")
+        
+        main_layout.addWidget(logo)
+        
+        panels_layout = QHBoxLayout()
+
+        panels_layout.addWidget(create_section("Registro de Miembro",
+                                               "member-frame",
+                                               self.member_config,
+                                               self.member_fields))
+
+        main_layout.addLayout(panels_layout)
+
+        table_section = QVBoxLayout()
+        table_section.setSpacing(0)
+
+        table_title = create_label("Miembros", "title-label")
+        table_section.addWidget(table_title)
+        table_section.addWidget(create_search_section("search-frame", self.search_config, self.search_fields))
+        
+        self.sales_table = create_table(["ID", "Nombre(s)", "Apellidos", "Servicio", "Editar"])
+        table_section.addWidget(self.sales_table)
+
+        main_layout.addLayout(table_section)
+
+        self.setLayout(main_layout)

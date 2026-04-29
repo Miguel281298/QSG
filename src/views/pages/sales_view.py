@@ -8,7 +8,7 @@ class Sales(QWidget):
     def __init__(self):
         super().__init__()
         self.membership_config = {
-            "member_id": {"label": "Matricula", "widget": QLineEdit, "placeholder": "Ingrese matrícula", "validator": QIntValidator(0, 9999)},
+            "member_id": {"label": "Matricula", "widget": QLineEdit, "placeholder": "Ingrese la matrícula", "validator": QIntValidator(0, 9999)},
             "name": {"label": "Nombre", "widget": QLineEdit, "readonly": True, "placeholder": "Nombre"},
             "lastname": {"label": "Apellido", "widget": QLineEdit, "readonly": True, "placeholder": "Apellido"},
             "service": {"label": "Servicio", "widget": QLineEdit, "readonly": True, "placeholder": "Tipo de Servicio"},
@@ -56,9 +56,8 @@ class Sales(QWidget):
         table_section = QVBoxLayout()
 
         table_title = create_label("Ventas del Día", "title-label")
-
         table_section.addWidget(table_title)
-        self.sales_table = create_table(["Concepto", "Cantidad", "Precio", "Total"])
+        self.sales_table = create_table(["Concepto", "Cantidad", "Precio", "Total"], 225)
         table_section.addWidget(self.sales_table)
 
         main_layout.addLayout(table_section)
