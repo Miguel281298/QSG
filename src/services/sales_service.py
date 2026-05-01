@@ -32,5 +32,5 @@ class SalesService:
     def get_all_sales(self):
         return get_all_sales()
     
-    def get_last_sale(self):
-        return get_last_sale()
+    def get_last_sale(self, sale_id):
+        return get_last_sale(sale_id)

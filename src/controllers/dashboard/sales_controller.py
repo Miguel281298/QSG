@@ -63,19 +63,25 @@ class SalesController:
             total = self.service.calculate_subtotal(price, quantity)
             self.view.update_subtotal_label(total)
             
-    def refresh_sales_display(self, last_sale):
-        add_row_to_table(self.view.sales_table, [last_sale.concept, last_sale.quantity, f"${last_sale.price:.2f}", f"${last_sale.subtotal:.2f}"])
-        self.daily_total += last_sale.subtotal
-        self.view.update_daily_total(self.daily_total)
+    def refresh_sales_display(self, sale_id):
+        last_sale = self.service.get_last_sale(sale_id)
+        if last_sale:
+            add_row_to_table(
+                self.view.sales_table, 
+                [last_sale.concept, last_sale.quantity, f"${last_sale.price:.2f}", f"${last_sale.subtotal:.2f}"],
+                0)
+            self.daily_total += last_sale.subtotal
+            self.view.update_daily_total(self.daily_total)
 
     def register_membership_payment(self):
         member_id = self.view.membership_fields["member_id"].text()
         service_name = self.view.membership_fields["service"].text()
-        if self.service.pay_membership(member_id, service_name):
+        sale_id = self.service.pay_membership(member_id, service_name)
+        if sale_id:
             self.view.show_message("Éxito", "Pago registrado")
             self.view.membership_fields["member_id"].setText("")
             self.view.clean_membership_fields()
-            self.refresh_sales_display(self.service.get_last_sale())
+            self.refresh_sales_display(sale_id)
 
     def register_products_payment(self):
         product = self.view.product_fields["product"].currentData()
@@ -85,9 +91,10 @@ class SalesController:
             self.view.show_message("Error", "Stock insuficiente", type_="error")
             return
 
-        if self.service.pay_product(product.id, quantity):
+        sale_id = self.service.pay_product(product.id, quantity)
+        if sale_id:
             self.view.show_message("Éxito", "Venta registrada")
             if product.id != 1:
                 product.stock -= quantity
             self.view.product_fields["product"].setCurrentIndex(0)
-            self.refresh_sales_display(self.service.get_last_sale())
+            self.refresh_sales_display(sale_id)

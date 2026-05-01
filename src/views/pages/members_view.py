@@ -61,3 +61,17 @@ class Members(QWidget):
         main_layout.addLayout(table_section)
 
         self.setLayout(main_layout)
+        
+    def show_price(self, price=None):
+        self.member_fields["total"].setText(f"$ {price:.2f}")
+        
+    def show_message(self, title, message, type_="info"):
+        if type_ == "info":
+            QMessageBox.information(self, title, message)
+        else:
+            QMessageBox.warning(self, title, message)
+            
+    def clean_member_fields(self):
+        for field in self.member_fields.values():
+            if isinstance(field, QLineEdit):
+                field.setText("")

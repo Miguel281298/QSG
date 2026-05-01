@@ -80,7 +80,7 @@ def insert_membership_payment(member_id, service_name):
         cursor.execute(query, (member_id, service_id, date_today, date_end))
 
         conn.commit()
-        return True
+        return sale_id
     except Exception as e:
         print(f"Error en la transacción: {e}")
         conn.rollback()
@@ -115,7 +115,7 @@ def insert_product_sale(product_id, quantity):
             query = """ UPDATE products SET stock = stock - ? WHERE id = ? """
             cursor.execute(query, (quantity, product_id))
         conn.commit()
-        return True
+        return sale_id
     except Exception as e:
         print(f"Error en la transacción: {e}")
         conn.rollback()
@@ -149,10 +149,9 @@ def get_all_sales():
     finally:
         conn.close()
         
-def get_last_sale():
+def get_last_sale(sale_id):
     conn = get_connection()
     try:
-        date_today = date.today()
         cursor = conn.cursor()
         query = """ SELECT COALESCE(p.name, s.name) AS concept, 
             ds.quantity, 
@@ -162,10 +161,8 @@ def get_last_sale():
         JOIN details_sale ds ON sales.id = ds.sale_id
         LEFT JOIN products p ON ds.product_id = p.id
         LEFT JOIN services s ON ds.service_id = s.id
-        WHERE sales.date = ?
-        ORDER BY ds.id DESC
-        LIMIT 1 """
-        cursor.execute(query, (date_today,))
+        WHERE sales.id = ? """
+        cursor.execute(query, (sale_id,))
         row = cursor.fetchone()
         
         return Sale.from_row(row) if row else None

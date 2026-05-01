@@ -80,7 +80,7 @@ def create_search_section(frame_name, config, fields):
     frame.setLayout(layout)
     return frame
 
-def create_table(headers, height=322, resize_mode=QHeaderView.ResizeMode.Stretch):
+def create_table(headers, height=321, resize_mode=QHeaderView.ResizeMode.Stretch):
     table = QTableWidget()
     table.setColumnCount(len(headers))
     
@@ -119,14 +119,30 @@ def fill_table(table, data_list, icon_path=None):
             
             last_col = len(row_data)
             table.setItem(row_idx, last_col, icon_item)
-            
-def add_row_to_table(table, row_data):
-    table.insertRow(0)
+    
+def add_row_to_table(table, row_data, position, icon_path=None):
+    if position == 0:
+        row = 0
+    else:
+        row = table.rowCount()
+        
+    table.insertRow(row)
     for col_idx, value in enumerate(row_data):
         item = QTableWidgetItem(str(value))
         item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-        table.setItem(0, col_idx, item)
-    table.scrollToTop()
+        table.setItem(row, col_idx, item)
+        
+        if icon_path:
+            icon_item = QTableWidgetItem()
+            icon_item.setIcon(QIcon(icon_path))
+            icon_item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
+            
+            last_col = len(row_data)
+            table.setItem(row, last_col, icon_item)
+    if row:
+        table.scrollToBottom()
+    else:
+        table.scrollToTop()
 
 def create_footer(total_label):
     frame = QFrame()

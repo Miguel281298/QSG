@@ -22,7 +22,7 @@ class DashboardController:
             "admin": Admin
         }
         
-        self.controlles = {}
+        self.controllers = {}
         self.page_controllers = {
             "sales": SalesController,
             "members": MembersController
@@ -55,8 +55,18 @@ class DashboardController:
         controller_class = self.page_controllers.get(page_name)
         
         if controller_class:
-            controller = controller_class(view)
-            self.controlles[page_name] = controller
+            # LÓGICA DE CONEXIÓN CRUCIAL
+            if page_name == "members":
+                # Si ya existe el controlador de ventas, le pasamos su función de actualizar al de miembros
+                sales_cb = None
+                if "sales" in self.controllers:
+                    sales_cb = self.controllers["sales"].refresh_sales_display
+                
+                controller = controller_class(view, on_sale_callback=sales_cb)
+            else:
+                controller = controller_class(view)
+                
+            self.controllers[page_name] = controller
 
         # Save in cache
         self.pages[page_name] = view
