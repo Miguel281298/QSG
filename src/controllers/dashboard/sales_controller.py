@@ -1,5 +1,5 @@
 from services.sales_service import SalesService
-from utils.builders import add_row_to_table
+from utils.builders import fill_table, add_row_to_table
 
 class SalesController:
     def __init__(self, view):
@@ -19,30 +19,34 @@ class SalesController:
         self.view.product_fields["product"].currentTextChanged.connect(self.search_product)
         self.view.product_fields["quantity"].valueChanged.connect(self.update_subtotal)
         self.view.product_fields["btn_sale"].clicked.connect(self.register_products_payment)
-        
+    
+    def check_data(self, data):
+        if data is None:
+            self.view.show_message("Error", "Ocurrió un error inesperado")
+            return False
+        return True
+    
     def load_products(self):
         products = self.service.get_all_products()
         combo = self.view.product_fields["product"]
-
         combo.clear()
         combo.addItem("----- Seleccionar producto -----")
-
-        for product in products:
-            combo.addItem(product.name, product)
+        if self.check_data(products):
+            for product in products:
+                combo.addItem(product.name, product)
             
     def load_sales(self):
         sales_data = self.service.get_all_sales()
-        if sales_data:
+        if self.check_data(sales_data):
             table_rows = [[s.concept, s.quantity, f"${s.price:.2f}", 
                                f"${s.subtotal:.2f}"] for s in sales_data]
             self.daily_total = sum(s.subtotal for s in sales_data)
-            from utils.builders import fill_table
             fill_table(self.view.sales_table, table_rows)
         self.view.update_daily_total(self.daily_total)
 
     def search_member(self):
         member_id = self.view.membership_fields["member_id"].text()
-        if self.service.find_member(member_id):
+        if self.service.find_member(member_id) and self.check_data(member_id):
             member = self.service.get_member_info(member_id)
             self.view.display_member(member)
         else:
@@ -65,7 +69,7 @@ class SalesController:
             
     def refresh_sales_display(self, sale_id):
         last_sale = self.service.get_last_sale(sale_id)
-        if last_sale:
+        if self.check_data(last_sale):
             add_row_to_table(
                 self.view.sales_table, 
                 [last_sale.concept, last_sale.quantity, f"${last_sale.price:.2f}", f"${last_sale.subtotal:.2f}"],
@@ -77,7 +81,7 @@ class SalesController:
         member_id = self.view.membership_fields["member_id"].text()
         service_name = self.view.membership_fields["service"].text()
         sale_id = self.service.pay_membership(member_id, service_name)
-        if sale_id:
+        if self.check_data(sale_id):
             self.view.show_message("Éxito", "Pago registrado")
             self.view.membership_fields["member_id"].setText("")
             self.view.clean_membership_fields()
@@ -92,9 +96,9 @@ class SalesController:
             return
 
         sale_id = self.service.pay_product(product.id, quantity)
-        if sale_id:
+        if self.check_data(sale_id):
             self.view.show_message("Éxito", "Venta registrada")
-            if product.id != 1:
+            if not product.is_service:
                 product.stock -= quantity
             self.view.product_fields["product"].setCurrentIndex(0)
             self.refresh_sales_display(sale_id)
