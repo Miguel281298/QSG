@@ -19,8 +19,8 @@ class MembersController:
     def setup_connections(self):
         self.view.member_fields["service"].currentIndexChanged.connect(self.show_price)
         self.view.member_fields["btn_register"].clicked.connect(self.register_member)
-        # self.view.search_fields["member_id"].returnPressed.connect(self.search_member)
-        # self.view.search_fields["btn_search"].clicked.connect(self.search_member)
+        self.view.search_fields["member_id"].returnPressed.connect(self.search_member)
+        self.view.search_fields["btn_search"].clicked.connect(self.search_member)
 
     def check_data(self, data):
         if data is None:
@@ -131,3 +131,6 @@ class MembersController:
                           last_member.expiration],
                          self.view.members_table.rowCount(), 
                          self.edit_icon, self.handle_edit)
+    
+    def search_member(self):
+        self.view.search_member(self.view.search_fields["member_id"].text())

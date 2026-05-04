@@ -15,7 +15,7 @@ class Members(QWidget):
             "btn_register": {"text": "Registrar Miembro", "widget": QPushButton}
         }
         self.search_config = {
-            "member_id": {"label": "Matricula", "widget": QLineEdit, "placeholder": "Ingrese matrícula", "validator": QIntValidator(0, 9999)},
+            "member_id": {"label": "Matricula", "widget": QLineEdit, "placeholder": "Ingrese matrícula"},
             "btn_search": {"text": "Buscar", "widget": QPushButton}
         }
 
@@ -100,3 +100,14 @@ class Members(QWidget):
         self.members_table.item(row_index, 3).setText(data.service)
         self.members_table.item(row_index, 4).setText(data.date_end)
         self.members_table.item(row_index, 5).setText(str(data.expiration))
+        
+    def search_member(self, text):
+        search_text = text.lower()
+        for row in range(self.members_table.rowCount()):
+            match = False
+            for column in [0, 1, 2]: 
+                item = self.members_table.item(row, column)
+                if item and search_text in item.text().lower():
+                    match = True
+                    break
+            self.members_table.setRowHidden(row, not match) #  They hiden the rows that don't match the search text
