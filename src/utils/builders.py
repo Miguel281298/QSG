@@ -103,43 +103,54 @@ def create_table(headers, height=321, resize_mode=QHeaderView.ResizeMode.Stretch
 
     return table
 
-def fill_table(table, data_list, icon_path=None):
+def insert_icon_to_table(icon):
+    icon_size = QSize(32, 32)
+    btn_edit = QPushButton()
+    btn_edit.setIcon(icon)
+    btn_edit.setIconSize(icon_size)
+    btn_edit.setCursor(Qt.CursorShape.PointingHandCursor)
+    btn_edit.setStyleSheet("QPushButton { border: none; background-color: transparent; } ")
+    return btn_edit
+
+def fill_table(table, data_list, icon=None, callback=None):
     table.setRowCount(0)
+    table.setUpdatesEnabled(False)
+    table.setStyleSheet("QTableWidget::item { padding: 0px; }")
+    
+    last_col = table.columnCount()
     for row_idx, row_data in enumerate(data_list):
         table.insertRow(row_idx)
+        
         for col_idx, value in enumerate(row_data):
             item = QTableWidgetItem(str(value))
             item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
             table.setItem(row_idx, col_idx, item)
         
-        if icon_path:
-            icon_item = QTableWidgetItem()
-            icon_item.setIcon(QIcon(icon_path))
-            icon_item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
+        if icon and callback:
+            btn_edit = insert_icon_to_table(icon)
+            btn_edit.clicked.connect(lambda checked, r=row_idx: callback(r))
             
             last_col = len(row_data)
-            table.setItem(row_idx, last_col, icon_item)
+            table.setCellWidget(row_idx, last_col, btn_edit)
+            
+    table.setUpdatesEnabled(True)
     
-def add_row_to_table(table, row_data, position, icon_path=None):
-    if position == 0:
-        row = 0
-    else:
-        row = table.rowCount()
-        
-    table.insertRow(row)
+def add_row_to_table(table, row_data, row_idx, icon=None, callback=None):        
+    table.insertRow(row_idx)
+    last_col = table.columnCount()
     for col_idx, value in enumerate(row_data):
         item = QTableWidgetItem(str(value))
         item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-        table.setItem(row, col_idx, item)
-        
-        if icon_path:
-            icon_item = QTableWidgetItem()
-            icon_item.setIcon(QIcon(icon_path))
-            icon_item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
+        table.setItem(row_idx, col_idx, item)
+            
+        if icon and callback:
+            btn_edit = insert_icon_to_table(icon)
+            btn_edit.clicked.connect(lambda checked, r=row_idx: callback(r))
             
             last_col = len(row_data)
-            table.setItem(row, last_col, icon_item)
-    if row:
+            table.setCellWidget(row_idx, last_col, btn_edit)
+    
+    if row_idx:
         table.scrollToBottom()
     else:
         table.scrollToTop()

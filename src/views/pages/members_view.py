@@ -75,3 +75,28 @@ class Members(QWidget):
         for field in self.member_fields.values():
             if isinstance(field, QLineEdit):
                 field.setText("")
+                
+    def type_edition(self):
+        msg_box = QMessageBox(self)
+        msg_box.setWindowTitle("Confirmar Movimiento")
+        msg_box.setIcon(QMessageBox.Icon.Question)
+        msg_box.setText("¿Qué deseas realizar?")
+        
+        btn_cancel = msg_box.addButton("Cancelar", QMessageBox.ButtonRole.RejectRole)
+        btn_edit = msg_box.addButton("Editar", QMessageBox.ButtonRole.ActionRole)
+        btn_new_sale = msg_box.addButton("Venta", QMessageBox.ButtonRole.AcceptRole)
+        
+        msg_box.exec()
+        
+        if msg_box.clickedButton() == btn_edit:
+            return "edit"
+        elif msg_box.clickedButton() == btn_new_sale:
+            return "new_sale"
+        return "cancel"
+    
+    def update_row_data(self, row_index, data):
+        self.members_table.item(row_index, 1).setText(data.name)
+        self.members_table.item(row_index, 2).setText(data.lastname)
+        self.members_table.item(row_index, 3).setText(data.service)
+        self.members_table.item(row_index, 4).setText(data.date_end)
+        self.members_table.item(row_index, 5).setText(str(data.expiration))

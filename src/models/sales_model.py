@@ -38,7 +38,7 @@ def get_member_info(member_id):
             JOIN membership as ms ON m.id = ms.member_id  
             JOIN services as s ON ms.service_id = s.id
             WHERE ms.member_id = ? 
-            order by ms.id DESC 
+            ORDER BY ms.id DESC 
             LIMIT 1 """
             cursor.execute(query, (member_id,))
             row = cursor.fetchone()
@@ -65,14 +65,14 @@ def insert_membership_payment(member_id, service_name):
                     
             query = """ INSERT INTO sales (date, total) VALUES (?, ?) """
             cursor.execute(query, (date_today, price))
-            
             sale_id = cursor.lastrowid
             
             query = """ INSERT INTO details_sale (sale_id, service_id, quantity, price, subtotal) VALUES (?, ?, ?, ?, ?) """
             cursor.execute(query, (sale_id, service_id, 1, price, price))
+            details_sale_id = cursor.lastrowid
             
-            query = """ INSERT INTO membership (member_id, service_id, date_start, date_end) VALUES (?, ?, ?, ?) """
-            cursor.execute(query, (member_id, service_id, date_today, date_end))
+            query = """ INSERT INTO membership (member_id, service_id, details_sale_id, date_start, date_end) VALUES (?, ?, ?, ?, ?) """
+            cursor.execute(query, (member_id, service_id, details_sale_id, date_today, date_end))
 
             conn.commit()
             return sale_id
@@ -95,7 +95,6 @@ def insert_product_sale(product_id, quantity):
                     
             query = """ INSERT INTO sales (date, total) VALUES (?, ?) """
             cursor.execute(query, (date_today, total))
-            
             sale_id = cursor.lastrowid
             
             query = """ INSERT INTO details_sale (sale_id, product_id, quantity, price, subtotal) VALUES (?, ?, ?, ?, ?) """
@@ -119,7 +118,7 @@ def get_all_sales():
             query = """ SELECT COALESCE(p.name, s.name) AS concept, 
                 ds.quantity, 
                 ds.price, 
-                (ds.quantity * ds.price) AS subtotal
+                ds.subtotal
             FROM sales 
             JOIN details_sale ds ON sales.id = ds.sale_id
             LEFT JOIN products p ON ds.product_id = p.id
@@ -142,7 +141,7 @@ def get_last_sale(sale_id):
             query = """ SELECT COALESCE(p.name, s.name) AS concept, 
                 ds.quantity, 
                 ds.price, 
-                (ds.quantity * ds.price) AS subtotal
+                ds.subtotal
             FROM sales 
             JOIN details_sale ds ON sales.id = ds.sale_id
             LEFT JOIN products p ON ds.product_id = p.id
