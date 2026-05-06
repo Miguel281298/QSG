@@ -69,10 +69,10 @@ def insert_membership_payment(member_id, service_name):
             
             query = """ INSERT INTO details_sale (sale_id, service_id, quantity, price, subtotal) VALUES (?, ?, ?, ?, ?) """
             cursor.execute(query, (sale_id, service_id, 1, price, price))
-            details_sale_id = cursor.lastrowid
+            detail_sale_id = cursor.lastrowid
             
-            query = """ INSERT INTO membership (member_id, service_id, details_sale_id, date_start, date_end) VALUES (?, ?, ?, ?, ?) """
-            cursor.execute(query, (member_id, service_id, details_sale_id, date_today, date_end))
+            query = """ INSERT INTO membership (member_id, service_id, detail_sale_id, date_start, date_end) VALUES (?, ?, ?, ?, ?) """
+            cursor.execute(query, (member_id, service_id, detail_sale_id, date_today, date_end))
 
             conn.commit()
             return sale_id

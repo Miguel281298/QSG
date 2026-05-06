@@ -79,6 +79,8 @@ def register_membership(member, member_id, editable):
             cursor.execute(query, (sale_id, member["service_id"], 1, member["price_service"], member["price_service"]))
             detail_sale_id = cursor.lastrowid
             
+            print("registrando membresia...")
+            
             query = """ INSERT INTO membership (member_id, service_id, detail_sale_id, date_start, date_end) VALUES (?, ?, ?, ?, ?) """
             cursor.execute(query, (member_id, member["service_id"], detail_sale_id, date_start, date_end))
             

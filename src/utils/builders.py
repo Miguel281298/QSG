@@ -128,8 +128,7 @@ def fill_table(table, data_list, icon=None, callback=None, column_expiration=Fal
         
         for col_idx, value in enumerate(row_data):
             item = QTableWidgetItem(str(value))
-            item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-            
+            item.setTextAlignment(Qt.AlignmentFlag.AlignCenter) 
             item.setBackground(row_color) # Red
             table.setItem(row_idx, col_idx, item)
         

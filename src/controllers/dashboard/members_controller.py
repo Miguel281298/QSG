@@ -85,6 +85,8 @@ class MembersController:
             if self.check_data(updated_member): 
                 self.view.show_message("Éxito", "Miembro Actualizado")
                 self.view.update_row_data(row_index, updated_member)
+                if self.on_sale_callback:
+                    self.on_sale_callback()
         elif action == "new_sale":
             sale_id, member_id = self.service.register_membership(member, self.member_id, self.editable)
             if self.check_data(member_id):

@@ -98,8 +98,8 @@ class Members(QWidget):
     
     def update_row_data(self, row_index, data):
         is_expired = str(data.expiration) == "Vencido"
-        color = QColor(255, 200, 200) if is_expired else QBrush()
-        color_btn = "background-color: #FF6464;" if is_expired else "background-color: transparent;"
+        color = QColor(255, 100, 100) if is_expired else QBrush()
+        # color_btn = "background-color: #FF6464;" if is_expired else "background-color: transparent;"
 
         values = [data.id, data.name, data.lastname, data.service, data.date_end, str(data.expiration)]
         
@@ -112,11 +112,7 @@ class Members(QWidget):
         column_icon = len(values)
         icon_item = self.members_table.item(row_index, column_icon)
         if icon_item:
-            icon_item.setBackground(color)        
-        
-        btn = self.members_table.cellWidget(row_index, column_icon)
-        if btn:
-            btn.setStyleSheet(f"QPushButton {{ border: none; {color_btn} }}")
+            icon_item.setBackground(color)
         
     def search_member(self, text):
         search_text = text.lower()

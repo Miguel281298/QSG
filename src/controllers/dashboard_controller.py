@@ -47,6 +47,8 @@ class DashboardController:
 
         # If it already exists, just show it
         if page_name in self.pages:
+            if page_name == "members" and "sales" in self.controllers:
+                self.controllers["members"].on_sale_callback = self.controllers["sales"].refresh_sales_display
             self.view.set_page(self.pages[page_name])
             return
 
@@ -57,12 +59,13 @@ class DashboardController:
         if controller_class:
             # LÓGICA DE CONEXIÓN CRUCIAL
             if page_name == "members":
-                # Si ya existe el controlador de ventas, le pasamos su función de actualizar al de miembros
-                sales_cb = None
-                if "sales" in self.controllers:
-                    sales_cb = self.controllers["sales"].refresh_sales_display
-                
+                # if "sales" in self.controllers:
+                sales_cb = self.controllers["sales"].refresh_sales_display if "sales" in self.controllers else None
                 controller = controller_class(view, on_sale_callback=sales_cb)
+            elif page_name == "sales":
+                controller = controller_class(view)
+                if "members" in self.controllers:
+                    self.controllers["members"].on_sale_callback = controller.refresh_sales_display
             else:
                 controller = controller_class(view)
                 

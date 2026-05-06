@@ -67,15 +67,18 @@ class SalesController:
             total = self.service.calculate_subtotal(price, quantity)
             self.view.update_subtotal_label(total)
             
-    def refresh_sales_display(self, sale_id):
-        last_sale = self.service.get_last_sale(sale_id)
-        if self.check_data(last_sale):
-            add_row_to_table(
-                self.view.sales_table, 
-                [last_sale.concept, last_sale.quantity, f"${last_sale.price:.2f}", f"${last_sale.subtotal:.2f}"],
-                0)
-            self.daily_total += last_sale.subtotal
-            self.view.update_daily_total(self.daily_total)
+    def refresh_sales_display(self, sale_id=None):
+        if sale_id is None:
+            self.load_sales()
+        else:
+            last_sale = self.service.get_last_sale(sale_id)
+            if self.check_data(last_sale):
+                add_row_to_table(
+                    self.view.sales_table, 
+                    [last_sale.concept, last_sale.quantity, f"${last_sale.price:.2f}", f"${last_sale.subtotal:.2f}"],
+                    0)
+                self.daily_total += last_sale.subtotal
+                self.view.update_daily_total(self.daily_total)
 
     def register_membership_payment(self):
         member_id = self.view.membership_fields["member_id"].text()
