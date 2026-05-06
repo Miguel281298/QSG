@@ -53,7 +53,7 @@ def get_all_members():
         print(f"Error al obtener miembros: {e}")
         return None
     
-def register_membership(member, id, editable):
+def register_membership(member, member_id, editable):
     try:
         with get_connection() as conn:
             cursor = conn.cursor()
@@ -61,13 +61,11 @@ def register_membership(member, id, editable):
             if not editable:
                 query = """ INSERT INTO members (name, lastname) VALUES (?, ?) """
                 cursor.execute(query, (member["name"], member["lastname"]))
-                print("Se inserto miembro")
+                member_id = cursor.lastrowid
             else:
                 query = """ UPDATE members SET name = ?, lastname = ? WHERE id = ? """
-                cursor.execute(query, (member["name"], member["lastname"], id))
-                print("Se actualizo miembro")
+                cursor.execute(query, (member["name"], member["lastname"], member_id))
             
-            member_id = id
             date_start = date.today()
             
             days_duration = duration.get(member["duration_service"], relativedelta(days=member["duration_service"]))
@@ -76,16 +74,13 @@ def register_membership(member, id, editable):
             query = """ INSERT INTO sales (date, total) VALUES (?, ?) """
             cursor.execute(query, (date_start, member["price_service"]))
             sale_id = cursor.lastrowid
-            print("Se inserto venta")
             
             query = """ INSERT INTO details_sale (sale_id, service_id, quantity, price, subtotal) VALUES (?, ?, ?, ?, ?) """
             cursor.execute(query, (sale_id, member["service_id"], 1, member["price_service"], member["price_service"]))
             detail_sale_id = cursor.lastrowid
-            print("Se inserto detalle venta")
             
             query = """ INSERT INTO membership (member_id, service_id, detail_sale_id, date_start, date_end) VALUES (?, ?, ?, ?, ?) """
             cursor.execute(query, (member_id, member["service_id"], detail_sale_id, date_start, date_end))
-            print("Se inserto miembroship")
             
             conn.commit()
             return sale_id, member_id

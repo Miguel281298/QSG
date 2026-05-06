@@ -133,13 +133,16 @@ QFrame#footer {
 }
 
 QFrame#membership-frame, 
-QFrame#products-frame,
-QFrame#member-frame {
+QFrame#products-frame {
     max-width: 375px;
 }
 
+QFrame#member-frame {
+    max-width: 400px;
+}
+
 QFrame#search-frame {
-    max-width: 435px
+    max-width: 580px
 }
 
 QFrame#membership-frame,
@@ -227,23 +230,12 @@ QTableWidget {
     font-size: 20px;
     gridline-color: #D4AF37;
     border: 2px solid #D4AF37;
-}
-
-QTableWidget::item {
-    background-color: #ede7c4; 
-    padding: 10px;
-}
-
-QTableWidget {
     qproperty-alternatingRowColors: true;
-}
-
-QTableWidget::item:alternate {
-    background-color: #ffffff;
+    alternate-background-color: #ede7c4;
 }
 
 QTableWidget::item:selected {
-    background-color: #A7D7C5;
+    background-color: #5fb4d9;
     color: #000;
 }
 

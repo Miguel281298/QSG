@@ -9,6 +9,7 @@ class MembersController:
         self.service = MembersService()
         self.on_sale_callback = on_sale_callback
         self.editable = False
+        self.member_id = None
         self.change_service = None
         self.edit_icon = QIcon("resource/edit.png")
 
@@ -19,6 +20,7 @@ class MembersController:
     def setup_connections(self):
         self.view.member_fields["service"].currentIndexChanged.connect(self.show_price)
         self.view.member_fields["btn_register"].clicked.connect(self.register_member)
+        self.view.member_fields["btn_cancel"].clicked.connect(self.cancel)
         self.view.search_fields["member_id"].returnPressed.connect(self.search_member)
         self.view.search_fields["btn_search"].clicked.connect(self.search_member)
 
@@ -41,7 +43,7 @@ class MembersController:
         members_data = self.service.get_all_members()
         if self.check_data(members_data):
             data = [[m.id, m.name, m.lastname, m.service, m.date_end, m.expiration] for m in members_data]
-            fill_table(self.view.members_table, data, self.edit_icon, self.handle_edit)
+            fill_table(self.view.members_table, data, self.edit_icon, self.handle_edit, 5)
 
     def show_price(self):
         if not self.view.member_fields["service"].currentData():
@@ -53,9 +55,6 @@ class MembersController:
         table = self.view.members_table
         
         table.selectRow(row_index)
-
-        # self.current_row_index = row_index
-        # self.member_id = table.item(row_index, 0).text()
 
         self.member_id = table.item(row_index, 0).text()
         member_name = table.item(row_index, 1).text()
@@ -131,6 +130,13 @@ class MembersController:
                           last_member.expiration],
                          self.view.members_table.rowCount(), 
                          self.edit_icon, self.handle_edit)
+    
+    def cancel(self):
+        self.editable = False
+        self.member_id = None
+        self.change_service = None
+        self.view.clean_member_fields()
+        self.view.member_fields["service"].setCurrentIndex(0)
     
     def search_member(self):
         self.view.search_member(self.view.search_fields["member_id"].text())

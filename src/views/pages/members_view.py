@@ -1,6 +1,7 @@
 from PyQt6.QtWidgets import (QWidget, QLineEdit, QPushButton, QMessageBox,
                             QVBoxLayout, QHBoxLayout, QComboBox, QSpinBox)
 from PyQt6.QtGui import QIntValidator
+from PyQt6.QtGui import QColor
 
 from utils.builders import *
 
@@ -12,10 +13,11 @@ class Members(QWidget):
             "lastname": {"label": "Apellido", "widget": QLineEdit, "placeholder": "Ingrese el apellido"},
             "service": {"widget": QComboBox},
             "total": {"label": "Total", "widget": QLineEdit, "readonly": True, "placeholder": "$"},
-            "btn_register": {"text": "Registrar Miembro", "widget": QPushButton}
+            "btn_register": {"text": "Registrar", "widget": QPushButton},
+            "btn_cancel": {"text": "Cancelar", "widget": QPushButton}
         }
         self.search_config = {
-            "member_id": {"label": "Matricula", "widget": QLineEdit, "placeholder": "Ingrese matrícula"},
+            "member_id": {"label": "Miembro a buscar", "widget": QLineEdit, "placeholder": "ID, Nombre o Apellido"},
             "btn_search": {"text": "Buscar", "widget": QPushButton}
         }
 
@@ -95,11 +97,26 @@ class Members(QWidget):
         return "cancel"
     
     def update_row_data(self, row_index, data):
-        self.members_table.item(row_index, 1).setText(data.name)
-        self.members_table.item(row_index, 2).setText(data.lastname)
-        self.members_table.item(row_index, 3).setText(data.service)
-        self.members_table.item(row_index, 4).setText(data.date_end)
-        self.members_table.item(row_index, 5).setText(str(data.expiration))
+        is_expired = str(data.expiration) == "Vencido"
+        color = QColor(255, 200, 200) if is_expired else QBrush()
+        color_btn = "background-color: #FF6464;" if is_expired else "background-color: transparent;"
+
+        values = [data.id, data.name, data.lastname, data.service, data.date_end, str(data.expiration)]
+        
+        for col, val in enumerate(values):
+            item = self.members_table.item(row_index, col)
+            if item:
+                item.setText(str(val))
+                item.setBackground(color)
+        
+        column_icon = len(values)
+        icon_item = self.members_table.item(row_index, column_icon)
+        if icon_item:
+            icon_item.setBackground(color)        
+        
+        btn = self.members_table.cellWidget(row_index, column_icon)
+        if btn:
+            btn.setStyleSheet(f"QPushButton {{ border: none; {color_btn} }}")
         
     def search_member(self, text):
         search_text = text.lower()

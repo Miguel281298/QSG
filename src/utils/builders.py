@@ -3,7 +3,7 @@ from PyQt6.QtWidgets import (QFrame, QVBoxLayout, QHBoxLayout, QGridLayout,
                              QTableWidget, QHeaderView, QTableWidgetItem,
                              )
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QIcon
+from PyQt6.QtGui import QBrush
 
 from .components import *
 from .effects import *
@@ -21,12 +21,15 @@ def create_section(title_section, frame_name, config, fields):
     title.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
     grid = QGridLayout()
+    layout_buttons = QHBoxLayout()
+    layout_buttons.setContentsMargins(0, 0, 0, 0)
     button = None
     
     row = 0
     for key, field in config.items():        
         if field["widget"] == QPushButton:
             widget = create_button(field["text"], "btn-register", field.get("enabled", True))
+            layout_buttons.addWidget(widget, alignment=Qt.AlignmentFlag.AlignCenter)
             button = widget
         elif field["widget"] == QComboBox:
             widget = create_comobobox("form-input")
@@ -51,7 +54,7 @@ def create_section(title_section, frame_name, config, fields):
     layout.addWidget(title)
     layout.addLayout(grid)
     if button:
-        layout.addWidget(button, alignment=Qt.AlignmentFlag.AlignCenter)
+        layout.addLayout(layout_buttons)
 
     frame.setLayout(layout)
     return frame
@@ -111,29 +114,36 @@ def insert_icon_to_table(icon):
     btn_edit.setCursor(Qt.CursorShape.PointingHandCursor)
     btn_edit.setStyleSheet("QPushButton { border: none; background-color: transparent; } ")
     return btn_edit
-
-def fill_table(table, data_list, icon=None, callback=None):
-    table.setRowCount(0)
-    table.setUpdatesEnabled(False)
-    table.setStyleSheet("QTableWidget::item { padding: 0px; }")
     
-    last_col = table.columnCount()
+def fill_table(table, data_list, icon=None, callback=None, column_expiration=False):
+    table.setRowCount(0)
     for row_idx, row_data in enumerate(data_list):
         table.insertRow(row_idx)
+        
+        is_expired = False
+        if column_expiration and len(row_data) > column_expiration:
+            is_expired = str(row_data[column_expiration]) == "Vencido"
+            
+        row_color = QColor(255, 100, 100) if is_expired else QBrush()
         
         for col_idx, value in enumerate(row_data):
             item = QTableWidgetItem(str(value))
             item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            
+            item.setBackground(row_color) # Red
             table.setItem(row_idx, col_idx, item)
         
         if icon and callback:
+            column_icon = len(row_data)
+            
+            icon_cell_item = QTableWidgetItem("")
+            icon_cell_item.setBackground(row_color)
+            
             btn_edit = insert_icon_to_table(icon)
+            table.setItem(row_idx, column_icon, icon_cell_item)
             btn_edit.clicked.connect(lambda checked, r=row_idx: callback(r))
-            
-            last_col = len(row_data)
-            table.setCellWidget(row_idx, last_col, btn_edit)
-            
-    table.setUpdatesEnabled(True)
+            table.setCellWidget(row_idx, len(row_data), btn_edit)
+    table.viewport().update()
     
 def add_row_to_table(table, row_data, row_idx, icon=None, callback=None):        
     table.insertRow(row_idx)
