@@ -21,7 +21,7 @@ class MembersController:
         self.view.member_fields["service"].currentIndexChanged.connect(self.show_price)
         self.view.member_fields["btn_register"].clicked.connect(self.register_member)
         self.view.member_fields["btn_cancel"].clicked.connect(self.cancel)
-        self.view.search_fields["member_id"].returnPressed.connect(self.search_member)
+        self.view.search_fields["member_data"].returnPressed.connect(self.search_member)
         self.view.search_fields["btn_search"].clicked.connect(self.search_member)
 
     def check_data(self, data):
@@ -141,4 +141,4 @@ class MembersController:
         self.view.member_fields["service"].setCurrentIndex(0)
     
     def search_member(self):
-        self.view.search_member(self.view.search_fields["member_id"].text())
+        self.view.search_member(self.view.search_fields["member_data"].text())

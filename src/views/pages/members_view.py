@@ -17,7 +17,7 @@ class Members(QWidget):
             "btn_cancel": {"text": "Cancelar", "widget": QPushButton}
         }
         self.search_config = {
-            "member_id": {"label": "Miembro a buscar", "widget": QLineEdit, "placeholder": "ID, Nombre o Apellido"},
+            "member_data": {"label": "Miembro a buscar", "widget": QLineEdit, "placeholder": "ID, Nombre o Apellido"},
             "btn_search": {"text": "Buscar", "widget": QPushButton}
         }
 

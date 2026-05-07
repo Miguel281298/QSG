@@ -10,14 +10,14 @@ class Products(QWidget):
         super().__init__()  
         self.product_config = {
             "name": {"label": "Nombre", "widget": QLineEdit, "placeholder": "Ingrese el nombre"},
+            "type": {"widget": QComboBox},
             "price": {"label": "Precio", "widget": QLineEdit, "placeholder": "Ingrese el precio", "validator": QRegularExpressionValidator(QRegularExpression(r"^[0-9]*\.[0-9]{2}$"))},
-            "Stock": {"label": "Stock", "widget": QLineEdit, "placeholder": "Piezas disponibles", "validator": QRegularExpressionValidator(QRegularExpression(r"[0-9]*$"))},
-            # "service": {"widget": QComboBox},
+            "stock": {"label": "Stock", "widget": QLineEdit, "placeholder": "Piezas disponibles", "validator": QRegularExpressionValidator(QRegularExpression(r"[0-9]*$"))},
             "btn_register": {"text": "Registrar", "widget": QPushButton},
             "btn_cancel": {"text": "Cancelar", "widget": QPushButton}
         }
         self.search_config = {
-            "member_id": {"label": "Producto a buscar", "widget": QLineEdit, "placeholder": "Ingrese Nombre"},
+            "product_name": {"label": "Producto a buscar", "widget": QLineEdit, "placeholder": "Ingrese Nombre"},
             "btn_search": {"text": "Buscar", "widget": QPushButton}
         }
 
@@ -29,7 +29,7 @@ class Products(QWidget):
     def initialize_ui(self):
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(150, 10, 150, 15)
-        main_layout.setSpacing(30)
+        # main_layout.setSpacing(30)
         # main_layout.addStretch()
         
         logo = create_image(350, 130, "resource/logo.png")
@@ -71,12 +71,14 @@ class Products(QWidget):
         else:
             QMessageBox.warning(self, title, message)
             
-    def clean_member_fields(self):
+    def clean_product_fields(self):
         for field in self.product_fields.values():
             if isinstance(field, QLineEdit):
                 field.setText("")
+            if isinstance(field, QComboBox):
+                field.setCurrentIndex(0)
     
-    def type_edition(self):
+    def confirm_edition(self):
         msg_box = QMessageBox(self)
         msg_box.setWindowTitle("Confirmar Movimiento")
         msg_box.setIcon(QMessageBox.Icon.Question)
