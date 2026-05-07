@@ -2,7 +2,7 @@ from views.pages.dashboard_view import Dashboard
 
 from views.pages.sales_view import Sales
 from views.pages.members_view import Members
-from views.pages.products import Products
+from views.pages.products_view import Products
 from views.pages.admin import Admin
 
 from controllers.dashboard.sales_controller import SalesController

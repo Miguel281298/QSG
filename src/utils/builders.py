@@ -83,7 +83,7 @@ def create_search_section(frame_name, config, fields):
     frame.setLayout(layout)
     return frame
 
-def create_table(headers, height=321, resize_mode=QHeaderView.ResizeMode.Stretch):
+def create_table(headers, height=300, resize_mode=QHeaderView.ResizeMode.Stretch):
     table = QTableWidget()
     table.setColumnCount(len(headers))
     

@@ -30,7 +30,7 @@ class Members(QWidget):
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(150, 10, 150, 15)
         # main_layout.setSpacing(20)
-        main_layout.addStretch()
+        # main_layout.addStretch()
         
         logo = create_image(350, 130, "resource/logo.png")
         
@@ -61,6 +61,7 @@ class Members(QWidget):
         table_section.addWidget(self.members_table)
 
         main_layout.addLayout(table_section)
+        main_layout.addStretch()
 
         self.setLayout(main_layout)
         
@@ -99,7 +100,6 @@ class Members(QWidget):
     def update_row_data(self, row_index, data):
         is_expired = str(data.expiration) == "Vencido"
         color = QColor(255, 100, 100) if is_expired else QBrush()
-        # color_btn = "background-color: #FF6464;" if is_expired else "background-color: transparent;"
 
         values = [data.id, data.name, data.lastname, data.service, data.date_end, str(data.expiration)]
         

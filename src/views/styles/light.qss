@@ -126,6 +126,7 @@ QPushButton:hover {
 QFrame#membership-frame, 
 QFrame#products-frame,
 QFrame#member-frame,
+QFrame#product-frame,
 QFrame#footer {
     border-radius: 20px;
     border: 2px solid #D4AF37;
@@ -137,7 +138,8 @@ QFrame#products-frame {
     max-width: 375px;
 }
 
-QFrame#member-frame {
+QFrame#member-frame,
+QFrame#product-frame {
     max-width: 400px;
 }
 
@@ -151,7 +153,8 @@ QFrame#footer {
     background-color: #E0F2F1;
 }
 
-QFrame#products-frame {
+QFrame#products-frame,
+QFrame#product-frame {
     background-color: #ede7c4;
 }
 
