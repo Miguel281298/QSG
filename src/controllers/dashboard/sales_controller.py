@@ -2,10 +2,11 @@ from services.sales_service import SalesService
 from utils.builders import fill_table, add_row_to_table
 
 class SalesController:
-    def __init__(self, view):
+    def __init__(self, view, on_stock_change=None):
         self.daily_total = 0.0
         self.view = view
         self.service = SalesService()
+        self.on_stock_change = on_stock_change
         
         self.setup_connections()
         self.load_products()
@@ -101,7 +102,11 @@ class SalesController:
         sale_id = self.service.pay_product(product.id, quantity)
         if self.check_data(sale_id):
             self.view.show_message("Éxito", "Venta registrada")
+            self.load_products()
             if not product.is_service:
                 product.stock -= quantity
             self.view.product_fields["product"].setCurrentIndex(0)
             self.refresh_sales_display(sale_id)
+            
+            if self.on_stock_change:
+                self.on_stock_change()

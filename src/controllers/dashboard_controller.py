@@ -57,20 +57,21 @@ class DashboardController:
         # Get page class
         view = self.page_classes[page_name]()
         controller_class = self.page_controllers.get(page_name)
+        controller = None
         
         if controller_class:
-            # LÓGICA DE CONEXIÓN CRUCIAL
-            if page_name == "members":
-                # if "sales" in self.controllers:
+            if page_name == "sales":
+                controller = controller_class(view, on_stock_change=self.refresh_products_if_exists)
+            elif page_name == "members":
                 sales_cb = self.controllers["sales"].refresh_sales_display if "sales" in self.controllers else None
                 controller = controller_class(view, on_sale_callback=sales_cb)
-            elif page_name == "sales":
-                controller = controller_class(view)
-                if "members" in self.controllers:
-                    self.controllers["members"].on_sale_callback = controller.refresh_sales_display
+            elif page_name == "products":
+                products_cb = self.controllers["sales"].load_products if "sales" in self.controllers else None
+                controller = controller_class(view, on_product_callback=products_cb)
             else:
                 controller = controller_class(view)
                 
+        if controller:
             self.controllers[page_name] = controller
 
         # Save in cache
@@ -95,3 +96,7 @@ class DashboardController:
     def handle_logout(self):
         if self.view.ask_logout_confirmation():
             self.app_controller.logout()
+            
+    def refresh_products_if_exists(self):
+        if "products" in self.controllers:
+            self.controllers["products"].load_products()

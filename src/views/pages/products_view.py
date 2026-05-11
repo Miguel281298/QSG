@@ -11,8 +11,10 @@ class Products(QWidget):
         self.product_config = {
             "name": {"label": "Nombre", "widget": QLineEdit, "placeholder": "Ingrese el nombre"},
             "type": {"widget": QComboBox},
-            "price": {"label": "Precio", "widget": QLineEdit, "placeholder": "Ingrese el precio", "validator": QRegularExpressionValidator(QRegularExpression(r"^[0-9]*\.[0-9]{2}$"))},
-            "stock": {"label": "Stock", "widget": QLineEdit, "placeholder": "Piezas disponibles", "validator": QRegularExpressionValidator(QRegularExpression(r"[0-9]*$"))},
+            "price": {"label": "Precio", "widget": QLineEdit, "placeholder": "Ingrese el precio", 
+                      "validator": QRegularExpressionValidator(QRegularExpression(r"^[0-9]+(\.[0-9]{1,2})?$"))},
+            "stock": {"label": "Stock", "widget": QLineEdit, "placeholder": "Piezas disponibles", 
+                      "validator": QRegularExpressionValidator(QRegularExpression(r"^[0-9]+$"))},
             "btn_register": {"text": "Registrar", "widget": QPushButton},
             "btn_cancel": {"text": "Cancelar", "widget": QPushButton}
         }

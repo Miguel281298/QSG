@@ -26,9 +26,8 @@ def register_product(product, product_id, editable):
             else:
                 query = """ UPDATE members SET name = ?, price = ?, stock = ? WHERE id = ? """
                 cursor.execute(query, (product["name"], product["price"], product["stock"], product_id))
-            
-            conn.commit()
-            return True
+                conn.commit()
+            return product_id
     except Exception as e:
         print(f"Error al registrar producto: {e}")
         conn.rollback()
