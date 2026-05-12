@@ -55,11 +55,12 @@ class Products(QWidget):
         table_section.addWidget(create_search_section("search-frame", self.search_config, self.search_fields))
         
         self.products_table = create_table(
-            ["Nombre", "Precio", "Stock", "Editar", "Ocultar"],
+            ["ID", "Nombre", "Precio", "Stock", "Editar", "Ocultar"],
             resize_mode=QHeaderView.ResizeMode.Stretch)
         header = self.products_table.horizontalHeader()
-        header.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(4, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(5, QHeaderView.ResizeMode.ResizeToContents)
         table_section.addWidget(self.products_table)
 
         main_layout.addLayout(table_section)
@@ -99,7 +100,7 @@ class Products(QWidget):
         # is_expired = str(data.expiration) == "Vencido"
         # color = QColor(255, 100, 100) if is_expired else QBrush()
 
-        values = [data.name, data.price, data.stock]
+        values = [data.id, data.name, f"${data.price:.2f}", f"{data.stock} unidades"]
         
         for col, val in enumerate(values):
             item = self.products_table.item(row_index, col)
@@ -116,7 +117,7 @@ class Products(QWidget):
         search_text = text.lower()
         for row in range(self.products_table.rowCount()):
             match = False
-            for column in [0]: 
+            for column in [1]: 
                 item = self.products_table.item(row, column)
                 if item and search_text in item.text().lower():
                     match = True

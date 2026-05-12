@@ -66,7 +66,7 @@ class DashboardController:
                 sales_cb = self.controllers["sales"].refresh_sales_display if "sales" in self.controllers else None
                 controller = controller_class(view, on_sale_callback=sales_cb)
             elif page_name == "products":
-                products_cb = self.controllers["sales"].load_products if "sales" in self.controllers else None
+                products_cb = self.controllers["sales"].reload_products if "sales" in self.controllers else None
                 controller = controller_class(view, on_product_callback=products_cb)
             else:
                 controller = controller_class(view)

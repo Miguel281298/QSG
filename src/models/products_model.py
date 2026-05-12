@@ -14,19 +14,13 @@ def get_all_products():
         print(f"Error al obtener productos: {e}")
         return None
     
-def register_product(product, product_id, editable):
+def register_product(product):
     try:
         with get_connection() as conn:
             cursor = conn.cursor()
-            
-            if not editable:
-                query = """ INSERT INTO products (name, price, stock) VALUES (?, ?, ?) """
-                cursor.execute(query, (product["name"], product["price"], product["stock"]))
-                product_id = cursor.lastrowid
-            else:
-                query = """ UPDATE members SET name = ?, price = ?, stock = ? WHERE id = ? """
-                cursor.execute(query, (product["name"], product["price"], product["stock"], product_id))
-                conn.commit()
+            query = """ INSERT INTO products (name, price, stock) VALUES (?, ?, ?) """
+            cursor.execute(query, (product["name"], product["price"], product["stock"]))
+            product_id = cursor.lastrowid
             return product_id
     except Exception as e:
         print(f"Error al registrar producto: {e}")
@@ -51,8 +45,8 @@ def edit_product(id, product):
         with get_connection() as conn:
             cursor = conn.cursor()
             
-            query = """ UPDATE members SET name = ?, lastname = ? WHERE id = ? """
-            cursor.execute(query, (product["name"], product["lastname"], id))
+            query = """ UPDATE products SET name = ?, price = ?, stock = ? WHERE id = ? """
+            cursor.execute(query, (product["name"], product["price"] , product["stock"], id))
             
             conn.commit()
             return get_last_product(id)

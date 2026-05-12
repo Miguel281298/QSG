@@ -102,11 +102,15 @@ class SalesController:
         sale_id = self.service.pay_product(product.id, quantity)
         if self.check_data(sale_id):
             self.view.show_message("Éxito", "Venta registrada")
-            self.load_products()
             if not product.is_service:
                 product.stock -= quantity
             self.view.product_fields["product"].setCurrentIndex(0)
+            self.load_products()
             self.refresh_sales_display(sale_id)
             
             if self.on_stock_change:
                 self.on_stock_change()
+                
+    def reload_products(self):
+        self.view.product_fields["product"].setCurrentIndex(0)
+        self.load_products()

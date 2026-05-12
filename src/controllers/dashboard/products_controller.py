@@ -30,7 +30,7 @@ class ProductsController:
 
     def load_products(self):
         products_data = self.service.get_all_products()
-        data = [[m.name, f"${m.price:.2f}", f"{m.stock} unidades"] for m in products_data]
+        data = [[p.id, p.name, f"${p.price:.2f}", f"{p.stock} unidades"] for p in products_data]
         fill_table(self.view.products_table, data, self.edit_icon, self.handle_edit, 3)
 
     def handle_edit(self, row_index):
@@ -40,8 +40,8 @@ class ProductsController:
 
         self.id = table.item(row_index, 0).text()
         product_name = table.item(row_index, 1).text()
-        product_price = table.item(row_index, 2).text()
-        product_stock = table.item(row_index, 3).text()
+        product_price = table.item(row_index, 2).text().replace("$", "").strip()
+        product_stock = table.item(row_index, 3).text().split()[0]
 
         self.view.product_fields["name"].setText(product_name)
         self.view.product_fields["price"].setText(product_price)
@@ -60,16 +60,15 @@ class ProductsController:
         action = self.view.confirm_edition()
         
         if action == "edit":
-            updated_product = self.service.edit_product(product_id, product)
-            if self.check_data(updated_product): 
-                self.view.show_message("Éxito", "Producto Actualizado")
-                self.view.update_row_data(row_index, updated_product)
-                if self.on_product_callback:
-                    self.on_product_callback()
-                self.editable = False
-                self.id = None
-                self.view.clean_product_fields()
-                self.view.product_fields["type"].setCurrentIndex(0)
+            updated_product = self.service.register_product(product, product_id, self.editable)
+            self.view.update_row_data(row_index, updated_product)
+            self.view.show_message("Éxito", "Producto Actualizado")
+            if self.on_product_callback:
+                self.on_product_callback()
+            self.editable = False
+            self.id = None
+            self.view.clean_product_fields()
+            self.view.product_fields["type"].setCurrentIndex(0)
 
     def register_product(self):
         try:
@@ -94,10 +93,7 @@ class ProductsController:
                 self.view.show_message("Error", "Stock vacío")
                 return
             
-            product = {"name": name,
-                       "type": kind,
-                       "price": price,
-                       "stock": stock}
+            product = {"name": name, "type": kind, "price": price, "stock": stock}
             if not self.editable:
                 product_id = self.service.register_product(product)
                 self.view.show_message("Éxito", "Producto Registrado")
@@ -115,7 +111,8 @@ class ProductsController:
     
     def refresh_products_display(self, last_product):
         add_row_to_table(self.view.products_table, 
-                         [last_product.name, 
+                         [last_product.id, 
+                          last_product.name, 
                           f"${last_product.price:.2f}", 
                           f"{last_product.stock} unidades"],
                          self.view.products_table.rowCount(), 
