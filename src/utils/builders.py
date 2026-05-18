@@ -124,7 +124,7 @@ def fill_table(table, data_list, icon=None, callback=None, column_expiration=Fal
         if column_expiration and len(row_data) > column_expiration:
             is_expired = str(row_data[column_expiration]) == "Vencido"
             
-        row_color = QColor(255, 100, 100) if is_expired else QBrush()
+        row_color = QColor(200, 50, 50) if is_expired else QBrush()
         
         for col_idx, value in enumerate(row_data):
             item = QTableWidgetItem(str(value))

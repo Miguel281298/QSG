@@ -88,7 +88,7 @@ class Products(QWidget):
         msg_box.setText("¿Estas seguro?")
         
         btn_cancel = msg_box.addButton("Cancelar", QMessageBox.ButtonRole.RejectRole)
-        btn_edit = msg_box.addButton("Editar", QMessageBox.ButtonRole.ActionRole)
+        btn_edit = msg_box.addButton("Si", QMessageBox.ButtonRole.ActionRole)
         
         msg_box.exec()
         

@@ -99,7 +99,7 @@ class Members(QWidget):
     
     def update_row_data(self, row_index, data):
         is_expired = str(data.expiration) == "Vencido"
-        color = QColor(255, 100, 100) if is_expired else QBrush()
+        color = QColor(200, 50, 50) if is_expired else QBrush()
 
         values = [data.id, data.name, data.lastname, data.service, data.date_end, str(data.expiration)]
         

@@ -1,4 +1,4 @@
-from PyQt6.QtWidgets import QLabel, QPushButton, QLineEdit, QToolButton, QComboBox, QSpinBox
+from PyQt6.QtWidgets import QLabel, QPushButton, QLineEdit, QToolButton, QComboBox, QSpinBox, QListView
 from PyQt6.QtGui import QIcon, QPixmap
 from PyQt6.QtCore import QSize, Qt
 
@@ -34,6 +34,8 @@ def create_line_edit(placeholder, class_name, readonly=False):
 def create_comobobox(class_name):
     combobox = QComboBox()
     combobox.setProperty("class", class_name)
+    combobox.setView(QListView())
+    combobox.setMaxVisibleItems(8)
     return combobox
 
 def create_spinbox(class_name):

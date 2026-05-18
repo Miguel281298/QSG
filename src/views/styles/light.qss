@@ -31,6 +31,7 @@ QLabel {
 
 .total {
     font-size: 35px;
+    font-weight: bold;
     color: #800010;
 }
 
@@ -39,7 +40,8 @@ QFrame#member-frame .form-label {
     color: #005d4d;
 }
 
-QFrame#products-frame .form-label {
+QFrame#products-frame .form-label,
+QFrame#product-frame .form-label {
     color: #735b0e
 }
 
@@ -51,6 +53,10 @@ QLineEdit, QComboBox, QSpinBox {
     border-radius: 10px;
     padding: 5px;
     font-size: 20px;
+}
+
+QFrame#search-frame QLineEdit {
+    background-color: #ede7c4;
 }
 
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus {
@@ -69,12 +75,12 @@ QPushButton {
 }
 
 QPushButton:hover {
-    background-color: #74010e;
+    background-color: #be0016;
     font-size: 23px;
 }
 
 .btn-login {
-    margin-top: 10px;
+    margin-top: 5px;
     border: none;
 }
 
@@ -88,6 +94,7 @@ QPushButton:hover {
 
 .checkbox-label::indicator {
     background-color: #fff;
+    border: 1px solid #005d4d;
 }
 
 .checkbox-label::indicator:checked {
@@ -114,11 +121,12 @@ QPushButton:hover {
 }
 
 .btn-option:hover {
-    background-color: #E0F2F1;
+    background-color: rgba(0, 93, 78, 77);
+    border-radius: 10px;
 }
 
 .btn-option:checked {
-    background-color: #eada8b;
+    background-color: #eedc81;
     border-left: 10px solid #005d4d;
 }
 
@@ -171,10 +179,16 @@ QFrame#search-frame {
 }
 
 /* Combobox */
+QComboBox {
+    combobox-popup: 0; 
+}
+
 QComboBox QAbstractItemView {
     font-size: 20px;
     background-color: #ede7c4;
     border: 1px solid #d4b24c;
+    max-height: 550px;
+    outline: none;
 }
 
 QComboBox QAbstractItemView::item {
@@ -192,12 +206,35 @@ QComboBox::drop-down {
     subcontrol-position: top right;
     width: 30px;
     background-color: #8f0011;
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
 }
 
 QComboBox::down-arrow {
     image: url(resource/down_arrow.png);
     width: 30px;
-    height: 25px;
+    height: 30px;
+}
+
+QComboBox QScrollBar:vertical {
+    background-color: #efede4;
+    width: 12px;
+    margin: 0px;
+}
+
+QComboBox QScrollBar::handle:vertical {
+    background-color: #a8cfc4;
+    min-height: 20px;
+    border-radius: 4px;
+}
+
+QComboBox QScrollBar::handle:vertical:hover {
+    background: #518478;
+}
+
+QComboBox QScrollBar::add-line:vertical,
+QComboBox QScrollBar::sub-line:vertical {
+    height: 0px;
 }
 
 /* Spinbox */
@@ -205,6 +242,14 @@ QSpinBox::up-button,
 QSpinBox::down-button {
     width: 30px;
     background-color: #8f0011;
+}
+
+QSpinBox::up-button {
+    border-top-right-radius: 8px;
+}
+
+QSpinBox::down-button {
+    border-bottom-right-radius: 8px;
 }
 
 QSpinBox::up-arrow {
@@ -223,7 +268,7 @@ QSpinBox::down-arrow {
 QComboBox::drop-down:hover,
 QSpinBox::up-button:hover, 
 QSpinBox::down-button:hover {
-    background-color: #74010e;
+    background-color: #be0016;
 }
 
 /* Tables */
@@ -243,7 +288,6 @@ QTableWidget::item:selected {
 }
 
 QHeaderView {
-    gridline-color: #D4AF37;
     background-color: transparent;
     border: none;
 }
@@ -251,15 +295,24 @@ QHeaderView {
 QHeaderView::section {
     background-color: #aedfc8;
     color: #800010;
-    border: 1px solid #D4AF37;
     font-size: 20px;
     font-weight: bold;
+}
+
+QHeaderView::section:horizontal {
+    border: none;
+    border-right: 2px solid #D4AF37;
+    border-bottom: 2px solid #D4AF37;
+}
+
+QHeaderView::section:horizontal:last {
+    border-right: none;
 }
 
 QTableWidget QScrollBar:vertical {
     background: transparent;
     width: 10px;
-    margin: 4px 2px 4px 0px;
+    margin: 0;
     border: none;
 }
 
@@ -270,11 +323,7 @@ QTableWidget QScrollBar::handle:vertical {
 }
 
 QTableWidget QScrollBar::handle:vertical:hover {
-    background: #6fae9f;
-}
-
-QTableWidget QScrollBar::handle:vertical:pressed {
-    background: #005d4d;
+    background: #518478;
 }
 
 QTableWidget QScrollBar::add-line:vertical,

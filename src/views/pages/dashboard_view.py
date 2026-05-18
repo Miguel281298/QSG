@@ -13,7 +13,7 @@ class Dashboard(QMainWindow):
         self.dark_mode = False
         self.setWindowTitle("QSG - Sistema de Ventas")
         
-        STYLES_DIR = Path(__file__).resolve().parent / "styles"
+        STYLES_DIR = Path(__file__).resolve().parent.parent / "styles"
         LIGHT_PATH = STYLES_DIR / "light.qss"
         DARK_PATH = STYLES_DIR / "dark.qss"
         
@@ -83,9 +83,7 @@ class Dashboard(QMainWindow):
     def set_dark_mode(self, is_dark):
         self.dark_mode = is_dark
         if self.dark_mode:
-            """ Como aun no esta implementado el tema oscuro, solo se cambia el color de fondo """
-            self.setStyleSheet("QWidget{ background-color: black; }")
-            # self.setStyleSheet(self.style_dark)
+            self.setStyleSheet(self.style_dark)
         else:
             self.setStyleSheet(self.style_light)
     
