@@ -1,5 +1,5 @@
 from PyQt6.QtWidgets import (QWidget, QLineEdit, QPushButton, QMessageBox,
-                            QVBoxLayout, QHBoxLayout, QComboBox)
+                            QVBoxLayout, QHBoxLayout, QComboBox, QCheckBox)
 from PyQt6.QtGui import QColor, QRegularExpressionValidator
 from PyQt6.QtCore import QRegularExpression
 
@@ -20,7 +20,8 @@ class Products(QWidget):
         }
         self.search_config = {
             "product_name": {"label": "Producto a buscar", "widget": QLineEdit, "placeholder": "Ingrese Nombre"},
-            "btn_search": {"text": "Buscar", "widget": QPushButton}
+            "btn_search": {"text": "Buscar", "widget": QPushButton},
+            "show_inactive": {"label": "Mostrar inactivos", "widget": QCheckBox}
         }
 
         self.product_fields = {}
@@ -52,15 +53,15 @@ class Products(QWidget):
 
         table_title = create_label("Productos", "title-label")
         table_section.addWidget(table_title)
-        table_section.addWidget(create_search_section("search-frame", self.search_config, self.search_fields))
+        table_section.addWidget(create_search_section("search-product-frame", self.search_config, self.search_fields))
         
         self.products_table = create_table(
-            ["ID", "Nombre", "Precio", "Stock", "Editar", "Ocultar"],
-            resize_mode=QHeaderView.ResizeMode.Stretch)
+            ["ID", "Tipo", "Nombre", "Precio", "Stock", "Editar", "Desactivar"],
+            resize_mode=QHeaderView.ResizeMode.ResizeToContents)
         header = self.products_table.horizontalHeader()
-        header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
-        header.setSectionResizeMode(4, QHeaderView.ResizeMode.ResizeToContents)
-        header.setSectionResizeMode(5, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
         table_section.addWidget(self.products_table)
 
         main_layout.addLayout(table_section)
@@ -97,29 +98,43 @@ class Products(QWidget):
         return "cancel"
     
     def update_row_data(self, row_index, data):
-        # is_expired = str(data.expiration) == "Vencido"
-        # color = QColor(255, 100, 100) if is_expired else QBrush()
+        empty = str(data.stock) == "0"
+        row_color = QColor(200, 50, 50) if empty else QBrush()
+        font_color = QColor(255, 255, 255) if row_color == QBrush(QColor(200, 50, 50)) else QBrush()
 
-        values = [data.id, data.name, f"${data.price:.2f}", f"{data.stock} unidades"]
+        values = [data.id, "Producto", data.name, f"${data.price:.2f}", f"{data.stock} unidades"]
         
         for col, val in enumerate(values):
             item = self.products_table.item(row_index, col)
             if item:
                 item.setText(str(val))
-                # item.setBackground(color)
+                item.setBackground(row_color)
+                item.setForeground(font_color)
         
-        # column_icon = len(values)
-        # icon_item = self.products_table.item(row_index, column_icon)
-        # if icon_item:
-        #     icon_item.setBackground(color)
+        icon_columns = [len(values), len(values) + 1]
+        for col in icon_columns:
+            icon_item = self.products_table.item(row_index, col)
+            if icon_item:
+                icon_item.setBackground(row_color)
+    
+    def search_product(self, product_name, show_all=False):
+        product_name = product_name.lower()
+        show_all = self.search_fields["show_inactive"].isChecked()
         
-    def search_product(self, text):
-        search_text = text.lower()
         for row in range(self.products_table.rowCount()):
-            match = False
-            for column in [1]: 
-                item = self.products_table.item(row, column)
-                if item and search_text in item.text().lower():
-                    match = True
-                    break
-            self.products_table.setRowHidden(row, not match) #  They hiden the rows that don't match the search text
+            item = self.products_table.item(row, 0)
+            if not item:
+                continue
+                
+            product = item.data(Qt.ItemDataRole.UserRole)
+            is_active = product["status"]
+                
+            pass_active_filter = show_all or is_active == 1
+            
+            name_item = self.products_table.item(row, 2) # Columna del nombre
+            pass_search_filter = True
+            if product_name and name_item:
+                pass_search_filter = product_name in name_item.text().lower()
+                
+            should_hide = not (pass_active_filter and pass_search_filter)
+            self.products_table.setRowHidden(row, should_hide)

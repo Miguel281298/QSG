@@ -52,7 +52,7 @@ QLineEdit, QComboBox, QSpinBox {
     font-size: 20px;
 }
 
-QFrame#search-frame QLineEdit {
+QFrame#search-frame QLineEdit, QFrame#search-product-frame QLineEdit {
     background-color: #0f261d;
 }
 

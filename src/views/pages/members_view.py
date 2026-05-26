@@ -1,6 +1,5 @@
 from PyQt6.QtWidgets import (QWidget, QLineEdit, QPushButton, QMessageBox,
-                            QVBoxLayout, QHBoxLayout, QComboBox, QSpinBox)
-from PyQt6.QtGui import QIntValidator
+                            QVBoxLayout, QHBoxLayout, QComboBox)
 from PyQt6.QtGui import QColor
 
 from utils.builders import *
@@ -78,6 +77,8 @@ class Members(QWidget):
         for field in self.member_fields.values():
             if isinstance(field, QLineEdit):
                 field.setText("")
+            if isinstance(field, QComboBox):
+                field.setCurrentIndex(0)
                 
     def type_edition(self):
         msg_box = QMessageBox(self)
@@ -99,7 +100,8 @@ class Members(QWidget):
     
     def update_row_data(self, row_index, data):
         is_expired = str(data.expiration) == "Vencido"
-        color = QColor(200, 50, 50) if is_expired else QBrush()
+        row_color = QColor(200, 50, 50) if is_expired else QBrush()
+        font_color = QColor(255, 255, 255) if row_color == QBrush(QColor(200, 50, 50)) else QBrush()
 
         values = [data.id, data.name, data.lastname, data.service, data.date_end, str(data.expiration)]
         
@@ -107,12 +109,13 @@ class Members(QWidget):
             item = self.members_table.item(row_index, col)
             if item:
                 item.setText(str(val))
-                item.setBackground(color)
+                item.setBackground(row_color)
+                item.setForeground(font_color)
         
         column_icon = len(values)
         icon_item = self.members_table.item(row_index, column_icon)
         if icon_item:
-            icon_item.setBackground(color)
+            icon_item.setBackground(row_color)
         
     def search_member(self, text):
         search_text = text.lower()

@@ -22,7 +22,7 @@ def get_all_products():
     try:
         with get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute(""" SELECT * FROM products ORDER BY is_service DESC, name ASC """)
+            cursor.execute(""" SELECT * FROM products WHERE is_active = 1 ORDER BY is_service DESC, name ASC """)
             rows = cursor.fetchall()
             return [Product.from_row(row) for row in rows]
     except Exception as e:

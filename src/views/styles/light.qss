@@ -23,6 +23,10 @@ QLabel {
     color: #222;
 }
 
+.inactive {
+    font-size: 18px;
+}
+
 .title-label {
     font-size: 30px;
     font-weight: bold;
@@ -55,7 +59,7 @@ QLineEdit, QComboBox, QSpinBox {
     font-size: 20px;
 }
 
-QFrame#search-frame QLineEdit {
+QFrame#search-frame QLineEdit, QFrame#search-product-frame QLineEdit {
     background-color: #ede7c4;
 }
 
@@ -155,6 +159,10 @@ QFrame#search-frame {
     max-width: 580px
 }
 
+QFrame#search-product-frame {
+    max-width: 685px
+}
+
 QFrame#membership-frame,
 QFrame#member-frame,
 QFrame#footer {
@@ -174,7 +182,7 @@ QFrame#footer {
     margin: 0;
 }
 
-QFrame#search-frame { 
+QFrame#search-frame, QFrame#search-product-frame {
     border: none;
 }
 

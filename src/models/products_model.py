@@ -54,3 +54,16 @@ def edit_product(id, product):
         print(f"Error al editar producto: {e}")
         conn.rollback()
         return None
+    
+def update_product_status(product_id, new_status):
+    try:
+        with get_connection() as conn:
+            cursor = conn.cursor()
+            
+            query = """ UPDATE products SET is_active = ? WHERE id = ? """
+            cursor.execute(query, (new_status, product_id))
+            
+            conn.commit()
+            return True
+    except Exception as e:
+        print(f"Error al actualizar producto: {e}")

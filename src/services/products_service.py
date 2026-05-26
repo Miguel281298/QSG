@@ -28,3 +28,6 @@ class ProductsService:
     
     def get_last_product(self, product_id):
         return get_last_product(product_id)
+    
+    def update_product_status(self, product_id, new_status):
+        return update_product_status(product_id, new_status)

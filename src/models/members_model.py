@@ -40,8 +40,7 @@ def get_all_members():
             FROM members AS m
             JOIN membership AS ms ON m.id = ms.member_id
             JOIN services AS s ON ms.service_id = s.id
-            WHERE m.is_active = 1
-            AND ms.id = (
+            WHERE ms.id = (
                 SELECT MAX(ms2.id) 
                 FROM membership AS ms2 
                 WHERE ms2.member_id = m.id)
@@ -78,8 +77,6 @@ def register_membership(member, member_id, editable):
             query = """ INSERT INTO details_sale (sale_id, service_id, quantity, price, subtotal) VALUES (?, ?, ?, ?, ?) """
             cursor.execute(query, (sale_id, member["service_id"], 1, member["price_service"], member["price_service"]))
             detail_sale_id = cursor.lastrowid
-            
-            print("registrando membresia...")
             
             query = """ INSERT INTO membership (member_id, service_id, detail_sale_id, date_start, date_end) VALUES (?, ?, ?, ?, ?) """
             cursor.execute(query, (member_id, member["service_id"], detail_sale_id, date_start, date_end))

@@ -1,4 +1,4 @@
-from PyQt6.QtGui import QIcon
+from PyQt6.QtGui import QIcon, QColor
 
 from services.members_service import MembersService
 from utils.builders import fill_table, add_row_to_table
@@ -11,7 +11,7 @@ class MembersController:
         self.editable = False
         self.member_id = None
         self.change_service = None
-        self.edit_icon = QIcon("resource/edit.png")
+        self.actions = [(QIcon("resource/edit.png"), self.handle_edit)]
 
         self.setup_connections()
         self.load_members()
@@ -26,7 +26,7 @@ class MembersController:
 
     def check_data(self, data):
         if data is None:
-            self.view.show_message("Error", "Ocurrió un error inesperado")
+            self.view.show_message("Error", "Ocurrió un error inesperado", "error")
             return False
         return True
 
@@ -42,8 +42,16 @@ class MembersController:
     def load_members(self):
         members_data = self.service.get_all_members()
         if self.check_data(members_data):
-            data = [[m.id, m.name, m.lastname, m.service, m.date_end, m.expiration] for m in members_data]
-            fill_table(self.view.members_table, data, self.edit_icon, self.handle_edit, 5)
+            data = []
+            row_colors = []            
+            for m in members_data:
+                data.append([m.id, m.name, m.lastname, m.service, m.date_end, m.expiration])
+                if m.expiration == "Vencido":
+                    row_colors.append(QColor(200, 50, 50))
+                else:
+                    row_colors.append(None)
+
+            fill_table(self.view.members_table, data, self.actions, row_colors)
 
     def show_price(self):
         if not self.view.member_fields["service"].currentData():
@@ -101,7 +109,6 @@ class MembersController:
         self.editable = False
         self.member_id = None
         self.view.clean_member_fields()
-        self.view.member_fields["service"].setCurrentIndex(0)
 
     def register_member(self):
         try:
@@ -117,10 +124,11 @@ class MembersController:
                     self.refresh_members_display(self.service.get_last_member(member_id))
                     if self.on_sale_callback:
                         self.on_sale_callback(sale_id)
+                    self.view.clean_member_fields()
             else:
                 self.edit_member(member)
         except:
-            self.view.show_message("Error", "Datos faltantes o problemas con la conexión")
+            self.view.show_message("Error", "Datos faltantes o problemas con la conexión", "error")
     
     def refresh_members_display(self, last_member):
         add_row_to_table(self.view.members_table, 
@@ -131,14 +139,14 @@ class MembersController:
                           last_member.date_end, 
                           last_member.expiration],
                          self.view.members_table.rowCount(), 
-                         self.edit_icon, self.handle_edit)
+                         self.actions)
     
     def cancel(self):
         self.editable = False
         self.member_id = None
         self.change_service = None
         self.view.clean_member_fields()
-        self.view.member_fields["service"].setCurrentIndex(0)
     
     def search_member(self):
-        self.view.search_member(self.view.search_fields["member_data"].text())
+        text = self.view.search_fields["member_data"].text()
+        self.view.search_member(text)

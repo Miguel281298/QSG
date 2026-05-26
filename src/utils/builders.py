@@ -1,7 +1,6 @@
 from PyQt6.QtWidgets import (QFrame, QVBoxLayout, QHBoxLayout, QGridLayout, 
                              QPushButton, QComboBox, QListView, QLineEdit, QSpinBox, 
-                             QTableWidget, QHeaderView, QTableWidgetItem,
-                             )
+                             QTableWidget, QHeaderView, QTableWidgetItem, QCheckBox)
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QBrush
 
@@ -76,6 +75,9 @@ def create_search_section(frame_name, config, fields):
             if field.get("validator"):
                 widget.setValidator(field["validator"])
             layout.addWidget(label) 
+        else:
+            widget = QCheckBox(field["label"])
+            widget.setProperty("class", "checkbox-label inactive")
             
         fields[key] = widget
         layout.addWidget(widget)
@@ -112,52 +114,87 @@ def insert_icon_to_table(icon):
     btn_edit.setIcon(icon)
     btn_edit.setIconSize(icon_size)
     btn_edit.setCursor(Qt.CursorShape.PointingHandCursor)
-    btn_edit.setStyleSheet("QPushButton { border: none; background-color: transparent; } ")
+    btn_edit.setStyleSheet("border: none; background-color: transparent; ")
     return btn_edit
     
-def fill_table(table, data_list, icon=None, callback=None, column_expiration=False):
+def fill_table(table, data_list, actions=None, row_colors=None, has_hidden=False):
     table.setRowCount(0)
+    actions = actions or []
+    row_colors = row_colors or []
+
     for row_idx, row_data in enumerate(data_list):
         table.insertRow(row_idx)
         
-        is_expired = False
-        if column_expiration and len(row_data) > column_expiration:
-            is_expired = str(row_data[column_expiration]) == "Vencido"
-            
-        row_color = QColor(200, 50, 50) if is_expired else QBrush()
+        if has_hidden:
+            hidden_data = {"id": row_data[0], "status": row_data[-1]}
+            visible_data = row_data[:-1]
+        else:
+            visible_data = row_data
+
+        row_color = row_colors[row_idx] if row_idx < len(row_colors) and row_colors[row_idx] else QBrush()
+        font_color = QColor(255, 255, 255) if row_color == QBrush(QColor(200, 50, 50)) else QBrush()
         
-        for col_idx, value in enumerate(row_data):
+        for col_idx, value in enumerate(visible_data):
             item = QTableWidgetItem(str(value))
             item.setTextAlignment(Qt.AlignmentFlag.AlignCenter) 
-            item.setBackground(row_color) # Red
+            item.setBackground(row_color)
+            item.setForeground(font_color)
             table.setItem(row_idx, col_idx, item)
+            
+            if col_idx == 0 and has_hidden:
+                item.setData(Qt.ItemDataRole.UserRole, hidden_data)
         
-        if icon and callback:
-            column_icon = len(row_data)
+        start_action_col = len(visible_data)
+        for act_idx, (icon, callback) in enumerate(actions):
+            current_col = start_action_col + act_idx
             
             icon_cell_item = QTableWidgetItem("")
             icon_cell_item.setBackground(row_color)
+            table.setItem(row_idx, current_col, icon_cell_item)
             
-            btn_edit = insert_icon_to_table(icon)
-            table.setItem(row_idx, column_icon, icon_cell_item)
-            btn_edit.clicked.connect(lambda checked, r=row_idx: callback(r))
-            table.setCellWidget(row_idx, len(row_data), btn_edit)
+            if isinstance(icon, dict):
+                icon = icon[hidden_data["status"]]
+            
+            btn = insert_icon_to_table(icon)
+            btn.clicked.connect(lambda checked, r=row_idx, cb=callback: cb(r))
+            table.setCellWidget(row_idx, current_col, btn)
     table.viewport().update()
     
-def add_row_to_table(table, row_data, row_idx, icon=None, callback=None):        
+        
+def add_row_to_table(table, row_data, row_idx, actions=None, row_color=None, has_hidden=False):
     table.insertRow(row_idx)
-    last_col = table.columnCount()
-    for col_idx, value in enumerate(row_data):
+    actions = actions or []
+    
+    if has_hidden:
+        hidden_data = {"id": row_data[0], "status": row_data[-1]}
+        visible_data = row_data[:-1]
+    else:
+        visible_data = row_data
+        
+    row_color = row_color or QBrush()
+    font_color = QColor(255, 255, 255) if row_color == QBrush(QColor(200, 50, 50)) else QBrush()
+    
+    for col_idx, value in enumerate(visible_data):
         item = QTableWidgetItem(str(value))
         item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+        item.setBackground(row_color)
+        item.setForeground(font_color)
         table.setItem(row_idx, col_idx, item)
+        
+        if col_idx == 0 and has_hidden:
+            item.setData(Qt.ItemDataRole.UserRole, hidden_data)
             
-        if icon and callback:
-            btn_edit = insert_icon_to_table(icon)
-            btn_edit.clicked.connect(lambda checked, r=row_idx: callback(r))
-            
-            last_col = len(row_data)
-            table.setCellWidget(row_idx, last_col, btn_edit)
+    start_action_col = len(visible_data)
+    for act_idx, (icon, callback) in enumerate(actions):
+        current_col = start_action_col + act_idx
+        
+        icon_cell_item = QTableWidgetItem("")
+        icon_cell_item.setBackground(row_color)
+        table.setItem(row_idx, current_col, icon_cell_item)
+        
+        btn = insert_icon_to_table(icon)
+        btn.clicked.connect(lambda checked, r=row_idx, cb=callback: cb(r))
+        table.setCellWidget(row_idx, current_col, btn)
     
     if row_idx:
         table.scrollToBottom()
