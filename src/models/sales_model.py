@@ -7,49 +7,38 @@ from datetime import date
 from dateutil.relativedelta import relativedelta
 
 def get_member_by_id(member_id):
-    try:
-        with get_connection() as conn:
-            cursor = conn.cursor()
-            query = """SELECT * FROM members WHERE id = ? """
-            cursor.execute(query, (member_id,))
-            row = cursor.fetchone()
-            return Member.from_row(row) if row else []
-    except Exception as e:
-        print(f"Error al obtener miembro: {e}")
-        return None
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        query = """SELECT * FROM members WHERE id = ? """
+        cursor.execute(query, (member_id,))
+        row = cursor.fetchone()
+        return Member.from_row(row) if row else None
 
 def get_all_products():
-    try:
-        with get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute(""" SELECT * FROM products WHERE is_active = 1 ORDER BY is_service DESC, name ASC """)
-            rows = cursor.fetchall()
-            return [Product.from_row(row) for row in rows]
-    except Exception as e:
-        print(f"Error al obtener los productos: {e}")
-        return None
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        query = """ SELECT * FROM products WHERE is_active = 1 ORDER BY is_service DESC, name ASC """
+        cursor.execute(query)
+        rows = cursor.fetchall()
+        return [Product.from_row(row) for row in rows]
         
 def get_member_info(member_id):
-    try:
-        with get_connection() as conn:
-            cursor = conn.cursor()
-            query = """ SELECT m.name, m.lastname, s.name As service, s.price
-            FROM members  as m
-            JOIN membership as ms ON m.id = ms.member_id  
-            JOIN services as s ON ms.service_id = s.id
-            WHERE ms.member_id = ? 
-            ORDER BY ms.id DESC 
-            LIMIT 1 """
-            cursor.execute(query, (member_id,))
-            row = cursor.fetchone()
-            return Member.from_row(row) if row else []
-    except Exception as e:
-        print(f"Error al obtener miembro: {e}")
-        return None
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        query = """ SELECT m.name, m.lastname, s.name As service, s.price
+        FROM members  as m
+        JOIN membership as ms ON m.id = ms.member_id  
+        JOIN services as s ON ms.service_id = s.id
+        WHERE ms.member_id = ? 
+        ORDER BY ms.id DESC 
+        LIMIT 1 """
+        cursor.execute(query, (member_id,))
+        row = cursor.fetchone()
+        return Member.from_row(row) if row else None
 
 def insert_membership_payment(member_id, service_name):
-    try:
-        with get_connection() as conn:
+    with get_connection() as conn:
+        try:
             cursor = conn.cursor()
             query = """ SELECT id, price, duration FROM services WHERE name = ? """
             cursor.execute(query, (service_name,))
@@ -76,14 +65,13 @@ def insert_membership_payment(member_id, service_name):
 
             conn.commit()
             return sale_id
-    except Exception as e:
-        print(f"Error al registrar miembresia: {e}")
-        conn.rollback()
-        return None
+        except Exception:
+            conn.rollback()
+            raise
 
 def insert_product_sale(product_id, quantity):
-    try:
-        with get_connection() as conn:
+    with get_connection() as conn:
+        try:
             cursor = conn.cursor()
             query = """ SELECT price FROM products WHERE id = ? """
             cursor.execute(query, (product_id,))
@@ -105,53 +93,42 @@ def insert_product_sale(product_id, quantity):
                 cursor.execute(query, (quantity, product_id))
             conn.commit()
             return sale_id
-    except Exception as e:
-        print(f"Error al registrar venta: {e}")
-        conn.rollback()
-        return None
+        except Exception:
+            conn.rollback()
+            raise
         
 def get_all_sales():
-    try: 
-        with get_connection() as conn:
-            date_today = date.today()
-            cursor = conn.cursor()
-            query = """ SELECT COALESCE(p.name, s.name) AS concept, 
-                ds.quantity, 
-                ds.price, 
-                ds.subtotal
-            FROM sales 
-            JOIN details_sale ds ON sales.id = ds.sale_id
-            LEFT JOIN products p ON ds.product_id = p.id
-            LEFT JOIN services s ON ds.service_id = s.id
-            WHERE sales.date = ?
-            ORDER BY ds.id DESC """
-            cursor.execute(query, (date_today,))
-            rows = cursor.fetchall()
-            
-            return [Sale.from_row(row) for row in rows]
-    except Exception as e:
-        print(f"Error al obtener las ventas: {e}")
-        conn.rollback()
-        return None
+    with get_connection() as conn:
+        date_today = date.today()
+        cursor = conn.cursor()
+        query = """ SELECT COALESCE(p.name, s.name) AS concept, 
+            ds.quantity, 
+            ds.price, 
+            ds.subtotal
+        FROM sales 
+        JOIN details_sale ds ON sales.id = ds.sale_id
+        LEFT JOIN products p ON ds.product_id = p.id
+        LEFT JOIN services s ON ds.service_id = s.id
+        WHERE sales.date = ?
+        ORDER BY ds.id DESC """
+        cursor.execute(query, (date_today,))
+        rows = cursor.fetchall()
+        
+        return [Sale.from_row(row) for row in rows]
         
 def get_last_sale(sale_id):
-    try:
-        with get_connection() as conn:
-            cursor = conn.cursor()
-            query = """ SELECT COALESCE(p.name, s.name) AS concept, 
-                ds.quantity, 
-                ds.price, 
-                ds.subtotal
-            FROM sales 
-            JOIN details_sale ds ON sales.id = ds.sale_id
-            LEFT JOIN products p ON ds.product_id = p.id
-            LEFT JOIN services s ON ds.service_id = s.id
-            WHERE sales.id = ? """
-            cursor.execute(query, (sale_id,))
-            row = cursor.fetchone()
-            
-            return Sale.from_row(row) if row else []
-    except Exception as e:
-        print(f"Error al obtener venta: {e}")
-        conn.rollback()
-        return None
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        query = """ SELECT COALESCE(p.name, s.name) AS concept, 
+            ds.quantity, 
+            ds.price, 
+            ds.subtotal
+        FROM sales 
+        JOIN details_sale ds ON sales.id = ds.sale_id
+        LEFT JOIN products p ON ds.product_id = p.id
+        LEFT JOIN services s ON ds.service_id = s.id
+        WHERE sales.id = ? """
+        cursor.execute(query, (sale_id,))
+        row = cursor.fetchone()
+        
+        return Sale.from_row(row) if row else None
