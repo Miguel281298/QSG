@@ -11,6 +11,14 @@ class LoginController:
     def handle_login(self):
         username = self.view.user_input.text()
         password = self.view.password_input.text()
+        
+        if not username:
+            self.view.show_notification("Error", "Usuario vacío", "warning")
+            return
+        
+        if not password:
+            self.view.show_notification("Error", "Contraseña vacía", "warning")
+            return
 
         user = UserService.authenticate(username, password)
 

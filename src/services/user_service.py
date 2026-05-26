@@ -8,6 +8,4 @@ class UserService:
 
         user = get_user_by_credentials(username, password)
 
-        if not user:
-            return None
         return user
