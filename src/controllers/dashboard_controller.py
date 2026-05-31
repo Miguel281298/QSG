@@ -51,6 +51,8 @@ class DashboardController:
         if page_name in self.pages:
             if page_name == "members" and "sales" in self.controllers:
                 self.controllers["members"].on_sale_callback = self.controllers["sales"].refresh_sales_display
+            if page_name == "sales" and "members" in self.controllers:
+                self.controllers["sales"].on_membership_renewal = self.controllers["members"].load_members
             self.view.set_page(self.pages[page_name])
             return
 
@@ -61,10 +63,13 @@ class DashboardController:
         
         if controller_class:
             if page_name == "sales":
-                controller = controller_class(view, on_stock_change=self.refresh_products_if_exists)
+                members_cb = self.controllers["members"].load_members if "members" in self.controllers else None
+                controller = controller_class(view, on_stock_change=self.refresh_products_if_exists, on_membership_renewal=members_cb)
             elif page_name == "members":
                 sales_cb = self.controllers["sales"].refresh_sales_display if "sales" in self.controllers else None
                 controller = controller_class(view, on_sale_callback=sales_cb)
+                if "sales" in self.controllers:
+                    self.controllers["sales"].on_membership_renewal = controller.load_members
             elif page_name == "products":
                 products_cb = self.controllers["sales"].reload_products if "sales" in self.controllers else None
                 controller = controller_class(view, on_product_callback=products_cb)

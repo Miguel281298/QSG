@@ -1,6 +1,7 @@
 from PyQt6.QtWidgets import (QWidget, QLineEdit, QPushButton, QMessageBox,
                             QVBoxLayout, QHBoxLayout, QComboBox)
-from PyQt6.QtGui import QColor
+from PyQt6.QtGui import QColor, QRegularExpressionValidator
+from PyQt6.QtCore import QRegularExpression
 
 from utils.builders import *
 
@@ -8,15 +9,18 @@ class Members(QWidget):
     def __init__(self):
         super().__init__()  
         self.member_config = {
-            "name": {"label": "Nombre", "widget": QLineEdit, "placeholder": "Ingrese el nombre"},
-            "lastname": {"label": "Apellido", "widget": QLineEdit, "placeholder": "Ingrese el apellido"},
+            "name": {"label": "Nombre", "widget": QLineEdit, "placeholder": "Ingrese el nombre", 
+                     "validator": QRegularExpressionValidator(QRegularExpression(r"^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ]+(\s[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ]+)*$"))},
+            "lastname": {"label": "Apellido", "widget": QLineEdit, "placeholder": "Ingrese el apellido", 
+                         "validator": QRegularExpressionValidator(QRegularExpression(r"^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ]+(\s[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ]+)*$"))},
             "service": {"widget": QComboBox},
             "total": {"label": "Total", "widget": QLineEdit, "readonly": True, "placeholder": "$"},
             "btn_register": {"text": "Registrar", "widget": QPushButton},
             "btn_cancel": {"text": "Cancelar", "widget": QPushButton}
         }
         self.search_config = {
-            "member_data": {"label": "Miembro a buscar", "widget": QLineEdit, "placeholder": "ID, Nombre o Apellido"},
+            "member_data": {"label": "Miembro a buscar", "widget": QLineEdit, "placeholder": "ID, Nombre o Apellido",
+                            "validator": QRegularExpressionValidator(QRegularExpression(r"^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s]*$"))},
             "btn_search": {"text": "Buscar", "widget": QPushButton}
         }
 

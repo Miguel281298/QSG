@@ -2,16 +2,17 @@ from services.sales_service import SalesService
 from utils.builders import fill_table, add_row_to_table
 
 class SalesController:
-    def __init__(self, view, on_stock_change=None):
+    def __init__(self, view, on_stock_change=None, on_membership_renewal=None):
         self.daily_total = 0.0
         self.view = view
         self.service = SalesService()
         self.on_stock_change = on_stock_change
+        self.on_membership_renewal = on_membership_renewal
         
         self.setup_connections()
         self.load_products()
         self.load_sales()
-        
+    
     def setup_connections(self):
         self.view.membership_fields["member_id"].returnPressed.connect(self.search_member)
         self.view.membership_fields["member_id"].textEdited.connect(self.view.clean_membership_fields)
@@ -26,12 +27,12 @@ class SalesController:
             products = self.service.get_all_products()
             combo = self.view.product_fields["product"]
             combo.clear()
-            combo.addItem("----- Seleccionar producto -----")
+            combo.addItem("------- Seleccionar producto -------")
             for product in products:
                 combo.addItem(product.name, product)
         except Exception:
             self.view.show_message("Error", "No se pudieron cargar los productos", "error")
-            
+    
     def load_sales(self):
         try:
             sales_data = self.service.get_all_sales()
@@ -72,7 +73,7 @@ class SalesController:
                 self.view.update_subtotal_label(total)
         except Exception:
             self.view.update_subtotal_label(0)
-            
+    
     def refresh_sales_display(self, sale_id=None):
         try:
             if sale_id is None:
@@ -98,6 +99,8 @@ class SalesController:
             self.view.membership_fields["member_id"].setText("")
             self.view.clean_membership_fields()
             self.refresh_sales_display(sale_id)
+            if self.on_membership_renewal:
+                self.on_membership_renewal()
         except ValueError as e:
             self.view.show_message("Error", str(e), "error")
         except Exception:
@@ -125,7 +128,7 @@ class SalesController:
             self.view.show_message("Error", str(e), "error")
         except Exception:
             self.view.show_message("Error", "Ocurrió un error inesperado", "error")
-        
+    
     def reload_products(self):
         self.view.product_fields["product"].setCurrentIndex(0)
         self.load_products()

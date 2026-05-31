@@ -6,6 +6,15 @@ from models.sale import Sale
 from datetime import date
 from dateutil.relativedelta import relativedelta
 
+duration = {
+    30: relativedelta(months=1),
+    31: relativedelta(months=1),
+    14: relativedelta(weeks=2),
+    15: relativedelta(weeks=2),
+    7:  relativedelta(days=7),
+    8:  relativedelta(days=7)
+}
+
 def get_member_by_id(member_id):
     with get_connection() as conn:
         cursor = conn.cursor()
@@ -36,7 +45,7 @@ def get_member_info(member_id):
         row = cursor.fetchone()
         return Member.from_row(row) if row else None
 
-def insert_membership_payment(member_id, service_name):
+def insert_membership_payment(member_id, service_name, days_remaining=0):
     with get_connection() as conn:
         try:
             cursor = conn.cursor()
@@ -44,13 +53,11 @@ def insert_membership_payment(member_id, service_name):
             cursor.execute(query, (service_name,))
             result = cursor.fetchone()
             
-            service_id, price, duration = result
-            date_today = date.today()
+            service_id, price, days_duration = result
+            date_today = date.today() + relativedelta(days=days_remaining)
             
-            if duration == 30:
-                date_end = date_today + relativedelta(months=1)
-            elif duration == 7:
-                date_end = date_today + relativedelta(days=7)
+            days_duration = duration.get(days_duration, relativedelta(days=days_duration))
+            date_end = date_today + days_duration
                     
             query = """ INSERT INTO sales (date, total) VALUES (?, ?) """
             cursor.execute(query, (date_today, price))

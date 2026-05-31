@@ -9,7 +9,6 @@ class MembersController:
         self.service = MembersService()
         self.on_sale_callback = on_sale_callback
         self.editable = False
-        self.member_id = None
         self.change_service = None
         self.actions = [(QIcon("resource/edit.png"), self.handle_edit)]
 
@@ -24,24 +23,20 @@ class MembersController:
         self.view.search_fields["member_data"].returnPressed.connect(self.search_member)
         self.view.search_fields["btn_search"].clicked.connect(self.search_member)
 
-    def check_data(self, data):
-        if data is None:
-            self.view.show_message("Error", "Ocurrió un error inesperado", "error")
-            return False
-        return True
-
     def load_services(self):
-        services = self.service.get_all_services()
-        combo = self.view.member_fields["service"]
-        combo.clear()
-        combo.addItem("----- Seleccionar Servicio -----")
-        if self.check_data(services):
+        try:
+            services = self.service.get_all_services()
+            combo = self.view.member_fields["service"]
+            combo.clear()
+            combo.addItem("------- Seleccionar Servicio -------")
             for service in services:
                 combo.addItem(service.name, service)
+        except Exception:
+            self.view.show_message("Error", "No se pudieron cargar los servicios", "error")
 
     def load_members(self):
-        members_data = self.service.get_all_members()
-        if self.check_data(members_data):
+        try:
+            members_data = self.service.get_all_members()
             data = []
             row_colors = []            
             for m in members_data:
@@ -50,100 +45,121 @@ class MembersController:
                     row_colors.append(QColor(200, 50, 50))
                 else:
                     row_colors.append(None)
-
             fill_table(self.view.members_table, data, self.actions, row_colors)
+        except Exception:
+            self.view.show_message("Error", "No se pudieron cargar los miembros", "error")
 
     def show_price(self):
-        if not self.view.member_fields["service"].currentData():
+        try:
+            service = self.view.member_fields["service"].currentData()
+            if not service:
+                self.view.member_fields["total"].setText("")
+                return
+            self.view.show_price(service.price)
+        except Exception:
             self.view.member_fields["total"].setText("")
-            return
-        self.view.show_price(self.view.member_fields["service"].currentData().price)
 
+    def register_member(self):
+        try:
+            name = self.view.member_fields["name"].text()
+            lastname = self.view.member_fields["lastname"].text()
+            service_data = self.view.member_fields["service"].currentData() if self.view.member_fields["service"].currentIndex() != 0 else None
+            
+            member = {
+                "name": name, 
+                "lastname": lastname, 
+                "service_id": service_data.id if service_data else None,
+                "price_service": service_data.price if service_data else None,
+                "duration_service": service_data.duration if service_data else None
+            }
+            
+            if not self.editable:
+                sale_id, member_id = self.service.register_membership(member)
+                self.view.show_message("Éxito", "Miembro Registrado")
+                self.refresh_members_display(self.service.get_last_member(member_id))
+                if self.on_sale_callback:
+                    self.on_sale_callback(sale_id)
+                self.view.clean_member_fields()
+            else:
+                self.edit_member(member)
+        except ValueError as e:
+            self.view.show_message("Datos Invalidos", str(e), "error")
+        except:
+            self.view.show_message("Error", "Ocurrio un error al procesar registro", "error")
+    
     def handle_edit(self, row_index):
-        table = self.view.members_table
-        
-        table.selectRow(row_index)
+        try:
+            table = self.view.members_table
+            table.selectRow(row_index)
 
-        self.member_id = table.item(row_index, 0).text()
-        member_name = table.item(row_index, 1).text()
-        member_lastname = table.item(row_index, 2).text()
-        member_service = table.item(row_index, 3).text()
+            member_name = table.item(row_index, 1).text()
+            member_lastname = table.item(row_index, 2).text()
+            member_service = table.item(row_index, 3).text()
 
-        self.view.member_fields["name"].setText(member_name)
-        self.view.member_fields["lastname"].setText(member_lastname)
+            self.view.member_fields["name"].setText(member_name)
+            self.view.member_fields["lastname"].setText(member_lastname)
 
-        index = self.view.member_fields["service"].findText(member_service)
-        self.view.member_fields["service"].setCurrentIndex(index)
-        self.change_service = index
-        self.editable = True
+            index = self.view.member_fields["service"].findText(member_service)
+            self.view.member_fields["service"].setCurrentIndex(index)
+            self.change_service = index
+            self.editable = True
+        except Exception:
+            self.view.show_message("Error", "Error al cargar los datos del miembro", "error")
 
     def edit_member(self, member):
-        selected_items = self.view.members_table.selectedItems()
-        if not selected_items:
-            return
+        try:
+            selected_items = self.view.members_table.selectedItems()
+            if not selected_items:
+                return
             
-        row_index = selected_items[0].row()
-        member_id = self.view.members_table.item(row_index, 0).text()
-
-        action = self.view.type_edition()
-        is_same_service = self.change_service == member["service_id"]
-        
-        if action == "edit":
-            updated_member = self.service.edit_member(member_id, member, is_same_service)
-            if self.check_data(updated_member): 
+            action = self.view.type_edition()
+            if action == "cancel":
+                return
+                
+            row_index = selected_items[0].row()
+            member["id"] = self.view.members_table.item(row_index, 0).text()
+            is_same_service = self.change_service == member["service_id"]
+            
+            if action == "edit":
+                updated_member = self.service.edit_member(member, is_same_service)
                 self.view.show_message("Éxito", "Miembro Actualizado")
                 self.view.update_row_data(row_index, updated_member)
                 if self.on_sale_callback:
                     self.on_sale_callback()
-        elif action == "new_sale":
-            sale_id, member_id = self.service.register_membership(member, self.member_id, self.editable)
-            if self.check_data(member_id):
+            
+            elif action == "new_sale":
+                sale_id, member_id = self.service.register_membership(member, editable=True)
                 self.view.show_message("Éxito", "Membresia Registrada")
                 updated_member = self.service.get_last_member(member_id)
                 self.view.update_row_data(row_index, updated_member)
                 if self.on_sale_callback:
                     self.on_sale_callback(sale_id)
 
-        if action == "cancel":
-            return
-        self.editable = False
-        self.member_id = None
-        self.view.clean_member_fields()
-
-    def register_member(self):
-        try:
-            member = {"name": self.view.member_fields["name"].text(),
-                        "lastname": self.view.member_fields["lastname"].text(),
-                        "service_id": self.view.member_fields["service"].currentData().id,
-                        "price_service": self.view.member_fields["service"].currentData().price,
-                        "duration_service": self.view.member_fields["service"].currentData().duration}
-            if not self.editable:
-                sale_id, member_id = self.service.register_membership(member)
-                if self.check_data(member_id):
-                    self.view.show_message("Éxito", "Miembro Registrado")
-                    self.refresh_members_display(self.service.get_last_member(member_id))
-                    if self.on_sale_callback:
-                        self.on_sale_callback(sale_id)
-                    self.view.clean_member_fields()
-            else:
-                self.edit_member(member)
-        except:
-            self.view.show_message("Error", "Datos faltantes o problemas con la conexión", "error")
+            self.editable = False
+            self.view.clean_member_fields()
+        
+        except ValueError as e:
+            self.view.show_message("Error", str(e), "error")
+        except Exception:
+            self.view.show_message("Error", "Error al editar el miembro", "error")
     
     def refresh_members_display(self, last_member):
-        add_row_to_table(self.view.members_table, 
-                         [last_member.id, 
-                          last_member.name, 
-                          last_member.lastname, 
-                          last_member.service, 
-                          last_member.date_end, 
-                          last_member.expiration],
-                         self.view.members_table.rowCount(), 
-                         self.actions)
+        try:
+            add_row_to_table(
+                self.view.members_table, 
+                [last_member.id, 
+                last_member.name, 
+                last_member.lastname, 
+                last_member.service, 
+                last_member.date_end, 
+                last_member.expiration],
+                self.view.members_table.rowCount(), 
+                self.actions)
+        except Exception:
+            self.load_members()
     
     def cancel(self):
         self.editable = False
-        self.member_id = None
         self.change_service = None
         self.view.clean_member_fields()
     

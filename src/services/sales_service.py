@@ -1,4 +1,5 @@
 from models.sales_model import *
+from models.members_model import get_remaining_days
 
 class SalesService:
     def get_member_info(self, member_id):
@@ -28,7 +29,15 @@ class SalesService:
     def pay_membership(self, member_id, service_name):
         if not member_id:
             raise ValueError("Ingrese un ID")
-        return insert_membership_payment(member_id, service_name)
+        
+        days_remaining = get_remaining_days(member_id)
+            
+        if days_remaining > 5:
+            raise ValueError(
+                f"La Membresia aún esta vigente."
+                f"Límite máximo de anticipación: 5 días.")
+        
+        return insert_membership_payment(member_id, service_name, days_remaining)
 
     def pay_product(self, product_id, quantity):
         if not product_id:

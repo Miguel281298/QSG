@@ -7,13 +7,59 @@ class MembersService:
     def get_all_services(self):
         return get_all_services()
     
-    def register_membership(self, member, id=None, editable=False):
+    def register_membership(self, member, editable=False):
         if not member:
-            return False
-        return register_membership(member, id, editable)
+            raise ValueError("Campos Vacios")
+        
+        if not member["name"]:
+            raise ValueError("Nombre Vacio")
+        
+        if not member["lastname"]:
+            raise ValueError("Apellido Vacio")
+        
+        if not member["service_id"]:
+            raise ValueError("No se ha seleccionado un servicio")
+        
+        days_remaining = 0
+        
+        if editable:
+            days_remaining = get_remaining_days(member["id"])
+            
+            if days_remaining > 5:
+                raise ValueError(
+                    f"La Membresia aún esta vigente."
+                    f"Límite máximo de anticipación: 5 días.")
+        
+        sale_id, member_id = register_membership(member, editable, days_remaining)
+        
+        if not member_id:
+            raise ValueError("Error al registrar membresía")
+        
+        return sale_id, member_id
     
     def get_last_member(self, member_id):
-        return get_last_member(member_id)
-    
-    def edit_member(self, id, member, is_same_service):
-        return edit_member(id, member, is_same_service)
+        if not member_id:
+            raise ValueError("ID de miembro invalido")
+        
+        member = get_last_member(member_id)
+        
+        if not member:
+            raise ValueError("Miembro no encontrado")
+        return member
+        
+    def edit_member(self, member, is_same_service):
+        if not member["id"]:
+            raise ValueError("ID de miembro invalido")
+        
+        if not member["name"]:
+            raise ValueError("Nombre Vacio")
+        
+        if not member["lastname"]:
+            raise ValueError("Apellido Vacio")
+        
+        update_member = edit_member(member, is_same_service)
+        
+        if not update_member:
+            raise ValueError("Error al editar miembro")
+        
+        return update_member
