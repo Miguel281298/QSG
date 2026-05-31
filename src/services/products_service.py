@@ -2,28 +2,42 @@ from models.products_model import *
 
 class ProductsService:
     def get_all_products(self):
-        return get_all_products()
+        products = get_all_products()
+        if products is None:
+            raise RuntimeError("No se pudieron cargar los productos")
+        return products
     
-    def register_product(self, product, id=None, editable=False):
+    def register_product(self, product, editable=False):
+        if not product:
+            raise ValueError("Campos Vacios")
+        
+        if not product["name"]:
+            raise ValueError("Nombre vacío")
+        
+        if not product["type"]:
+            raise ValueError("No se ha seleccionado un tipo")
+
+        if not product["price"]:
+            raise ValueError("Precio vacío")
         
         try:
             product["price"] = float(product["price"])
         except:
             raise ValueError("Precio inválido")
-
         if product["price"] < 0:
             raise ValueError("El precio debe ser mayor a 0")
-
+        
+        if not product["stock"]:
+            raise ValueError("Stock vacío")
         try:
             product["stock"] = int(product["stock"])
         except:
             raise ValueError("Stock inválido")
-
         if product["stock"] < 0:
             raise ValueError("Stock negativo")
         
         if editable:
-            return edit_product(id, product)
+            return edit_product(product)
         return register_product(product)
     
     def get_last_product(self, product_id):
