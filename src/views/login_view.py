@@ -55,15 +55,8 @@ class LoginWindow(QWidget):
         mode = QLineEdit.EchoMode.Normal if is_checked else QLineEdit.EchoMode.Password
         self.password_input.setEchoMode(mode)
         
-    def show_notification(self, titulo, mensaje, tipo="info"):
-        msg = QMessageBox(self)
-        msg.setWindowTitle(titulo)
-        msg.setText(mensaje)
-        
-        iconos = {
-            "info": QMessageBox.Icon.Information,
-            "warning": QMessageBox.Icon.Warning
-        }
-        
-        msg.setIcon(iconos.get(tipo, QMessageBox.Icon.Information))
-        msg.exec()
+    def show_message(self, title, message, type_="info"):        
+        if type_ == "info":
+            QMessageBox.information(self, title, message)
+        else:
+            QMessageBox.warning(self, title, message)

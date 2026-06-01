@@ -2,16 +2,10 @@ from models.database import get_connection
 from models.user import User
 
 def get_user_by_credentials(username, password):
-    try:
-        with get_connection() as conn:
-            cursor = conn.cursor()
-            query = """SELECT id, username, role FROM users WHERE username = ? AND password = ? """
-            cursor.execute(query, (username, password))
-            row = cursor.fetchone()
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        query = """SELECT id, username, role FROM users WHERE username = ? AND password = ? """
+        cursor.execute(query, (username, password))
+        row = cursor.fetchone()
 
-            if row:
-                return User.from_row(row)
-            return None
-    except Exception as e:
-        print(f"Error en la consulta: {e}")
-        return None
+        return User.from_row(row) if row else None
