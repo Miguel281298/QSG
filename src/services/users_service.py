@@ -1,6 +1,6 @@
-from models.user_model import get_user_by_credentials
+from models.users_model import *
 
-class UserService:
+class UsersService:
     def authenticate(username, password):
         if not username or not password:
             return None
@@ -9,3 +9,7 @@ class UserService:
             return user
         except Exception as e:
             raise RuntimeError(f"Error en la conexión con la base de datos: {e}")
+    
+    def get_all_users(self):
+        user = get_all_users()
+        return user

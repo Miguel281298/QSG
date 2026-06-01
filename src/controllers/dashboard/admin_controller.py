@@ -2,7 +2,7 @@ from views.pages.admin.users_view import Users
 # from views.pages.admin.sales_history_view import SalesHistory
 # from views.pages.admin.expenses_view import Expenses
 
-# from controllers.dashboard.admin.users_controller import UsersController
+from controllers.dashboard.admin.users_controller import UsersController
 # from controllers.dashboard.admin.sales_history_controller import SalesHistoryController
 # from controllers.dashboard.admin.expenses_controller import ExpensesController
 
@@ -18,12 +18,12 @@ class AdminController:
             # "expenses": Expenses
         }
         
-        # self.controllers = {}
-        # self.page_controllers = {
-        #     "users": UsersController,
+        self.controllers = {}
+        self.page_controllers = {
+            "users": UsersController
         #     "sales": SalesHistoryController,
         #     "expenses": ExpensesController
-        # }
+        }
 
         self.allowed_pages = {"users"}
         
@@ -44,10 +44,10 @@ class AdminController:
 
         # Get page class
         view = self.page_classes[page_name]()
-        controller = None
                 
-        # if controller:
-        #     self.controllers[page_name] = controller
+        controller_class = self.page_controllers.get(page_name)
+        controller = controller_class(view)
+        self.controllers[page_name] = controller
 
         # Save in cache
         self.pages[page_name] = view

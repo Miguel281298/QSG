@@ -139,6 +139,7 @@ QFrame#membership-frame,
 QFrame#products-frame,
 QFrame#member-frame,
 QFrame#product-frame,
+QFrame#user-frame,
 QFrame#footer {
     border-radius: 20px;
     border: 2px solid #D4AF37;
@@ -151,7 +152,8 @@ QFrame#products-frame {
 }
 
 QFrame#member-frame,
-QFrame#product-frame {
+QFrame#product-frame,
+QFrame#user-frame {
     max-width: 400px;
 }
 
@@ -170,7 +172,8 @@ QFrame#footer {
 }
 
 QFrame#products-frame,
-QFrame#product-frame {
+QFrame#product-frame,
+QFrame#user-frame {
     background-color: #ede7c4;
 }
 

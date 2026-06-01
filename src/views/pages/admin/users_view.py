@@ -1,17 +1,25 @@
-from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout)
+from PyQt6.QtWidgets import (QWidget, QLineEdit, QPushButton, QMessageBox,
+                            QVBoxLayout, QHBoxLayout, QComboBox)
 
 from utils.builders import *
 
 class Users(QWidget):
     def __init__(self):
-        super().__init__()
-        
+        super().__init__()  
+        self.user_config = {
+            "username": {"label": "Usuario", "widget": QLineEdit, "placeholder": "Ingrese el usuario"},
+            "password": {"label": "Password", "widget": QLineEdit, "placeholder": "Ingrese la contraseña"},
+            "btn_register": {"text": "Registrar", "widget": QPushButton},
+            "btn_cancel": {"text": "Cancelar", "widget": QPushButton}
+        }
+        self.user_fields = {}
+
         self.initialize_ui()
 
     def initialize_ui(self):
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(150, 10, 150, 15)
-        # main_layout.setSpacing(20)
+        main_layout.setSpacing(50)
         # main_layout.addStretch()
         
         logo = create_image(350, 130, "resource/logo.png")
@@ -19,12 +27,62 @@ class Users(QWidget):
         main_layout.addWidget(logo)
         
         panels_layout = QHBoxLayout()
-        
-        panels_layout.addWidget(create_label("Usuarios", "title-label"))
+
+        panels_layout.addWidget(create_section("Registro de Usuario",
+                                               "user-frame",
+                                               self.user_config,
+                                               self.user_fields))
 
         main_layout.addLayout(panels_layout)
 
+        table_section = QVBoxLayout()
+        table_section.setSpacing(10)
+
+        table_title = create_label("Usuarios", "title-label")
+        table_section.addWidget(table_title)
+        
+        self.users_table = create_table(["ID", "Usuario", "Password", "Editar", "Eliminar"], 
+                                        resize_mode=QHeaderView.ResizeMode.ResizeToContents)
+        header = self.users_table.horizontalHeader()
+        header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
+        table_section.addWidget(self.users_table)
+
+        main_layout.addLayout(table_section)
         main_layout.addStretch()
 
         self.setLayout(main_layout)
         
+    def show_message(self, title, message, type_="info"):
+        if type_ == "info":
+            QMessageBox.information(self, title, message)
+        else:
+            QMessageBox.warning(self, title, message)
+            
+    def clean_user_fields(self):
+        for field in self.user_fields.values():
+            if isinstance(field, QLineEdit):
+                field.setText("")
+                
+    def type_edition(self):
+        msg_box = QMessageBox(self)
+        msg_box.setWindowTitle("Confirmar Acción")
+        msg_box.setIcon(QMessageBox.Icon.Question)
+        msg_box.setText("¿Qué deseas realizar?")
+        
+        btn_cancel = msg_box.addButton("Cancelar", QMessageBox.ButtonRole.RejectRole)
+        btn_edit = msg_box.addButton("Editar", QMessageBox.ButtonRole.ActionRole)
+        
+        msg_box.exec()
+        
+        if msg_box.clickedButton() == btn_edit:
+            return "edit"
+        return "cancel"
+    
+    def update_row_data(self, row_index, data):
+        values = [data.username, data.password]
+        
+        for col, val in enumerate(values):
+            item = self.users_table.item(row_index, col)
+            if item:
+                item.setText(str(val))

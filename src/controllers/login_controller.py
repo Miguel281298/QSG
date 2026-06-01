@@ -1,4 +1,4 @@
-from services.user_service import UserService
+from services.users_service import UsersService
 from views.login_view import LoginWindow
 
 class LoginController:
@@ -22,7 +22,7 @@ class LoginController:
                 self.view.show_message("Error", "Contraseña vacía", "warning")
                 return
 
-            user = UserService.authenticate(username, password)
+            user = UsersService.authenticate(username, password)
 
             if user:
                 self.app.login_success(user)
