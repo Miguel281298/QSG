@@ -3,11 +3,12 @@ from views.pages.dashboard_view import Dashboard
 from views.pages.sales_view import Sales
 from views.pages.members_view import Members
 from views.pages.products_view import Products
-from views.pages.admin import Admin
+from views.pages.admin_view import Admin
 
 from controllers.dashboard.sales_controller import SalesController
 from controllers.dashboard.members_controller import MembersController
 from controllers.dashboard.products_controller import ProductsController
+from controllers.dashboard.admin_controller import AdminController
 
 class DashboardController:
     def __init__(self, app_controller, user):
@@ -27,7 +28,8 @@ class DashboardController:
         self.page_controllers = {
             "sales": SalesController,
             "members": MembersController,
-            "products": ProductsController
+            "products": ProductsController,
+            "admin": AdminController
         }
 
         self.allowed_pages = {"sales", "members", "products"}
@@ -73,6 +75,8 @@ class DashboardController:
             elif page_name == "products":
                 products_cb = self.controllers["sales"].reload_products if "sales" in self.controllers else None
                 controller = controller_class(view, on_product_callback=products_cb)
+            elif page_name == "admin":
+                controller = controller_class(self.app_controller, view)
             else:
                 controller = controller_class(view)
                 
