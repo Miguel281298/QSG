@@ -7,7 +7,6 @@ def get_user_by_credentials(username, password):
         query = """SELECT * FROM users WHERE username = ? AND password = ? """
         cursor.execute(query, (username, password))
         row = cursor.fetchone()
-
         return User.from_row(row) if row else None
 
 def get_all_users():
@@ -17,3 +16,20 @@ def get_all_users():
         cursor.execute(query, )
         rows = cursor.fetchall()
         return [User.from_row(row) for row in rows]
+
+def register_user(user):
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        query = """ INSERT INTO users (username, password) VALUES (?, ?) """
+        cursor.execute(query, (user["username"], user["password"], ))
+        user_id = cursor.lastrowid
+        conn.commit()
+        return user_id
+
+def get_last_user(user_id):
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        query = """ SELECT * FROM users WHERE id = ? """
+        cursor.execute(query, (user_id, ))
+        row = cursor.fetchone()
+        return User.from_row(row) if row else None

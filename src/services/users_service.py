@@ -13,3 +13,16 @@ class UsersService:
     def get_all_users(self):
         user = get_all_users()
         return user
+    
+    def register_user(self, user, editable=False):
+        if not user["username"]:
+           raise ValueError("Usuario vacío")
+         
+        if not user["password"]:
+            raise ValueError("Contraseña vacía.")
+        
+        return register_user(user)
+    
+    def get_last_user(self, user_id):
+        return get_last_user(user_id)
+    

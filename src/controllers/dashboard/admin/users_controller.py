@@ -28,8 +28,8 @@ class UsersController:
 
     def register_user(self):
         try:
-            username = self.view.user_fields["name"].text().strip()
-            password = self.view.user_fields["stock"].text().strip()
+            username = self.view.user_fields["username"].text().strip()
+            password = self.view.user_fields["password"].text().strip()
             
             user = {"username": username, "password": password}
             
@@ -38,13 +38,13 @@ class UsersController:
                 self.view.show_message("Éxito", "Usuario Registrado")
                 new_user = self.service.get_last_user(user_id)
                 self.refresh_users_display(new_user)
-                
+                self.view.clean_user_fields()
             else:
                 self.edit_user(user)
         
         except ValueError as e:
             self.view.show_message("Error", str(e), "error")
-        except:
+        except Exception:
             self.view.show_message("Error", "Problemas con la conexión", "error")
             
     def handle_edit(self, row_index):
@@ -107,7 +107,8 @@ class UsersController:
         add_row_to_table(self.view.users_table,
                          [last_user.id,
                           last_user.username,
-                          last_user.password],
+                          last_user.password,
+                          last_user.role],
                          self.view.users_table.rowCount(),
                          self.actions,
                          has_hidden=True)
