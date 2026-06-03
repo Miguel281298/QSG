@@ -71,9 +71,9 @@ class UsersController:
             row_index = selected_items[0].row()
             user["id"] = self.view.users_table.item(row_index, 0).text()
 
-            action = self.view.confirm_edition()
+            action = self.view.confirm_action()
             
-            if action == "edit":
+            if action:
                 updated_user = self.service.register_user(user, self.editable)
                 self.view.update_row_data(row_index, updated_user)
                 self.view.show_message("Éxito", "Usuario Actualizado")
@@ -85,6 +85,9 @@ class UsersController:
             self.view.show_message("Error", f"No se pudo editar el usuario {str(e)}", "error")
             
     def delete_user(self, row_index):
+        if not self.view.confirm_action():
+            return
+        
         try:
             item = self.view.users_table.item(row_index, 0)
             if not item:
@@ -100,8 +103,10 @@ class UsersController:
             if success:
                 self.view.show_message("Informacion", "Usuario Eliminado")
                 self.load_users()
-        except Exception as e:
-            self.view.show_message("Error", str(e), "error")
+            else:
+                self.view.show_message("Error", "No se pudo eliminar el usuario", "error")
+        except Exception:
+            self.view.show_message("Error", "Ocurrio un error inesperado", "error")
     
     def refresh_users_display(self, last_user):
         add_row_to_table(self.view.users_table,

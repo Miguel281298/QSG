@@ -28,3 +28,7 @@ class UsersService:
     def get_last_user(self, user_id):
         return get_last_user(user_id)
     
+    def delete_user(self, user_id):
+        if not user_id:
+            raise ValueError("Usuario no valido")
+        return delete_user(user_id)

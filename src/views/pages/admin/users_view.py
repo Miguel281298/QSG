@@ -1,5 +1,5 @@
-from PyQt6.QtWidgets import (QWidget, QLineEdit, QPushButton, QMessageBox,
-                            QVBoxLayout, QHBoxLayout, QComboBox)
+from PyQt6.QtWidgets import (QWidget, QLineEdit, QPushButton, 
+                             QMessageBox, QVBoxLayout, QHBoxLayout)
 
 from utils.builders import *
 
@@ -64,20 +64,20 @@ class Users(QWidget):
             if isinstance(field, QLineEdit):
                 field.setText("")
                 
-    def confirm_edition(self):
+    def confirm_action(self):
         msg_box = QMessageBox(self)
         msg_box.setWindowTitle("Confirmar Movimiento")
         msg_box.setIcon(QMessageBox.Icon.Question)
         msg_box.setText("¿Estas seguro?")
         
         btn_cancel = msg_box.addButton("Cancelar", QMessageBox.ButtonRole.RejectRole)
-        btn_edit = msg_box.addButton("Si", QMessageBox.ButtonRole.ActionRole)
+        btn_acept = msg_box.addButton("Si", QMessageBox.ButtonRole.ActionRole)
         
         msg_box.exec()
         
-        if msg_box.clickedButton() == btn_edit:
-            return "edit"
-        return "cancel"
+        if msg_box.clickedButton() == btn_acept:
+            return True
+        return False
     
     def update_row_data(self, row_index, data):
         values = [data.id, data.username, data.password]

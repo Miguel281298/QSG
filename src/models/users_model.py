@@ -41,3 +41,11 @@ def edit_user(user):
         cursor.execute(query, (user["username"], user["password"], user["id"]))
         conn.commit()
     return get_last_user(user["id"])
+
+def delete_user(user_id):
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        query = """ DELETE FROM users WHERE id = ? """
+        cursor.execute(query, (user_id, ))
+        conn.commit()
+        return True
