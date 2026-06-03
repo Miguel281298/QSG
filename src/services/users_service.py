@@ -21,6 +21,8 @@ class UsersService:
         if not user["password"]:
             raise ValueError("Contraseña vacía.")
         
+        if editable:
+            return edit_user(user)
         return register_user(user)
     
     def get_last_user(self, user_id):

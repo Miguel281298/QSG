@@ -64,14 +64,14 @@ class Users(QWidget):
             if isinstance(field, QLineEdit):
                 field.setText("")
                 
-    def type_edition(self):
+    def confirm_edition(self):
         msg_box = QMessageBox(self)
-        msg_box.setWindowTitle("Confirmar Acción")
+        msg_box.setWindowTitle("Confirmar Movimiento")
         msg_box.setIcon(QMessageBox.Icon.Question)
-        msg_box.setText("¿Qué deseas realizar?")
+        msg_box.setText("¿Estas seguro?")
         
         btn_cancel = msg_box.addButton("Cancelar", QMessageBox.ButtonRole.RejectRole)
-        btn_edit = msg_box.addButton("Editar", QMessageBox.ButtonRole.ActionRole)
+        btn_edit = msg_box.addButton("Si", QMessageBox.ButtonRole.ActionRole)
         
         msg_box.exec()
         
@@ -80,7 +80,7 @@ class Users(QWidget):
         return "cancel"
     
     def update_row_data(self, row_index, data):
-        values = [data.username, data.password]
+        values = [data.id, data.username, data.password]
         
         for col, val in enumerate(values):
             item = self.users_table.item(row_index, col)

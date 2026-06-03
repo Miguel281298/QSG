@@ -155,7 +155,8 @@ QFrame#search-frame {
 QFrame#membership-frame,
 QFrame#products-frame,
 QFrame#member-frame,
-QFrame#product-frame {
+QFrame#product-frame,
+QFrame#user-frame {
     background-color: #0f261d;
 }
 

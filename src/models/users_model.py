@@ -33,3 +33,11 @@ def get_last_user(user_id):
         cursor.execute(query, (user_id, ))
         row = cursor.fetchone()
         return User.from_row(row) if row else None
+    
+def edit_user(user):
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        query = """ UPDATE users SET username = ?, password = ? WHERE id = ? """
+        cursor.execute(query, (user["username"], user["password"], user["id"]))
+        conn.commit()
+    return get_last_user(user["id"])
