@@ -5,6 +5,10 @@ class LoginController:
     def __init__(self, app_controller):
         self.app = app_controller
         self.view = LoginWindow()
+        self.service = UsersService()
+        self.setup_connections()
+        
+    def setup_connections(self):
         self.view.password_input.returnPressed.connect(self.handle_login)
         self.view.user_input.returnPressed.connect(self.handle_login)
         self.view.login_button.clicked.connect(self.handle_login)
@@ -22,7 +26,7 @@ class LoginController:
                 self.view.show_message("Error", "Contraseña vacía", "warning")
                 return
 
-            user = UsersService.authenticate(username, password)
+            user = self.service.authenticate(username, password)
 
             if user:
                 self.app.login_success(user)

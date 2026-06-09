@@ -9,6 +9,7 @@ class Users(QWidget):
         self.user_config = {
             "username": {"label": "Usuario", "widget": QLineEdit, "placeholder": "Ingrese el usuario"},
             "password": {"label": "Password", "widget": QLineEdit, "placeholder": "Ingrese la contraseña"},
+            "confirm": {"label": "Confirmación", "widget": QLineEdit, "placeholder": "Confirmar contraseña"},
             "btn_register": {"text": "Registrar", "widget": QPushButton},
             "btn_cancel": {"text": "Cancelar", "widget": QPushButton}
         }
@@ -33,6 +34,9 @@ class Users(QWidget):
                                                self.user_config,
                                                self.user_fields))
 
+        self.user_fields["password"].setEchoMode(QLineEdit.EchoMode.Password)
+        self.user_fields["confirm"].setEchoMode(QLineEdit.EchoMode.Password)
+        
         main_layout.addLayout(panels_layout)
 
         table_section = QVBoxLayout()
@@ -41,7 +45,7 @@ class Users(QWidget):
         table_title = create_label("Usuarios", "title-label")
         table_section.addWidget(table_title)
         
-        self.users_table = create_table(["ID", "Usuario", "Password", "Editar", "Eliminar"], 
+        self.users_table = create_table(["ID", "Usuario", "Puesto", "Editar", "Eliminar"], 
                                         resize_mode=QHeaderView.ResizeMode.ResizeToContents)
         header = self.users_table.horizontalHeader()
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
@@ -80,7 +84,7 @@ class Users(QWidget):
         return False
     
     def update_row_data(self, row_index, data):
-        values = [data.id, data.username, data.password]
+        values = [data.id, data.username, data.role.capitalize()]
         
         for col, val in enumerate(values):
             item = self.users_table.item(row_index, col)

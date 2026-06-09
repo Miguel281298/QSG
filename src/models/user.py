@@ -1,15 +1,15 @@
 class User:
-    def __init__(self, id, username, password, role):
+    def __init__(self, id, username, role=None, password=None):
         self.id = id
         self.username = username
-        self.password = password
         self.role = role
+        self.password = password
 
     @classmethod
     def from_row(cls, data):
         return cls(
             id=data["id"], 
             username=data["username"], 
-            password=data["password"],
-            role=data["role"]
+            role=data["role"],
+            password=data["password"] if "password" in data.keys() else None
         )

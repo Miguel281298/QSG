@@ -21,8 +21,8 @@ class UsersController:
     def load_users(self):
         try:
             users_data = self.service.get_all_users()
-            data = [[u.id, u.username, u.password, u.role] for u in users_data]
-            fill_table(self.view.users_table, data, self.actions, row_colors=None, has_hidden=True)
+            data = [[u.id, u.username, u.role.capitalize()] for u in users_data]
+            fill_table(self.view.users_table, data, self.actions, row_colors=None)
         except Exception:
             self.view.show_message("Error", "No se pudieron cargar los usuarios", "error")
 
@@ -30,6 +30,11 @@ class UsersController:
         try:
             username = self.view.user_fields["username"].text().strip()
             password = self.view.user_fields["password"].text().strip()
+            confirm = self.view.user_fields["confirm"].text().strip()
+            
+            if password != confirm:
+                self.view.show_message("Invalido", "Las contraseñas no coinciden")
+                return
             
             user = {"username": username, "password": password}
             
@@ -113,7 +118,7 @@ class UsersController:
                          [last_user.id,
                           last_user.username,
                           last_user.password,
-                          last_user.role],
+                          last_user.role.capitalize()],
                          self.view.users_table.rowCount(),
                          self.actions,
                          has_hidden=True)
