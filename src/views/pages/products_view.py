@@ -56,12 +56,12 @@ class Products(QWidget):
         table_section.addWidget(create_search_section("search-product-frame", self.search_config, self.search_fields))
         
         self.products_table = create_table(
-            ["ID", "Tipo", "Nombre", "Precio", "Stock", "Editar", "Desactivar"],
+            ["Tipo", "Nombre", "Precio", "Stock", "Editar", "Desactivar"],
             resize_mode=QHeaderView.ResizeMode.ResizeToContents)
         header = self.products_table.horizontalHeader()
+        header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
-        header.setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
         table_section.addWidget(self.products_table)
 
         main_layout.addLayout(table_section)
@@ -102,7 +102,7 @@ class Products(QWidget):
         row_color = QColor(200, 50, 50) if empty else QBrush()
         font_color = QColor(255, 255, 255) if row_color == QBrush(QColor(200, 50, 50)) else QBrush()
 
-        values = [data.id, "Producto", data.name, f"${data.price:.2f}", f"{data.stock} unidades"]
+        values = ["Producto", data.name, f"${data.price:.2f}", f"{data.stock} unidades"]
         
         for col, val in enumerate(values):
             item = self.products_table.item(row_index, col)

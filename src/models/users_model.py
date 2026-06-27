@@ -20,7 +20,7 @@ def get_user_by_username(username):
 def get_all_users():
     with get_connection() as conn:
         cursor = conn.cursor()
-        query = """ SELECT id, username, role FROM users """
+        query = """ SELECT id, username, role, password FROM users """
         cursor.execute(query, )
         rows = cursor.fetchall()
         return [User.from_row(row) for row in rows]

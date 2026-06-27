@@ -127,7 +127,7 @@ def fill_table(table, data_list, actions=None, row_colors=None, has_hidden=False
         
         if has_hidden:
             hidden_data = {"id": row_data[0], "status": row_data[-1]}
-            visible_data = row_data[:-1]
+            visible_data = row_data[1:-1]
         else:
             visible_data = row_data
 
@@ -167,7 +167,7 @@ def add_row_to_table(table, row_data, row_idx, actions=None, row_color=None, has
     
     if has_hidden:
         hidden_data = {"id": row_data[0], "status": row_data[-1]}
-        visible_data = row_data[:-1]
+        visible_data = row_data[1:-1]
     else:
         visible_data = row_data
         

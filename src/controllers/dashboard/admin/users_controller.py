@@ -21,8 +21,8 @@ class UsersController:
     def load_users(self):
         try:
             users_data = self.service.get_all_users()
-            data = [[u.id, u.username, u.role.capitalize()] for u in users_data]
-            fill_table(self.view.users_table, data, self.actions, row_colors=None)
+            data = [[u.id, u.username, u.role.capitalize(), u.password] for u in users_data]
+            fill_table(self.view.users_table, data, self.actions, row_colors=None, has_hidden=True)
         except Exception:
             self.view.show_message("Error", "No se pudieron cargar los usuarios", "error")
 

@@ -45,11 +45,11 @@ class Users(QWidget):
         table_title = create_label("Usuarios", "title-label")
         table_section.addWidget(table_title)
         
-        self.users_table = create_table(["ID", "Usuario", "Puesto", "Editar", "Eliminar"], 
+        self.users_table = create_table(["Usuario", "Puesto", "Editar", "Eliminar"], 
                                         resize_mode=QHeaderView.ResizeMode.ResizeToContents)
         header = self.users_table.horizontalHeader()
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
-        header.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
         table_section.addWidget(self.users_table)
 
         main_layout.addLayout(table_section)
@@ -84,7 +84,7 @@ class Users(QWidget):
         return False
     
     def update_row_data(self, row_index, data):
-        values = [data.id, data.username, data.role.capitalize()]
+        values = [data.username, data.role.capitalize()]
         
         for col, val in enumerate(values):
             item = self.users_table.item(row_index, col)

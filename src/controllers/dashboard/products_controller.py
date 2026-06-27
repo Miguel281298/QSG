@@ -86,10 +86,10 @@ class ProductsController:
             table = self.view.products_table
             table.selectRow(row_index)
 
-            self.id = table.item(row_index, 0).text()
-            product_name = table.item(row_index, 2).text()
-            product_price = table.item(row_index, 3).text().replace("$", "").strip()
-            product_stock = table.item(row_index, 4).text().split()[0]
+            self.id = table.item(row_index, 0).data(Qt.ItemDataRole.UserRole)["id"]
+            product_name = table.item(row_index, 1).text()
+            product_price = table.item(row_index, 2).text().replace("$", "").strip()
+            product_stock = table.item(row_index, 3).text().split()[0]
 
             self.view.product_fields["name"].setText(product_name)
             self.view.product_fields["price"].setText(product_price)
@@ -129,7 +129,7 @@ class ProductsController:
                 return
                 
             row_index = selected_items[0].row()
-            product["id"] = self.view.products_table.item(row_index, 0).text()
+            product["id"] = self.id
 
             action = self.view.confirm_edition()
             
