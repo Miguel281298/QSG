@@ -22,7 +22,10 @@ class UsersService:
             raise ValueError("Usuario vacío")
         
         if not user["password"]:
-            raise ValueError("Contraseña vacía.")
+            raise ValueError("Contraseña vacía")
+        
+        if len(user["password"]) < 6:
+            raise ValueError("Contraseña demasiado corta")
         
         hashed_password = bcrypt.hashpw(user["password"].encode("utf-8"), bcrypt.gensalt())
         user["password"] = hashed_password.decode("utf-8")
@@ -38,3 +41,11 @@ class UsersService:
         if not user_id:
             raise ValueError("Usuario no valido")
         return delete_user(user_id)
+    
+    def verify_password(self, password, user_data):
+        if not password:
+            raise ValueError("Contraseña vacía")
+        
+        if bcrypt.checkpw(password.encode("utf-8"), user_data["password"].encode("utf-8")):
+            return True
+        return False

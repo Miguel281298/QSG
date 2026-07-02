@@ -23,6 +23,10 @@ QLabel {
     color: #e0e0e0;
 }
 
+.inactive {
+    font-size: 18px;
+}
+
 .title-label {
     font-size: 30px;
     font-weight: bold;
@@ -53,7 +57,7 @@ QLineEdit, QComboBox, QSpinBox {
 }
 
 QFrame#search-frame QLineEdit, QFrame#search-product-frame QLineEdit {
-    background-color: #0f261d;
+    background-color: #163629;
 }
 
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus {
@@ -87,6 +91,12 @@ QPushButton:hover {
 
 .btn-search {
     width: 100px;
+}
+
+.btn-confirm {
+    border-radius: 10px;
+    max-width: 110px;
+    width: 110px;
 }
 
 .checkbox-label::indicator {
@@ -152,6 +162,10 @@ QFrame#search-frame {
     max-width: 580px;
 }
 
+QFrame#search-product-frame {
+    max-width: 685px
+}
+
 QFrame#membership-frame,
 QFrame#products-frame,
 QFrame#member-frame,
@@ -166,7 +180,7 @@ QFrame#footer {
     margin: 0;
 }
 
-QFrame#search-frame { 
+QFrame#search-frame, QFrame#search-product-frame {
     border: none;
 }
 
@@ -342,11 +356,15 @@ QMessageBox QPushButton {
     background-color: #0064ce;
     color: white;
     border-radius: 6px;
-    padding: 6px 12px;
-    max-width: 100px;
+    padding: 6px 10px;
+    max-width: 95px;
     border: none;
 }
 
 QMessageBox QPushButton:hover {
     background-color: #298ffb;
+}
+
+QDialog .form-input {
+    background-color: #0f261d;
 }

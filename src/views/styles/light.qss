@@ -96,6 +96,12 @@ QPushButton:hover {
     width: 100px;
 }
 
+.btn-confirm {
+    border-radius: 10px;
+    max-width: 110px;
+    width: 110px;
+}
+
 .checkbox-label::indicator {
     background-color: #fff;
     border: 1px solid #005d4d;
@@ -361,8 +367,8 @@ QMessageBox QPushButton {
     background-color: #0064ce;
     color: white;
     border-radius: 6px;
-    padding: 6px 12px;
-    max-width: 100px;
+    padding: 6px 10px;
+    width: 95px;
     border: none;
 }
 

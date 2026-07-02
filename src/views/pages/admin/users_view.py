@@ -8,7 +8,7 @@ class Users(QWidget):
         super().__init__()  
         self.user_config = {
             "username": {"label": "Usuario", "widget": QLineEdit, "placeholder": "Ingrese el usuario"},
-            "password": {"label": "Password", "widget": QLineEdit, "placeholder": "Ingrese la contraseña"},
+            "password": {"label": "Password", "widget": QLineEdit, "placeholder": "Mín. 6 caracteres"},
             "confirm": {"label": "Confirmación", "widget": QLineEdit, "placeholder": "Confirmar contraseña"},
             "btn_register": {"text": "Registrar", "widget": QPushButton},
             "btn_cancel": {"text": "Cancelar", "widget": QPushButton}

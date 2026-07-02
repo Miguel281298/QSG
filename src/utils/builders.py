@@ -117,7 +117,7 @@ def insert_icon_to_table(icon):
     btn_edit.setStyleSheet("border: none; background-color: transparent; ")
     return btn_edit
     
-def fill_table(table, data_list, actions=None, row_colors=None, has_hidden=False):
+def fill_table(table, data_list, actions=None, row_colors=None, hidden_keys=None):
     table.setRowCount(0)
     actions = actions or []
     row_colors = row_colors or []
@@ -125,8 +125,8 @@ def fill_table(table, data_list, actions=None, row_colors=None, has_hidden=False
     for row_idx, row_data in enumerate(data_list):
         table.insertRow(row_idx)
         
-        if has_hidden:
-            hidden_data = {"id": row_data[0], "status": row_data[-1]}
+        if hidden_keys:
+            hidden_data = {hidden_keys[0]: row_data[0], hidden_keys[1]: row_data[-1]}
             visible_data = row_data[1:-1]
         else:
             visible_data = row_data
@@ -141,7 +141,7 @@ def fill_table(table, data_list, actions=None, row_colors=None, has_hidden=False
             item.setForeground(font_color)
             table.setItem(row_idx, col_idx, item)
             
-            if col_idx == 0 and has_hidden:
+            if col_idx == 0 and hidden_keys:
                 item.setData(Qt.ItemDataRole.UserRole, hidden_data)
         
         start_action_col = len(visible_data)
@@ -161,12 +161,12 @@ def fill_table(table, data_list, actions=None, row_colors=None, has_hidden=False
     table.viewport().update()
     
         
-def add_row_to_table(table, row_data, row_idx, actions=None, row_color=None, has_hidden=False):
+def add_row_to_table(table, row_data, row_idx, actions=None, row_color=None, hidden_keys=None):
     table.insertRow(row_idx)
     actions = actions or []
     
-    if has_hidden:
-        hidden_data = {"id": row_data[0], "status": row_data[-1]}
+    if hidden_keys:
+        hidden_data = {hidden_keys[0]: row_data[0], hidden_keys[1]: row_data[-1]}
         visible_data = row_data[1:-1]
     else:
         visible_data = row_data
@@ -181,7 +181,7 @@ def add_row_to_table(table, row_data, row_idx, actions=None, row_color=None, has
         item.setForeground(font_color)
         table.setItem(row_idx, col_idx, item)
         
-        if col_idx == 0 and has_hidden:
+        if col_idx == 0 and hidden_keys:
             item.setData(Qt.ItemDataRole.UserRole, hidden_data)
             
     start_action_col = len(visible_data)

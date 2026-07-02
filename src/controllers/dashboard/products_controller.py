@@ -11,6 +11,7 @@ class ProductsController:
         self.on_product_callback = on_product_callback
         self.editable = False
         self.id = None
+        self.hidden_keys = ["id", "status"]
         self.edit_icon = QIcon("resource/edit.png")
         self.hide_icon = QIcon("resource/hide.png")
         self.show_icon = QIcon("resource/show.png")
@@ -49,7 +50,7 @@ class ProductsController:
                     row_colors.append(QColor(200, 50, 50))
             
             actions = [(self.edit_icon, self.handle_edit), (status_icons, self.handle_hide)]
-            fill_table(self.view.products_table, data, actions, row_colors, has_hidden=True)
+            fill_table(self.view.products_table, data, actions, row_colors, hidden_keys=self.hidden_keys)
             self.search_product()
         except Exception:
             self.view.show_message("Error", "No se pudieron cargar los productos", "error")
@@ -160,7 +161,7 @@ class ProductsController:
                          self.view.products_table.rowCount(),
                          [(self.edit_icon, self.handle_edit), (self.hide_icon, self.handle_hide)],
                          row_color,
-                         has_hidden=True)
+                         hidden_keys=self.hidden_keys)
     
     def cancel(self):
         self.editable = False
