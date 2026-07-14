@@ -1,9 +1,9 @@
 from views.pages.admin.users_view import Users
-# from views.pages.admin.sales_history_view import SalesHistory
+from views.pages.admin.sales_history_view import SalesHistory
 # from views.pages.admin.expenses_view import Expenses
 
 from controllers.dashboard.admin.users_controller import UsersController
-# from controllers.dashboard.admin.sales_history_controller import SalesHistoryController
+from controllers.dashboard.admin.sales_history_controller import SalesHistoryController
 # from controllers.dashboard.admin.expenses_controller import ExpensesController
 
 class AdminController:
@@ -13,19 +13,19 @@ class AdminController:
         
         self.pages = {}  
         self.page_classes = {
-            "users": Users
-            # "sales": SalesHistory,
+            "users": Users,
+            "sales": SalesHistory,
             # "expenses": Expenses
         }
         
         self.controllers = {}
         self.page_controllers = {
-            "users": UsersController
-        #     "sales": SalesHistoryController,
+            "users": UsersController,
+            "sales": SalesHistoryController,
         #     "expenses": ExpensesController
         }
 
-        self.allowed_pages = {"users"}
+        self.allowed_pages = {"users", "sales"}
         
         self.setup_connections()
         
@@ -56,5 +56,5 @@ class AdminController:
 
     def setup_connections(self):
         self.view.btn_users.clicked.connect(lambda checked=True: self.load_page("users"))
-        # self.view.btn_history.clicked.connect(lambda checked=True: self.load_page("sales"))
+        self.view.btn_history.clicked.connect(lambda checked=True: self.load_page("sales"))
         # self.view.btn_expenses.clicked.connect(lambda checked=True: self.load_page("expenses"))

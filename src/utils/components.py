@@ -1,6 +1,6 @@
-from PyQt6.QtWidgets import QLabel, QPushButton, QLineEdit, QToolButton, QComboBox, QSpinBox, QListView
+from PyQt6.QtWidgets import (QLabel, QPushButton, QLineEdit, QToolButton, QComboBox, QSpinBox, QListView, QDateEdit)
 from PyQt6.QtGui import QIcon, QPixmap
-from PyQt6.QtCore import QSize, Qt
+from PyQt6.QtCore import QSize, Qt, QDate
 
 from .effects import *
 
@@ -22,6 +22,7 @@ def create_button(text, class_name, enabled=True):
     btn = QPushButton(text)
     btn.setProperty("class", class_name)
     btn.setEnabled(enabled)
+    btn.setCursor(Qt.CursorShape.PointingHandCursor)
     return btn
 
 def create_line_edit(placeholder, class_name, readonly=False):
@@ -36,6 +37,7 @@ def create_comobobox(class_name):
     combobox.setProperty("class", class_name)
     combobox.setView(QListView())
     combobox.setMaxVisibleItems(8)
+    combobox.setCursor(Qt.CursorShape.PointingHandCursor)
     return combobox
 
 def create_spinbox(class_name):
@@ -50,6 +52,7 @@ def create_nav_btn(text, icon_path, layout=None, button_group=None, checkable=Tr
     btn.setIconSize(QSize(100, 100))
     btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
     btn.setProperty("class", "btn-option")
+    btn.setCursor(Qt.CursorShape.PointingHandCursor)
 
     if checkable:
         btn.setCheckable(True)
@@ -61,3 +64,19 @@ def create_nav_btn(text, icon_path, layout=None, button_group=None, checkable=Tr
         button_group.addButton(btn)
 
     return btn
+
+def create_date_edit(year, month, day):
+    date_edit = QDateEdit(QDate(year, month, day))
+    date_edit.setCalendarPopup(True)
+    date_edit.setCursor(Qt.CursorShape.PointingHandCursor)
+    
+    calendar = date_edit.calendarWidget()
+    
+    prev_button = calendar.findChild(QToolButton, "qt_calendar_prevmonth")
+    prev_button.setIcon(QIcon(f"resource/left_arrow.png"))
+    prev_button.setIconSize(QSize(25, 20))
+    
+    next_button = calendar.findChild(QToolButton, "qt_calendar_nextmonth")
+    next_button.setIcon(QIcon(f"resource/right_arrow.png"))
+    next_button.setIconSize(QSize(25, 20))
+    return date_edit

@@ -85,6 +85,51 @@ def create_search_section(frame_name, config, fields):
     frame.setLayout(layout)
     return frame
 
+def create_panels(shadow, frame_name, config, fields):
+    frame = QFrame()
+    frame.setObjectName(frame_name)
+    frame.setFrameShape(QFrame.Shape.StyledPanel)
+
+    frame.setGraphicsEffect(shadow)
+    
+    layout = QHBoxLayout()
+    layout_buttons = QHBoxLayout()
+    layout_buttons.setContentsMargins(25, 0, 0, 0)
+    layout_buttons.setSpacing(10)
+    buttons = False
+    
+    for key, field in config.items():
+        if field["widget"] == QPushButton:
+            widget = create_button(field["text"], field.get("class", ''))
+            layout_buttons.addWidget(widget)
+            buttons = True
+        else:
+            columna_layout = QVBoxLayout()
+            if "Spacing" in field:
+                columna_layout.setSpacing(field["Spacing"])
+            if field.get("Alignment"):
+                columna_layout.setAlignment(field["Alignment"])
+            
+            label = create_label(field["label"], "form-label")
+            columna_layout.addWidget(label)
+            if field["widget"] == QDateEdit:
+                widget = create_date_edit(field["year"], field["month"], field["day"])
+            elif field["widget"] == QComboBox:
+                widget = create_comobobox("form-input")
+            else:
+                widget = create_label(field["text"], field["class"])
+                
+            columna_layout.addWidget(widget)
+            layout.addLayout(columna_layout)
+            
+        fields[key] = widget
+    
+    if buttons:
+        layout.addLayout(layout_buttons)
+
+    frame.setLayout(layout)
+    return frame
+
 def create_table(headers, height=300, resize_mode=QHeaderView.ResizeMode.Stretch):
     table = QTableWidget()
     table.setColumnCount(len(headers))
