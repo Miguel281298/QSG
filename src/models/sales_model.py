@@ -23,7 +23,7 @@ def get_member_by_id(member_id):
         row = cursor.fetchone()
         return Member.from_row(row) if row else None
 
-def get_all_products():
+def get_all_products_from_db():
     with get_connection() as conn:
         cursor = conn.cursor()
         query = """ SELECT * FROM products WHERE is_active = 1 ORDER BY is_service DESC, name ASC """
@@ -31,7 +31,7 @@ def get_all_products():
         rows = cursor.fetchall()
         return [Product.from_row(row) for row in rows]
         
-def get_member_info(member_id):
+def get_member_info_from_db(member_id):
     with get_connection() as conn:
         cursor = conn.cursor()
         query = """ SELECT m.name, m.lastname, s.name As service, s.price
@@ -45,7 +45,7 @@ def get_member_info(member_id):
         row = cursor.fetchone()
         return Member.from_row(row) if row else None
 
-def insert_membership_payment(member_id, service_name, days_remaining=0):
+def insert_membership_payment_from_db(member_id, service_name, days_remaining=0):
     with get_connection() as conn:
         try:
             cursor = conn.cursor()
@@ -76,7 +76,7 @@ def insert_membership_payment(member_id, service_name, days_remaining=0):
             conn.rollback()
             raise
 
-def insert_product_sale(product_id, quantity):
+def insert_product_sale_from_db(product_id, quantity):
     with get_connection() as conn:
         try:
             cursor = conn.cursor()
@@ -104,7 +104,7 @@ def insert_product_sale(product_id, quantity):
             conn.rollback()
             raise
         
-def get_all_sales():
+def get_all_sales_from_db():
     with get_connection() as conn:
         date_today = date.today()
         cursor = conn.cursor()
@@ -123,7 +123,7 @@ def get_all_sales():
         
         return [Sale.from_row(row) for row in rows]
         
-def get_last_sale(sale_id):
+def get_last_sale_from_db(sale_id):
     with get_connection() as conn:
         cursor = conn.cursor()
         query = """ SELECT COALESCE(p.name, s.name) AS concept, 

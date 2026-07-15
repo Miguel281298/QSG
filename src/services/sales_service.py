@@ -1,5 +1,5 @@
 from models.sales_model import *
-from models.members_model import get_remaining_days
+from models.members_model import get_remaining_days_from_db
 
 class SalesService:
     def get_member_info(self, member_id):
@@ -11,7 +11,7 @@ class SalesService:
         if not member_exists:
             raise ValueError("Miembro inexistente")
 
-        member = get_member_info(member_id)
+        member = get_member_info_from_db(member_id)
 
         if not member:
             raise ValueError("El miembro no tiene membresía")
@@ -19,7 +19,7 @@ class SalesService:
         return member
 
     def get_all_products(self):
-        return get_all_products()
+        return get_all_products_from_db()
 
     def calculate_subtotal(self, price, quantity):
         if not price or quantity <= 0:
@@ -30,14 +30,14 @@ class SalesService:
         if not member_id:
             raise ValueError("Ingrese un ID")
         
-        days_remaining = get_remaining_days(member_id)
+        days_remaining = get_remaining_days_from_db(member_id)
             
         if days_remaining > 5:
             raise ValueError(
                 f"La Membresia aún esta vigente."
                 f"Límite máximo de anticipación: 5 días.")
         
-        return insert_membership_payment(member_id, service_name, days_remaining)
+        return insert_membership_payment_from_db(member_id, service_name, days_remaining)
 
     def pay_product(self, product_id, quantity):
         if not product_id:
@@ -46,10 +46,10 @@ class SalesService:
         if quantity <= 0:
             raise ValueError("Cantidad inválida")
         
-        return insert_product_sale(product_id, quantity)
+        return insert_product_sale_from_db(product_id, quantity)
     
     def get_all_sales(self):
-        return get_all_sales()
+        return get_all_sales_from_db()
     
     def get_last_sale(self, sale_id):
-        return get_last_sale(sale_id)
+        return get_last_sale_from_db(sale_id)

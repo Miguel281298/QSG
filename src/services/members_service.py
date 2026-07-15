@@ -2,10 +2,10 @@ from models.members_model import *
 
 class MembersService:
     def get_all_members(self):
-        return get_all_members()
+        return get_all_members_from_db()
     
     def get_all_services(self):
-        return get_all_services()
+        return get_all_services_from_db()
     
     def register_membership(self, member, editable=False):
         if not member:
@@ -23,14 +23,14 @@ class MembersService:
         days_remaining = 0
         
         if editable:
-            days_remaining = get_remaining_days(member["id"])
+            days_remaining = get_remaining_days_from_db(member["id"])
             
             if days_remaining > 5:
                 raise ValueError(
                     f"La Membresia aún esta vigente."
                     f"Límite máximo de anticipación: 5 días.")
         
-        sale_id, member_id = register_membership(member, editable, days_remaining)
+        sale_id, member_id = register_membership_from_db(member, editable, days_remaining)
         
         if not member_id:
             raise ValueError("Error al registrar membresía")
@@ -41,7 +41,7 @@ class MembersService:
         if not member_id:
             raise ValueError("ID de miembro invalido")
         
-        member = get_last_member(member_id)
+        member = get_last_member_from_db(member_id)
         
         if not member:
             raise ValueError("Miembro no encontrado")
@@ -57,7 +57,7 @@ class MembersService:
         if not member["lastname"]:
             raise ValueError("Apellido Vacio")
         
-        update_member = edit_member(member, is_same_service)
+        update_member = edit_member_from_db(member, is_same_service)
         
         if not update_member:
             raise ValueError("Error al editar miembro")

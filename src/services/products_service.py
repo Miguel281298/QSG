@@ -2,7 +2,7 @@ from models.products_model import *
 
 class ProductsService:
     def get_all_products(self):
-        products = get_all_products()
+        products = get_all_products_from_db()
         if products is None:
             raise RuntimeError("No se pudieron cargar los productos")
         return products
@@ -37,11 +37,11 @@ class ProductsService:
             raise ValueError("Stock negativo")
         
         if editable:
-            return edit_product(product)
-        return register_product(product)
+            return edit_product_from_db(product)
+        return register_product_from_db(product)
     
     def get_last_product(self, product_id):
-        return get_last_product(product_id)
+        return get_last_product_from_db(product_id)
     
     def update_product_status(self, product_id, new_status):
-        return update_product_status(product_id, new_status)
+        return update_product_status_from_db(product_id, new_status)

@@ -17,7 +17,7 @@ def get_user_by_username(username):
         row = cursor.fetchone()
         return User.from_row(row) if row else None
 
-def get_all_users():
+def get_all_users_from_db():
     with get_connection() as conn:
         cursor = conn.cursor()
         query = """ SELECT id, username, role, password FROM users """
@@ -25,7 +25,7 @@ def get_all_users():
         rows = cursor.fetchall()
         return [User.from_row(row) for row in rows]
 
-def register_user(user):
+def register_user_from_db(user):
     with get_connection() as conn:
         cursor = conn.cursor()
         query = """ INSERT INTO users (username, password) VALUES (?, ?) """
@@ -34,7 +34,7 @@ def register_user(user):
         conn.commit()
         return user_id
 
-def get_last_user(user_id):
+def get_last_user_from_db(user_id):
     with get_connection() as conn:
         cursor = conn.cursor()
         query = """ SELECT * FROM users WHERE id = ? """
@@ -42,15 +42,15 @@ def get_last_user(user_id):
         row = cursor.fetchone()
         return User.from_row(row) if row else None
     
-def edit_user(user):
+def edit_user_from_db(user):
     with get_connection() as conn:
         cursor = conn.cursor()
         query = """ UPDATE users SET username = ?, password = ? WHERE id = ? """
         cursor.execute(query, (user["username"], user["password"], user["id"]))
         conn.commit()
-    return get_last_user(user["id"])
+    return get_last_user_from_db(user["id"])
 
-def delete_user(user_id):
+def delete_user_from_db(user_id):
     with get_connection() as conn:
         cursor = conn.cursor()
         query = """ DELETE FROM users WHERE id = ? """

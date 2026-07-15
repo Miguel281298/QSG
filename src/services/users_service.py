@@ -14,7 +14,7 @@ class UsersService:
         return None
     
     def get_all_users(self):
-        user = get_all_users()
+        user = get_all_users_from_db()
         return user
     
     def register_user(self, user, editable=False):
@@ -31,16 +31,16 @@ class UsersService:
         user["password"] = hashed_password.decode("utf-8")
         
         if editable:
-            return edit_user(user)
-        return register_user(user)
+            return edit_user_from_db(user)
+        return register_user_from_db(user)
     
     def get_last_user(self, user_id):
-        return get_last_user(user_id)
+        return get_last_user_from_db(user_id)
     
     def delete_user(self, user_id):
         if not user_id:
             raise ValueError("Usuario no valido")
-        return delete_user(user_id)
+        return delete_user_from_db(user_id)
     
     def verify_password(self, password, user_data):
         if not password:

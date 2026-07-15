@@ -14,14 +14,14 @@ duration = {
     8:  relativedelta(days=7)
 }
 
-def get_all_services():
+def get_all_services_from_db():
     with get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute("SELECT * FROM services")
         rows = cursor.fetchall()
         return [Service.from_row(row) for row in rows]
         
-def get_all_members():
+def get_all_members_from_db():
     with get_connection() as conn:
         cursor = conn.cursor()
         date_today = date.today()
@@ -44,7 +44,7 @@ def get_all_members():
         rows = cursor.fetchall()
         return [Member.from_row(row) for row in rows]
     
-def register_membership(member, editable, days_remaining=None):
+def register_membership_from_db(member, editable, days_remaining=None):
     with get_connection() as conn:
         cursor = conn.cursor()
         
@@ -75,7 +75,7 @@ def register_membership(member, editable, days_remaining=None):
         conn.commit()
         return sale_id, member["id"]
 
-def get_last_member(member_id):
+def get_last_member_from_db(member_id):
     with get_connection() as conn:
         cursor = conn.cursor()
         date_today = date.today()
@@ -96,7 +96,7 @@ def get_last_member(member_id):
         row = cursor.fetchone()
         return Member.from_row(row) if row else None
     
-def edit_member(member, is_same_service):
+def edit_member_from_db(member, is_same_service):
     with get_connection() as conn:
         cursor = conn.cursor()
         
@@ -136,9 +136,9 @@ def edit_member(member, is_same_service):
             cursor.execute(query, (member["service_id"], date_end, membership_id))
         
         conn.commit()
-        return get_last_member(member["id"])
+        return get_last_member_from_db(member["id"])
     
-def get_remaining_days(member_id):
+def get_remaining_days_from_db(member_id):
     with get_connection() as conn:
         cursor = conn.cursor()
         date_today = date.today()
