@@ -1,4 +1,4 @@
-from PyQt6.QtWidgets import (QLabel, QPushButton, QLineEdit, QToolButton, QComboBox, QSpinBox, QListView, QDateEdit)
+from PyQt6.QtWidgets import (QLabel, QPushButton, QLineEdit, QCheckBox, QToolButton, QComboBox, QSpinBox, QListView, QDateEdit)
 from PyQt6.QtGui import QIcon, QPixmap
 from PyQt6.QtCore import QSize, Qt, QDate
 
@@ -31,6 +31,12 @@ def create_line_edit(placeholder, class_name, readonly=False):
     line_edit.setProperty("class", class_name)
     line_edit.setReadOnly(readonly)
     return line_edit
+
+def create_checkbox(text, class_name):
+    checkbox = QCheckBox(text)
+    checkbox.setProperty("class", class_name)
+    checkbox.setCursor(Qt.CursorShape.PointingHandCursor)
+    return checkbox
 
 def create_comobobox(class_name):
     combobox = QComboBox()

@@ -1,5 +1,4 @@
-from PyQt6.QtWidgets import (QWidget, QLineEdit, QPushButton, QMessageBox,
-                            QVBoxLayout, QHBoxLayout, QComboBox)
+from PyQt6.QtWidgets import (QWidget, QLineEdit, QPushButton, QMessageBox, QVBoxLayout, QHBoxLayout, QComboBox)
 from PyQt6.QtGui import QColor, QRegularExpressionValidator
 from PyQt6.QtCore import QRegularExpression
 
@@ -32,20 +31,19 @@ class Members(QWidget):
     def initialize_ui(self):
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(150, 10, 150, 15)
-        # main_layout.setSpacing(20)
-        # main_layout.addStretch()
+        main_layout.setSpacing(20)
         
         logo = create_image(350, 130, "resource/logo.png")
-        
         main_layout.addWidget(logo)
+        
+        self.title = create_label("Registro de Miembro", "title-label")
         
         panels_layout = QHBoxLayout()
 
-        panels_layout.addWidget(create_section("Registro de Miembro",
+        panels_layout.addWidget(create_section(self.title,
                                                "member-frame",
                                                self.member_config,
                                                self.member_fields))
-
         main_layout.addLayout(panels_layout)
 
         table_section = QVBoxLayout()
@@ -64,6 +62,7 @@ class Members(QWidget):
         table_section.addWidget(self.members_table)
 
         main_layout.addLayout(table_section)
+        
         main_layout.addStretch()
 
         self.setLayout(main_layout)
@@ -83,6 +82,24 @@ class Members(QWidget):
                 field.setText("")
             if isinstance(field, QComboBox):
                 field.setCurrentIndex(0)
+    
+    def edition_mode(self):
+        self.title.setText("Edición de Miembro")
+        self.member_fields["btn_register"].setText("Editar")
+        for field in self.member_fields.values():
+            if not isinstance(field, QPushButton):
+                field.setProperty("class", "editing")
+                field.style().unpolish(field)
+                field.style().polish(field)
+    
+    def registration_mode(self):
+        self.title.setText("Registro de Miembro")
+        self.member_fields["btn_register"].setText("Registrar")
+        for field in self.member_fields.values():
+            if not isinstance(field, QPushButton):
+                field.setProperty("class", "register")
+                field.style().unpolish(field)
+                field.style().polish(field)
                 
     def type_edition(self):
         msg_box = QMessageBox(self)

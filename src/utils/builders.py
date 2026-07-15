@@ -1,13 +1,12 @@
-from PyQt6.QtWidgets import (QFrame, QVBoxLayout, QHBoxLayout, QGridLayout, 
-                             QPushButton, QComboBox, QListView, QLineEdit, QSpinBox, 
-                             QTableWidget, QHeaderView, QTableWidgetItem, QCheckBox)
+from PyQt6.QtWidgets import (QFrame, QVBoxLayout, QHBoxLayout, QGridLayout, QPushButton, QComboBox, 
+                             QListView, QLineEdit, QSpinBox, QTableWidget, QHeaderView, QTableWidgetItem)
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QBrush
 
 from .components import *
 from .effects import *
 
-def create_section(title_section, frame_name, config, fields):
+def create_section(title, frame_name, config, fields):
     frame = QFrame()
     frame.setObjectName(frame_name)
     frame.setFrameShape(QFrame.Shape.StyledPanel)
@@ -16,8 +15,10 @@ def create_section(title_section, frame_name, config, fields):
 
     layout = QVBoxLayout()
 
-    title = create_label(title_section, "title-label")
-    title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    if not isinstance(title, QLabel):
+        title = create_label(title, "title-label")
+        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    layout.addWidget(title)
 
     grid = QGridLayout()
     layout_buttons = QHBoxLayout()
@@ -31,18 +32,18 @@ def create_section(title_section, frame_name, config, fields):
             layout_buttons.addWidget(widget, alignment=Qt.AlignmentFlag.AlignCenter)
             button = widget
         elif field["widget"] == QComboBox:
-            widget = create_comobobox("form-input")
+            widget = create_comobobox("register")
             grid.addWidget(widget, row, 0, 1, 2)
             widget.setView(QListView())
             row += 1
         else:
             label = create_label(field["label"], "form-label")
             if field["widget"] == QLineEdit:
-                widget = create_line_edit(field["placeholder"], "form-input", field.get("readonly", False))
+                widget = create_line_edit(field["placeholder"], "register", field.get("readonly", False))
                 if field.get("validator"):
                     widget.setValidator(field["validator"])
             elif field["widget"] == QSpinBox:
-                widget = create_spinbox("form-input")
+                widget = create_spinbox("register")
                 widget.setRange(0, 0)
             
             grid.addWidget(label, row, 0)
@@ -50,7 +51,6 @@ def create_section(title_section, frame_name, config, fields):
             row += 1
         fields[key] = widget
 
-    layout.addWidget(title)
     layout.addLayout(grid)
     if button:
         layout.addLayout(layout_buttons)
@@ -71,13 +71,12 @@ def create_search_section(frame_name, config, fields):
             widget = create_button(field["text"], "btn-search")
         elif field["widget"] == QLineEdit:
             label = create_label(field["label"], "form-label")
-            widget = create_line_edit(field["placeholder"], "form-input")
+            widget = create_line_edit(field["placeholder"], "register")
             if field.get("validator"):
                 widget.setValidator(field["validator"])
             layout.addWidget(label) 
         else:
-            widget = QCheckBox(field["label"])
-            widget.setProperty("class", "checkbox-label inactive")
+            widget = create_checkbox(field["label"], "checkbox-label inactive")
             
         fields[key] = widget
         layout.addWidget(widget)
@@ -115,7 +114,7 @@ def create_panels(shadow, frame_name, config, fields):
             if field["widget"] == QDateEdit:
                 widget = create_date_edit(field["year"], field["month"], field["day"])
             elif field["widget"] == QComboBox:
-                widget = create_comobobox("form-input")
+                widget = create_comobobox("register")
             else:
                 widget = create_label(field["text"], field["class"])
                 

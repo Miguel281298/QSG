@@ -103,6 +103,7 @@ class MembersController:
             self.view.member_fields["service"].setCurrentIndex(index)
             self.change_service = index
             self.editable = True
+            self.view.edition_mode()
         except Exception:
             self.view.show_message("Error", "Error al cargar los datos del miembro", "error")
 
@@ -136,6 +137,7 @@ class MembersController:
                     self.on_sale_callback(sale_id)
 
             self.editable = False
+            self.view.registration_mode()
             self.view.clean_member_fields()
         
         except ValueError as e:
@@ -161,6 +163,7 @@ class MembersController:
     def cancel(self):
         self.editable = False
         self.change_service = None
+        self.view.registration_mode()
         self.view.clean_member_fields()
     
     def search_member(self):

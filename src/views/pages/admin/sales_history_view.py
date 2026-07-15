@@ -31,8 +31,7 @@ class SalesHistory(QWidget):
     def initialize_ui(self):
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(120, 10, 120, 15)
-        main_layout.setSpacing(20)
-        # main_layout.addStretch()
+        main_layout.setSpacing(21)
         
         logo = create_image(350, 130, "resource/logo.png")
         main_layout.addWidget(logo)
@@ -40,18 +39,19 @@ class SalesHistory(QWidget):
         title = create_label("Historial de Ventas", "title-label")
         main_layout.addWidget(title)
         
-        frame = create_panels(gold_shadow(), "sales-frame", self.filter_config, self.filter_fields)
-        main_layout.addWidget(frame)
+        panels_layout = create_panels(gold_shadow(), "sales-frame", self.filter_config, self.filter_fields)
+        main_layout.addWidget(panels_layout)
 
         self.history_table = create_table(["Fecha", "Hora", "Concepto", "Cantidad", "Precio", "Total"], 450)
         header = self.history_table.horizontalHeader()
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
-        
         main_layout.addWidget(self.history_table)
         
         footer = create_panels(black_shadow(), "footer", self.footer_config, self.footer_fields)
         main_layout.addWidget(footer)
+        
+        main_layout.addStretch()
         
         self.setLayout(main_layout)

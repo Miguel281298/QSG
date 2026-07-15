@@ -1,5 +1,4 @@
-from PyQt6.QtWidgets import (QWidget, QLineEdit, QPushButton, QMessageBox,
-                            QVBoxLayout, QHBoxLayout, QComboBox, QSpinBox)
+from PyQt6.QtWidgets import (QWidget, QLineEdit, QPushButton, QMessageBox, QVBoxLayout, QHBoxLayout, QComboBox, QSpinBox)
 from PyQt6.QtGui import QIntValidator
 
 from utils.builders import *
@@ -32,11 +31,9 @@ class Sales(QWidget):
     def initialize_ui(self):
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(150, 10, 150, 15)
-        # main_layout.setSpacing(20)
-        main_layout.addStretch()
+        main_layout.setSpacing(20)
         
         logo = create_image(350, 130, "resource/logo.png")
-        
         main_layout.addWidget(logo)
         
         panels_layout = QHBoxLayout()
@@ -50,16 +47,15 @@ class Sales(QWidget):
                                                     "products-frame",
                                                     self.product_config,
                                                     self.product_fields))
-
         main_layout.addLayout(panels_layout)
 
         table_section = QVBoxLayout()
+        table_section.setSpacing(0)
 
         table_title = create_label("Ventas del Día", "title-label")
         table_section.addWidget(table_title)
         self.sales_table = create_table(["Concepto", "Cantidad", "Precio", "Total"], 225)
         table_section.addWidget(self.sales_table)
-
         main_layout.addLayout(table_section)
         
         layout_footer = QHBoxLayout()
@@ -67,6 +63,8 @@ class Sales(QWidget):
         self.total_label = create_label("", "form-label total")
         layout_footer.addWidget(create_footer(self.total_label))
         main_layout.addLayout(layout_footer)
+        
+        main_layout.addStretch()
 
         self.setLayout(main_layout)
     

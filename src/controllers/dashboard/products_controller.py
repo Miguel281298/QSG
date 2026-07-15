@@ -97,6 +97,7 @@ class ProductsController:
             self.view.product_fields["stock"].setText(product_stock)
 
             self.editable = True
+            self.view.edition_mode()
         except Exception:
             self.view.show_message("Error", "Problemas al obtener los datos del producto", "error")
     
@@ -140,8 +141,10 @@ class ProductsController:
                 self.view.show_message("Éxito", "Producto Actualizado")
                 if self.on_product_callback:
                     self.on_product_callback()
+                    
                 self.editable = False
                 self.id = None
+                self.view.registration_mode()
                 self.view.clean_product_fields()
                 
         except ValueError as e:
@@ -166,6 +169,7 @@ class ProductsController:
     def cancel(self):
         self.editable = False
         self.id = None
+        self.view.registration_mode()
         self.view.clean_product_fields()
         
     def search_product(self):

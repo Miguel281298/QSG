@@ -1,5 +1,4 @@
-from PyQt6.QtWidgets import (QWidget, QLineEdit, QPushButton, QMessageBox,
-                            QVBoxLayout, QHBoxLayout, QComboBox, QCheckBox)
+from PyQt6.QtWidgets import (QWidget, QLineEdit, QPushButton, QMessageBox, QVBoxLayout, QHBoxLayout, QComboBox, QCheckBox)
 from PyQt6.QtGui import QColor, QRegularExpressionValidator
 from PyQt6.QtCore import QRegularExpression
 
@@ -32,20 +31,19 @@ class Products(QWidget):
     def initialize_ui(self):
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(150, 10, 150, 15)
-        # main_layout.setSpacing(30)
-        # main_layout.addStretch()
+        main_layout.setSpacing(20)
         
         logo = create_image(350, 130, "resource/logo.png")
-        
         main_layout.addWidget(logo)
+        
+        self.title = create_label("Registro de Producto", "title-label")
         
         panels_layout = QHBoxLayout()
 
-        panels_layout.addWidget(create_section("Registro de Producto",
+        panels_layout.addWidget(create_section(self.title,
                                                "product-frame",
                                                self.product_config,
                                                self.product_fields))
-
         main_layout.addLayout(panels_layout)
 
         table_section = QVBoxLayout()
@@ -65,6 +63,7 @@ class Products(QWidget):
         table_section.addWidget(self.products_table)
 
         main_layout.addLayout(table_section)
+        
         main_layout.addStretch()
 
         self.setLayout(main_layout)
@@ -81,6 +80,24 @@ class Products(QWidget):
                 field.setText("")
             if isinstance(field, QComboBox):
                 field.setCurrentIndex(0)
+                
+    def edition_mode(self):
+        self.title.setText("Edición de Producto")
+        self.product_fields["btn_register"].setText("Editar")
+        for field in self.product_fields.values():
+            if not isinstance(field, QPushButton):
+                field.setProperty("class", "editing")
+                field.style().unpolish(field)
+                field.style().polish(field)
+    
+    def registration_mode(self):
+        self.title.setText("Registro de Producto")
+        self.product_fields["btn_register"].setText("Registrar")
+        for field in self.product_fields.values():
+            if not isinstance(field, QPushButton):
+                field.setProperty("class", "register")
+                field.style().unpolish(field)
+                field.style().polish(field)
     
     def confirm_edition(self):
         msg_box = QMessageBox(self)
@@ -131,7 +148,7 @@ class Products(QWidget):
                 
             pass_active_filter = show_all or is_active == 1
             
-            name_item = self.products_table.item(row, 2) # Columna del nombre
+            name_item = self.products_table.item(row, 2)
             pass_search_filter = True
             if product_name and name_item:
                 pass_search_filter = product_name in name_item.text().lower()

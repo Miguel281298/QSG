@@ -1,5 +1,4 @@
-from PyQt6.QtWidgets import (QWidget, QLineEdit, QPushButton, 
-                             QMessageBox, QVBoxLayout, QHBoxLayout)
+from PyQt6.QtWidgets import (QWidget, QLineEdit, QPushButton, QMessageBox, QVBoxLayout, QHBoxLayout)
 
 from utils.builders import *
 
@@ -21,23 +20,22 @@ class Users(QWidget):
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(150, 10, 150, 15)
         main_layout.setSpacing(50)
-        # main_layout.addStretch()
         
         logo = create_image(350, 130, "resource/logo.png")
-        
         main_layout.addWidget(logo)
+        
+        self.title = create_label("Registro de Usuario", "title-label")
         
         panels_layout = QHBoxLayout()
 
-        panels_layout.addWidget(create_section("Registro de Usuario",
+        panels_layout.addWidget(create_section(self.title,
                                                "user-frame",
                                                self.user_config,
                                                self.user_fields))
-
+        main_layout.addLayout(panels_layout)
+        
         self.user_fields["password"].setEchoMode(QLineEdit.EchoMode.Password)
         self.user_fields["confirm"].setEchoMode(QLineEdit.EchoMode.Password)
-        
-        main_layout.addLayout(panels_layout)
 
         table_section = QVBoxLayout()
         table_section.setSpacing(10)
@@ -53,6 +51,7 @@ class Users(QWidget):
         table_section.addWidget(self.users_table)
 
         main_layout.addLayout(table_section)
+        
         main_layout.addStretch()
 
         self.setLayout(main_layout)
@@ -67,6 +66,24 @@ class Users(QWidget):
         for field in self.user_fields.values():
             if isinstance(field, QLineEdit):
                 field.setText("")
+                
+    def edition_mode(self):
+        self.title.setText("Edición de Usuario")
+        self.user_fields["btn_register"].setText("Editar")
+        for field in self.user_fields.values():
+            if not isinstance(field, QPushButton):
+                field.setProperty("class", "editing")
+                field.style().unpolish(field)
+                field.style().polish(field)
+    
+    def registration_mode(self):
+        self.title.setText("Registro de Usuario")
+        self.user_fields["btn_register"].setText("Registrar")
+        for field in self.user_fields.values():
+            if not isinstance(field, QPushButton):
+                field.setProperty("class", "register")
+                field.style().unpolish(field)
+                field.style().polish(field)
                 
     def confirm_action(self):
         msg_box = QMessageBox(self)

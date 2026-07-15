@@ -40,7 +40,7 @@ QLabel {
 }
 
 .total-sales {
-    font-size: 30px;
+    font-size: 32px;
 }
 
 QFrame#membership-frame .form-label,
@@ -56,7 +56,6 @@ QFrame#user-frame .form-label {
 
 /* Inputs */
 QLineEdit, QComboBox, QSpinBox, QDateEdit {
-    background-color: #f3f0e2;
     color: #222;
     border: 2px solid #005d4d;
     border-radius: 10px;
@@ -64,12 +63,24 @@ QLineEdit, QComboBox, QSpinBox, QDateEdit {
     font-size: 20px;
 }
 
-QFrame#search-frame QLineEdit, QFrame#search-product-frame QLineEdit {
-    background-color: #ede7c4;
-}
-
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus {
     border: 2px solid #e0b84c;
+}
+
+.register {
+    background-color: #f3f0e2;
+}
+
+.editing {
+    background-color: #fdd17f;
+}
+
+.editing:focus {
+    border: 2px solid #d32700;
+}
+
+QFrame#search-frame QLineEdit, QFrame#search-product-frame QLineEdit {
+    background-color: #ede7c4;
 }
 
 /* Buttons */
@@ -89,7 +100,7 @@ QPushButton:hover {
 }
 
 .btn-login {
-    margin-top: 5px;
+    /* margin-top: 5px; */
     border: none;
 }
 

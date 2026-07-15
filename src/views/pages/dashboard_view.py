@@ -1,6 +1,5 @@
 from pathlib import Path
-from PyQt6.QtWidgets import (QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, 
-                             QStackedWidget, QButtonGroup, QMessageBox)
+from PyQt6.QtWidgets import (QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QStackedWidget, QButtonGroup, QMessageBox)
 from PyQt6.QtCore import Qt
 
 from utils.components import create_nav_btn
