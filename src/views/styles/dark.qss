@@ -208,7 +208,7 @@ QFrame#search-product-frame {
 }
 
 QFrame#sales-frame {
-    max-width: 1000px;
+    max-width: 1200px;
 }
 
 QFrame#membership-frame,

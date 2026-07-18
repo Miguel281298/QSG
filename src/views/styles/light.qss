@@ -83,6 +83,10 @@ QFrame#search-frame QLineEdit, QFrame#search-product-frame QLineEdit {
     background-color: #ede7c4;
 }
 
+QFrame#sales-frame QDateEdit, QFrame#sales-frame QComboBox, QFrame#sales-frame QPushButton {
+    max-width: 175px;
+}
+
 /* Buttons */
 QPushButton {
     background-color: #8d0011;
@@ -209,7 +213,7 @@ QFrame#search-product-frame {
 }
 
 QFrame#sales-frame {
-    max-width: 1000px;
+    max-width: 1200px;
 }
 
 QFrame#membership-frame,

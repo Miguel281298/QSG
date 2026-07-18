@@ -2,6 +2,7 @@ from models.database import get_connection
 from models.member import Member
 from models.service import Service
 
+import time
 from datetime import date, datetime
 from dateutil.relativedelta import relativedelta
 
@@ -60,9 +61,11 @@ def register_membership_from_db(member, editable, days_remaining=None):
         
         days_duration = duration.get(member["duration_service"], relativedelta(days=member["duration_service"]))
         date_end = date_start + days_duration
+        
+        hour = time.strftime("%I:%M %p")
             
-        query = """ INSERT INTO sales (date, total) VALUES (?, ?) """
-        cursor.execute(query, (date.today(), member["price_service"]))
+        query = """ INSERT INTO sales (date, hour, total) VALUES (?, ?, ?) """
+        cursor.execute(query, (date.today(), hour, member["price_service"]))
         sale_id = cursor.lastrowid
         
         query = """ INSERT INTO details_sale (sale_id, service_id, quantity, price, subtotal) VALUES (?, ?, ?, ?, ?) """

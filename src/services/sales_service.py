@@ -53,3 +53,6 @@ class SalesService:
     
     def get_last_sale(self, sale_id):
         return get_last_sale_from_db(sale_id)
+    
+    def get_sales(self, params, type_sale):
+        return get_sales_from_db(params, type_sale)

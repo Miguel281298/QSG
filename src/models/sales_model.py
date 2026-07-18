@@ -3,6 +3,7 @@ from models.product import Product
 from models.member import Member
 from models.sale import Sale
 
+import time
 from datetime import date
 from dateutil.relativedelta import relativedelta
 
@@ -58,9 +59,11 @@ def insert_membership_payment_from_db(member_id, service_name, days_remaining=0)
             
             days_duration = duration.get(days_duration, relativedelta(days=days_duration))
             date_end = date_today + days_duration
+            
+            hour = time.strftime("%I:%M %p")
                     
-            query = """ INSERT INTO sales (date, total) VALUES (?, ?) """
-            cursor.execute(query, (date_today, price))
+            query = """ INSERT INTO sales (date, hour, total) VALUES (?, ?, ?) """
+            cursor.execute(query, (date_today, hour, price))
             sale_id = cursor.lastrowid
             
             query = """ INSERT INTO details_sale (sale_id, service_id, quantity, price, subtotal) VALUES (?, ?, ?, ?, ?) """
@@ -87,9 +90,10 @@ def insert_product_sale_from_db(product_id, quantity):
             price = result[0]
             total = price * quantity
             date_today = date.today()
+            hour = time.strftime("%I:%M %p")
                     
-            query = """ INSERT INTO sales (date, total) VALUES (?, ?) """
-            cursor.execute(query, (date_today, total))
+            query = """ INSERT INTO sales (date, hour, total) VALUES (?, ?, ?) """
+            cursor.execute(query, (date_today, hour, total))
             sale_id = cursor.lastrowid
             
             query = """ INSERT INTO details_sale (sale_id, product_id, quantity, price, subtotal) VALUES (?, ?, ?, ?, ?) """
@@ -139,3 +143,28 @@ def get_last_sale_from_db(sale_id):
         row = cursor.fetchone()
         
         return Sale.from_row(row) if row else None
+    
+def get_sales_from_db(params, type_sale):
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        query = """ SELECT COALESCE(p.name, s.name) AS concept, 
+            ds.quantity, 
+            ds.price, 
+            ds.subtotal,
+            sales.date,
+            sales.hour,
+            COALESCE(p.is_service, s.is_service) AS type_sale
+        FROM sales 
+        JOIN details_sale ds ON sales.id = ds.sale_id
+        LEFT JOIN products p ON ds.product_id = p.id
+        LEFT JOIN services s ON ds.service_id = s.id
+        WHERE sales.date BETWEEN ? AND ? """
+        
+        if type_sale != 2:
+            query += " AND type_sale = ? "
+            params.append(type_sale)
+        
+        cursor.execute(query, (params))
+        rows = cursor.fetchall()
+        
+        return [Sale.from_row(row) for row in rows]

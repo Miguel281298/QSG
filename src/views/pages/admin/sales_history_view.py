@@ -1,4 +1,4 @@
-from PyQt6.QtWidgets import (QHeaderView, QWidget, QVBoxLayout, QDateEdit, QComboBox, QPushButton, QLabel)
+from PyQt6.QtWidgets import (QHeaderView, QMessageBox, QWidget, QVBoxLayout, QDateEdit, QComboBox, QPushButton, QLabel)
 from PyQt6.QtCore import QDate, Qt
 
 from utils.components import create_label
@@ -16,9 +16,9 @@ class SalesHistory(QWidget):
             "btn_filter": {"text": "Filtrar", "widget": QPushButton, "class": "btn-filter"},
         }
         self.footer_config = {
-            "total": {"label": "Total ventas", "widget": QLabel, "text": "$100,000", "class": "total-sales", "Spacing": 0, "Alignment": Qt.AlignmentFlag.AlignCenter},
-            "memberships": {"label": "Membresías", "widget": QLabel, "text": "$75,000", "class": "total-sales", "Spacing": 0, "Alignment": Qt.AlignmentFlag.AlignCenter},
-            "products": {"label": "Productos", "widget": QLabel,  "text": "$25,000", "class": "total-sales", "Spacing": 0, "Alignment": Qt.AlignmentFlag.AlignCenter},
+            "total": {"label": "Total ventas", "widget": QLabel, "text": "", "class": "total-sales", "Spacing": 0, "Alignment": Qt.AlignmentFlag.AlignCenter},
+            "memberships": {"label": "Membresías", "widget": QLabel, "text": "", "class": "total-sales", "Spacing": 0, "Alignment": Qt.AlignmentFlag.AlignCenter},
+            "products": {"label": "Productos", "widget": QLabel,  "text": "", "class": "total-sales", "Spacing": 0, "Alignment": Qt.AlignmentFlag.AlignCenter},
             "btn_export": {"text": "Exportar Excel", "widget": QPushButton, "class": "btn-export"},
             "btn_graph": {"text": "Ver Gráfica", "widget": QPushButton, "class": "btn-graph"},
         }
@@ -30,7 +30,7 @@ class SalesHistory(QWidget):
 
     def initialize_ui(self):
         main_layout = QVBoxLayout()
-        main_layout.setContentsMargins(120, 10, 120, 15)
+        main_layout.setContentsMargins(50, 10, 50, 15)
         main_layout.setSpacing(21)
         
         logo = create_image(350, 130, "resource/logo.png")
@@ -55,3 +55,8 @@ class SalesHistory(QWidget):
         main_layout.addStretch()
         
         self.setLayout(main_layout)
+    
+    def update_totals(self, total, total_memberships, total_products):
+        self.footer_fields["total"].setText(f"${total:.2f}")
+        self.footer_fields["memberships"].setText(f"${total_memberships:.2f}")
+        self.footer_fields["products"].setText(f"${total_products:.2f}")
