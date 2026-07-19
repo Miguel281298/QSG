@@ -60,7 +60,7 @@ class UsersController:
             table = self.view.users_table
             user_data = table.item(row_index, 0).data(Qt.ItemDataRole.UserRole)
             
-            dialog_controller = DialogController(self.view, user_data)
+            dialog_controller = DialogController(self.view, mode='password', user_data=user_data)
             if dialog_controller.execute():
                 table.selectRow(row_index)
 
@@ -110,7 +110,7 @@ class UsersController:
                 self.view.show_message("Informacion", "Este usuario no puede ser eliminado")
                 return
             
-            dialog_controller = DialogController(self.view, self.admin_data, delete=True)
+            dialog_controller = DialogController(self.view, mode='password', user_data=self.admin_data, delete=True)
             if dialog_controller.execute():
                 if not self.view.confirm_action():
                     return

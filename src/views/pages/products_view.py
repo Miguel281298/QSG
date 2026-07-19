@@ -148,7 +148,7 @@ class Products(QWidget):
                 
             pass_active_filter = show_all or is_active == 1
             
-            name_item = self.products_table.item(row, 2)
+            name_item = self.products_table.item(row, 1)
             pass_search_filter = True
             if product_name and name_item:
                 pass_search_filter = product_name in name_item.text().lower()

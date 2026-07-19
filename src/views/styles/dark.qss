@@ -112,7 +112,7 @@ QPushButton:hover {
     width: 100px;
 }
 
-.btn-confirm {
+.btn-accept {
     border-radius: 10px;
     max-width: 110px;
     width: 110px;

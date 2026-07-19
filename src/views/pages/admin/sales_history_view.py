@@ -60,3 +60,9 @@ class SalesHistory(QWidget):
         self.footer_fields["total"].setText(f"${total:.2f}")
         self.footer_fields["memberships"].setText(f"${total_memberships:.2f}")
         self.footer_fields["products"].setText(f"${total_products:.2f}")
+    
+    def show_message(self, title, message, type_="info"):
+        if type_ == "info":
+            QMessageBox.information(self, title, message)
+        else:
+            QMessageBox.warning(self, title, message)
