@@ -38,12 +38,13 @@ def create_checkbox(text, class_name):
     checkbox.setCursor(Qt.CursorShape.PointingHandCursor)
     return checkbox
 
-def create_comobobox(class_name):
+def create_comobobox(class_name, editable=False):
     combobox = QComboBox()
     combobox.setProperty("class", class_name)
     combobox.setView(QListView())
     combobox.setMaxVisibleItems(8)
     combobox.setCursor(Qt.CursorShape.PointingHandCursor)
+    combobox.setEditable(editable)
     return combobox
 
 def create_spinbox(class_name):

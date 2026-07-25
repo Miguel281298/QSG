@@ -32,9 +32,13 @@ def create_section(title, frame_name, config, fields):
             layout_buttons.addWidget(widget, alignment=Qt.AlignmentFlag.AlignCenter)
             button = widget
         elif field["widget"] == QComboBox:
-            widget = create_comobobox("register")
+            widget = create_comobobox("register", field.get("editable", False))
             grid.addWidget(widget, row, 0, 1, 2)
             widget.setView(QListView())
+            row += 1
+        elif field["widget"] == QLabel:
+            widget = create_label(field["label"], field.get("class", "form-label"))
+            grid.addWidget(widget, row, 0, 1, 2)
             row += 1
         else:
             label = create_label(field["label"], "form-label")
@@ -45,6 +49,8 @@ def create_section(title, frame_name, config, fields):
             elif field["widget"] == QSpinBox:
                 widget = create_spinbox("register")
                 widget.setRange(0, 0)
+            elif field["widget"] == QDateEdit:
+                widget = create_date_edit(field["year"], field["month"], field["day"])
             
             grid.addWidget(label, row, 0)
             grid.addWidget(widget, row, 1)
@@ -98,6 +104,10 @@ def create_panels(shadow, frame_name, config, fields):
     buttons = False
     
     for key, field in config.items():
+        if key == "icons":
+            icons = create_image(field["width"], field["height"], field["path"])
+            layout.addWidget(icons)
+            continue
         if field["widget"] == QPushButton:
             widget = create_button(field["text"], field.get("class", ''))
             layout_buttons.addWidget(widget)

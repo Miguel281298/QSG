@@ -44,14 +44,6 @@ QLabel {
     font-size: 32px;
 }
 
-QFrame#membership-frame .form-label,
-QFrame#products-frame .form-label,
-QFrame#member-frame .form-label,
-QFrame#product-frame .form-label,
-QFrame#user-frame .form-label {
-    color: #d4af37;
-}
-
 /* Inputs */
 QLineEdit, QComboBox, QSpinBox, QDateEdit {
     background-color: rgba(255, 255, 255, 0.1);
@@ -81,6 +73,10 @@ QLineEdit:focus, QComboBox:focus, QSpinBox:focus {
 
 QFrame#search-frame QLineEdit, QFrame#search-product-frame QLineEdit {
     background-color: #163629;
+}
+
+QFrame#filter-frame QDateEdit, QFrame#filter-frame QComboBox, QFrame#filter-frame QPushButton {
+    max-width: 175px;
 }
 
 /* Buttons */
@@ -182,7 +178,8 @@ QFrame#products-frame,
 QFrame#member-frame,
 QFrame#product-frame,
 QFrame#user-frame,
-QFrame#sales-frame,
+QFrame#filter-frame,
+QFrame#expenses-frame,
 QFrame#footer {
     border-radius: 20px;
     border: 2px solid #d4af37;
@@ -195,7 +192,8 @@ QFrame#products-frame {
 }
 
 QFrame#member-frame,
-QFrame#product-frame {
+QFrame#product-frame,
+QFrame#user-frame {
     max-width: 400px;
 }
 
@@ -207,16 +205,23 @@ QFrame#search-product-frame {
     max-width: 690px
 }
 
-QFrame#sales-frame {
+QFrame#filter-frame {
     max-width: 1200px;
+}
+
+QFrame#expenses-frame {
+    max-width: 332px;
+    max-height: 300px;
 }
 
 QFrame#membership-frame,
 QFrame#products-frame,
 QFrame#member-frame,
+QFrame#products-frame,
 QFrame#product-frame,
 QFrame#user-frame,
-QFrame#sales-frame {
+QFrame#filter-frame,
+QFrame#expenses-frame {
     background-color: #0f261d;
 }
 

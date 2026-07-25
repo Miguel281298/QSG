@@ -31,7 +31,7 @@ class Sales(QWidget):
     def initialize_ui(self):
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(150, 10, 150, 15)
-        main_layout.setSpacing(20)
+        main_layout.setSpacing(15)
         
         logo = create_image(350, 130, "resource/logo.png")
         main_layout.addWidget(logo)

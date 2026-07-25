@@ -16,9 +16,9 @@ class SalesHistory(QWidget):
             "btn_filter": {"text": "Filtrar", "widget": QPushButton, "class": "btn-filter"},
         }
         self.footer_config = {
-            "total": {"label": "Total ventas", "widget": QLabel, "text": "", "class": "total-sales", "Spacing": 0, "Alignment": Qt.AlignmentFlag.AlignCenter},
-            "memberships": {"label": "Membresías", "widget": QLabel, "text": "", "class": "total-sales", "Spacing": 0, "Alignment": Qt.AlignmentFlag.AlignCenter},
-            "products": {"label": "Productos", "widget": QLabel,  "text": "", "class": "total-sales", "Spacing": 0, "Alignment": Qt.AlignmentFlag.AlignCenter},
+            "total": {"label": "Total ventas", "widget": QLabel, "text": "$0.00", "class": "total-sales", "Spacing": 0, "Alignment": Qt.AlignmentFlag.AlignCenter},
+            "memberships": {"label": "Membresías", "widget": QLabel, "text": "$0.00", "class": "total-sales", "Spacing": 0, "Alignment": Qt.AlignmentFlag.AlignCenter},
+            "products": {"label": "Productos", "widget": QLabel,  "text": "$0.00", "class": "total-sales", "Spacing": 0, "Alignment": Qt.AlignmentFlag.AlignCenter},
             "btn_export": {"text": "Exportar Excel", "widget": QPushButton, "class": "btn-export"},
             "btn_graph": {"text": "Ver Gráfica", "widget": QPushButton, "class": "btn-graph"},
         }
@@ -31,7 +31,7 @@ class SalesHistory(QWidget):
     def initialize_ui(self):
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(50, 10, 50, 15)
-        main_layout.setSpacing(21)
+        main_layout.setSpacing(20)
         
         logo = create_image(350, 130, "resource/logo.png")
         main_layout.addWidget(logo)
@@ -39,10 +39,10 @@ class SalesHistory(QWidget):
         title = create_label("Historial de Ventas", "title-label")
         main_layout.addWidget(title)
         
-        panels_layout = create_panels(gold_shadow(), "sales-frame", self.filter_config, self.filter_fields)
+        panels_layout = create_panels(gold_shadow(), "filter-frame", self.filter_config, self.filter_fields)
         main_layout.addWidget(panels_layout)
 
-        self.history_table = create_table(["Fecha", "Hora", "Concepto", "Cantidad", "Precio", "Total"], 450)
+        self.history_table = create_table(["Fecha", "Hora", "Concepto", "Cantidad", "Precio", "Total"], 436)
         header = self.history_table.horizontalHeader()
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
