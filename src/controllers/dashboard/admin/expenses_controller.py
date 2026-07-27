@@ -1,12 +1,41 @@
-from services.sales_service import SalesService
+from services.expenses_service import ExpensesService
+
+from utils.builders import fill_table
 
 class ExpensesController:
     def __init__(self, view):
         self.view = view
-        self.service = SalesService()
+        self.service = ExpensesService()
         
+        self.setup_connections()
         self.load_combobox()
+        self.filter_sales()
+        
+    def setup_connections(self):
+        self.view.filter_fields["btn_filter"].clicked.connect(self.filter_sales)
     
     def load_combobox(self):
         combo = self.view.expense_fields["expenses"]
-        combo.addItem("Selecciona o escribe el gasto")
+        try:
+            expenses = self.service.get_name_expenses()
+            combo = self.view.expense_fields["expenses"]
+            combo.clear()
+            combo.addItem("Selecciona o escribe el gasto")
+            for expense in expenses:
+                combo.addItem(expense.name)
+        except Exception:
+            self.view.show_message("Error", "No se pudieron cargar los productos", "error")
+    
+    def filter_sales(self):
+        try:
+            date_start = self.view.filter_fields["date_start"].date().toString("yyyy-MM-dd")
+            date_end = self.view.filter_fields["date_end"].date().toString("yyyy-MM-dd")
+            
+            self.expenses_data = self.service.get_expenses(date_start, date_end)
+            table_rows = [[e.date, e.name, f"$ {e.total:.2f}"] for e in self.expenses_data]
+            
+            self.total_expenses = sum(e.total for e in self.expenses_data)
+            fill_table(self.view.history_table, table_rows)
+            self.view.update_total(self.total_expenses) 
+        except Exception:
+            self.view.show_message("Error", "No se pudieron cargar los datos", "error")

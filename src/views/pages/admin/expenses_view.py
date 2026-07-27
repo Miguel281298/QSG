@@ -69,7 +69,7 @@ class Expenses(QWidget):
         
         self.setLayout(main_layout)
     
-    def update_totals(self, total):
+    def update_total(self, total):
         self.footer_fields["total"].setText(f"${total:.2f}")
     
     def show_message(self, title, message, type_="info"):
