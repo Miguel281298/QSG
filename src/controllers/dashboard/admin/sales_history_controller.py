@@ -34,15 +34,27 @@ class SalesHistoryController:
             params = [date_start, date_end]
             
             sales_data = self.service.get_sales(params, type_sale)
-            table_rows = [[s.date, s.hour, s.concept, s.quantity, f"$ {s.price:.2f}", f"$ {s.subtotal:.2f}"] for s in sales_data]
-            self.data_memberships = [[s.date, s.hour, s.concept, s.quantity, s.price, s.subtotal] for s in sales_data if s.type_sale == 1]
-            self.data_products = [[s.date, s.hour, s.concept, s.quantity, s.price, s.subtotal] for s in sales_data if s.type_sale == 0]
+
+            table_rows = []
+            self.data_memberships = []
+            self.data_products = []
+            self.total_memberships = 0
+            self.total_products = 0
+
+            for s in sales_data:
+                table_rows.append([s.date, s.hour, s.concept, s.quantity, f"$ {s.price:.2f}", f"$ {s.subtotal:.2f}"])
+                row_data = [s.date, s.hour, s.concept, s.quantity, s.price, s.subtotal]
+                
+                if s.type_sale == 1:
+                    self.data_memberships.append(row_data)
+                    self.total_memberships += s.subtotal
+                elif s.type_sale == 0:
+                    self.data_products.append(row_data)
+                    self.total_products += s.subtotal    
+            self.total_sales = self.total_memberships + self.total_products
             
-            self.total_memberships = sum(s.subtotal if s.type_sale == 1 else 0 for s in sales_data)
-            self.total_products = sum(s.subtotal if s.type_sale == 0 else 0 for s in sales_data)
-            self.total = self.total_memberships + self.total_products
             fill_table(self.view.history_table, table_rows)
-            self.view.update_totals(self.total, self.total_memberships, self.total_products) 
+            self.view.update_totals(self.total_sales, self.total_memberships, self.total_products) 
         except Exception:
             self.view.show_message("Error", "No se pudieron cargar los datos", "error")
         
@@ -56,7 +68,7 @@ class SalesHistoryController:
                     self.data_memberships,
                     self.data_products,
                     [],
-                    {'total': self.total, 'memberships': self.total_memberships, 'products': self.total_products},
+                    {'total': self.total_sales, 'memberships': self.total_memberships, 'products': self.total_products},
                     1100)
                 self.view.show_message("Éxito", "Reporte exportado exitosamente")
         except Exception:

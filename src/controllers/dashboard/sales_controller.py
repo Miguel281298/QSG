@@ -36,8 +36,11 @@ class SalesController:
     def load_sales(self):
         try:
             sales_data = self.service.get_all_sales()
-            table_rows = [[s.concept, s.quantity, f"${s.price:.2f}", f"${s.subtotal:.2f}"] for s in sales_data]
-            self.daily_total = sum(s.subtotal for s in sales_data)
+            table_rows = []
+            self.daily_total = 0.0
+            for s in sales_data:
+                table_rows.append([s.concept, s.quantity, f"${s.price:.2f}", f"${s.subtotal:.2f}"])
+                self.daily_total += s.subtotal
             fill_table(self.view.sales_table, table_rows)
             self.view.update_daily_total(self.daily_total)
         except Exception:

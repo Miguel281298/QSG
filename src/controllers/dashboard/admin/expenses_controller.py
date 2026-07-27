@@ -32,9 +32,12 @@ class ExpensesController:
             date_end = self.view.filter_fields["date_end"].date().toString("yyyy-MM-dd")
             
             self.expenses_data = self.service.get_expenses(date_start, date_end)
-            table_rows = [[e.date, e.name, f"$ {e.total:.2f}"] for e in self.expenses_data]
-            
-            self.total_expenses = sum(e.total for e in self.expenses_data)
+            table_rows = []
+            self.total_expenses = 0.0
+            for e in self.expenses_data:
+                table_rows.append([e.date, e.name, f"$ {e.total:.2f}"])
+                self.total_expenses += e.total
+                
             fill_table(self.view.history_table, table_rows)
             self.view.update_total(self.total_expenses) 
         except Exception:
