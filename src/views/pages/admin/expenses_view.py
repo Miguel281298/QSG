@@ -3,7 +3,7 @@ from PyQt6.QtCore import QDate, QRegularExpression, Qt
 from PyQt6.QtGui import QRegularExpressionValidator
 
 from utils.components import create_label
-from utils.builders import create_image, create_section, create_panels, create_table, create_footer
+from utils.builders import create_image, create_section, create_panels, create_table
 from utils.effects import *
 
 class Expenses(QWidget):
@@ -68,6 +68,11 @@ class Expenses(QWidget):
         main_layout.addStretch()
         
         self.setLayout(main_layout)
+    
+    def clean_expense_fields(self):
+        self.expense_fields['date'].setDate(QDate.currentDate())
+        self.expense_fields['expenses'].setCurrentIndex(0)
+        self.expense_fields['total'].setText("")
     
     def update_total(self, total):
         self.footer_fields["total"].setText(f"${total:.2f}")
