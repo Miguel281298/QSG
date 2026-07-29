@@ -2,9 +2,11 @@ from PyQt6.QtWidgets import QDialog
 
 from controllers.dashboard.admin.dialog_controller import DialogController
 from services.sales_service import SalesService
+from services.report_service import ReportService
+from views.pages.admin.graph_view import GraphDialog
 
 from utils.builders import fill_table
-from utils.reports import export_report
+from utils.reports import export_excel
 
 class SalesHistoryController:
     def __init__(self, view):
@@ -18,6 +20,7 @@ class SalesHistoryController:
     def setup_connections(self):
         self.view.filter_fields["btn_filter"].clicked.connect(self.filter_sales)
         self.view.footer_fields["btn_export"].clicked.connect(self.export_report)
+        self.view.footer_fields["btn_graph"].clicked.connect(self.show_graph)
     
     def load_combobox(self):
         combo = self.view.filter_fields["type"]
@@ -29,47 +32,65 @@ class SalesHistoryController:
         try:
             date_start = self.view.filter_fields["date_start"].date().toString("yyyy-MM-dd")
             date_end = self.view.filter_fields["date_end"].date().toString("yyyy-MM-dd")
-            type_sale = self.view.filter_fields["type"].currentData()
+            self.type_sale = self.view.filter_fields["type"].currentData()
         
-            params = [date_start, date_end]
+            self.params = [date_start, date_end]
             
-            sales_data = self.service.get_sales(params, type_sale)
-
+            self.sales_data = self.service.get_sales(self.params, self.type_sale)
             table_rows = []
-            self.data_memberships = []
-            self.data_products = []
-            self.total_memberships = 0
-            self.total_products = 0
+            self.total_memberships, self.total_products = 0.0, 0.0
 
-            for s in sales_data:
+            for s in self.sales_data:
                 table_rows.append([s.date, s.hour, s.concept, s.quantity, f"$ {s.price:.2f}", f"$ {s.subtotal:.2f}"])
-                row_data = [s.date, s.hour, s.concept, s.quantity, s.price, s.subtotal]
                 
                 if s.type_sale == 1:
-                    self.data_memberships.append(row_data)
                     self.total_memberships += s.subtotal
                 elif s.type_sale == 0:
-                    self.data_products.append(row_data)
                     self.total_products += s.subtotal    
-            self.total_sales = self.total_memberships + self.total_products
+            total_sales = self.total_memberships + self.total_products
             
             fill_table(self.view.history_table, table_rows)
-            self.view.update_totals(self.total_sales, self.total_memberships, self.total_products) 
+            self.view.update_totals(total_sales, self.total_memberships, self.total_products) 
         except Exception:
             self.view.show_message("Error", "No se pudieron cargar los datos", "error")
-        
+    
     def export_report(self):
         try:
             dialog_controller = DialogController(self.view, mode='filename')
-            if dialog_controller.execute()== QDialog.DialogCode.Accepted:
+            if dialog_controller.execute() == QDialog.DialogCode.Accepted:
                 filename = dialog_controller.view.input.text() + ".xlsx"
-                export_report(
-                    filename,
-                    self.data_memberships,
-                    self.data_products,
-                    [],
-                    {'total': self.total_sales, 'memberships': self.total_memberships, 'products': self.total_products},
-                    1100)
+                
+                report_data = ReportService.build_report_data(
+                    sales_data=self.sales_data,
+                    total_memberships=self.total_memberships,
+                    total_products=self.total_products,
+                    date_start=self.params[0],
+                    date_end=self.params[1],
+                    type_sale=self.type_sale
+                )
+                
+                export_excel(filename, report_data)
                 self.view.show_message("Éxito", "Reporte exportado exitosamente")
         except Exception:
             self.view.show_message("Error", "No se pudo generar el archivo", "error")
+    
+    def show_graph(self):
+        try:
+            report_data = ReportService.build_report_data(
+                sales_data=self.sales_data,
+                total_memberships=self.total_memberships,
+                total_products=self.total_products,
+                date_start=self.params[0],
+                date_end=self.params[1],
+                type_sale=self.type_sale
+            )
+            
+            dialog = GraphDialog(
+                self.view, 
+                sales_data=report_data['sales'],
+                expenses_data=report_data['expenses'],
+                views=["Ventas por categoria", "Ventas por categoría y Gastos", "Ventas totales", "Ventas totales y Gastos"]
+            )
+            dialog.exec()
+        except Exception:
+            self.view.show_message("Error", "No se pudo generar la gráfica", "error")

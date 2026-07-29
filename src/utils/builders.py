@@ -32,7 +32,7 @@ def create_section(title, frame_name, config, fields):
             layout_buttons.addWidget(widget, alignment=Qt.AlignmentFlag.AlignCenter)
             button = widget
         elif field["widget"] == QComboBox:
-            widget = create_comobobox("register", field.get("editable", False))
+            widget = create_combobox("register", field.get("editable", False))
             grid.addWidget(widget, row, 0, 1, 2)
             widget.setView(QListView())
             row += 1
@@ -124,7 +124,7 @@ def create_panels(shadow, frame_name, config, fields):
             if field["widget"] == QDateEdit:
                 widget = create_date_edit(field["year"], field["month"], field["day"])
             elif field["widget"] == QComboBox:
-                widget = create_comobobox("register")
+                widget = create_combobox("register")
             else:
                 widget = create_label(field["text"], field["class"])
                 

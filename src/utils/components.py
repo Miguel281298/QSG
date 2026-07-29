@@ -12,9 +12,9 @@ def create_image(width, height, path):
     label.setAlignment(Qt.AlignmentFlag.AlignCenter)
     return label
 
-def create_label(text="", class_name=""):
+def create_label(text="", class_name="", alignment=Qt.AlignmentFlag.AlignCenter):
     label = QLabel(text)
-    label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    label.setAlignment(alignment)
     label.setProperty("class", class_name)
     return label
 
@@ -38,7 +38,7 @@ def create_checkbox(text, class_name):
     checkbox.setCursor(Qt.CursorShape.PointingHandCursor)
     return checkbox
 
-def create_comobobox(class_name, editable=False):
+def create_combobox(class_name, editable=False):
     combobox = QComboBox()
     combobox.setProperty("class", class_name)
     combobox.setView(QListView())
