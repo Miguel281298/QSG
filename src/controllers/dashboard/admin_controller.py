@@ -48,7 +48,10 @@ class AdminController:
         controller_class = self.page_controllers.get(page_name)
         controller = controller_class(view)
         self.controllers[page_name] = controller
-
+        
+        if page_name == "sales":
+            self.sales_history_controller = controller
+        
         # Save in cache
         self.pages[page_name] = view
         self.view.add_page(view)

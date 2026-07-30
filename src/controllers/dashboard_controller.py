@@ -66,7 +66,11 @@ class DashboardController:
         if controller_class:
             if page_name == "sales":
                 members_cb = self.controllers["members"].load_members if "members" in self.controllers else None
-                controller = controller_class(view, on_stock_change=self.refresh_products_if_exists, on_membership_renewal=members_cb)
+                def refresh_history_cb():
+                    admin_ctrl = self.controllers.get("admin")
+                    if admin_ctrl and hasattr(admin_ctrl, "sales_history_controller"):
+                        admin_ctrl.sales_history_controller.filter_sales()
+                controller = controller_class(view, on_stock_change=self.refresh_products_if_exists, on_membership_renewal=members_cb, on_sale_registered=refresh_history_cb)
             elif page_name == "members":
                 sales_cb = self.controllers["sales"].refresh_sales_display if "sales" in self.controllers else None
                 controller = controller_class(view, on_sale_callback=sales_cb)

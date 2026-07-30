@@ -2,12 +2,13 @@ from services.sales_service import SalesService
 from utils.builders import fill_table, add_row_to_table
 
 class SalesController:
-    def __init__(self, view, on_stock_change=None, on_membership_renewal=None):
+    def __init__(self, view, on_stock_change=None, on_membership_renewal=None, on_sale_registered=None):
         self.daily_total = 0.0
         self.view = view
         self.service = SalesService()
         self.on_stock_change = on_stock_change
         self.on_membership_renewal = on_membership_renewal
+        self.on_sale_registered = on_sale_registered
         
         self.setup_connections()
         self.load_products()
@@ -97,13 +98,17 @@ class SalesController:
             member_id = self.view.membership_fields["member_id"].text()
             service_name = self.view.membership_fields["service"].text()
             sale_id = self.service.pay_membership(member_id, service_name)
-
+            
             self.view.show_message("Éxito", "Pago registrado")
             self.view.membership_fields["member_id"].setText("")
             self.view.clean_membership_fields()
             self.refresh_sales_display(sale_id)
+            
             if self.on_membership_renewal:
                 self.on_membership_renewal()
+            
+            if self.on_sale_registered:
+                self.on_sale_registered()
         except ValueError as e:
             self.view.show_message("Error", str(e), "error")
         except Exception:
@@ -127,6 +132,9 @@ class SalesController:
             
             if self.on_stock_change:
                 self.on_stock_change()
+            
+            if self.on_sale_registered:
+                self.on_sale_registered()
         except ValueError as e:
             self.view.show_message("Error", str(e), "error")
         except Exception:
