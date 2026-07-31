@@ -105,7 +105,23 @@ QPushButton:hover {
 }
 
 .btn-register {
-    width: 200px;
+    width: 175px;
+}
+
+.btn-cart {
+    color: white;
+    width: 150px;
+    background-color: #0064ce;
+}
+
+.btn-add, .btn-remove {
+    font-size: 35px;
+    width: 50px;
+    padding: 0px;
+}
+
+.btn-charge {
+    background-color: #4CAF50;
 }
 
 .btn-search {
@@ -124,18 +140,22 @@ QPushButton:hover {
     background-color: #4CAF50;
 }
 
-.btn-export:hover {
-    background-color: #5FCF63;
-}
-
 .btn-graph {
     width: 120px;
     color: #fff;
     background-color: #0064ce;
 }
 
-.btn-graph:hover {
+.btn-add:hover, .btn-remove:hover {
+    font-size: 50px;
+}
+
+.btn-cart:hover, .btn-graph:hover {
     background-color: #298ffb;
+}
+
+.btn-charge:hover, .btn-export:hover {
+    background-color: #5FCF63;
 }
 
 .checkbox-label::indicator {
@@ -192,7 +212,7 @@ QFrame#footer {
 
 QFrame#membership-frame, 
 QFrame#products-frame {
-    max-width: 375px;
+    max-width: 350px;
 }
 
 QFrame#member-frame,
@@ -415,7 +435,7 @@ QMessageBox QPushButton {
     color: white;
     border-radius: 6px;
     padding: 6px 10px;
-    width: 95px;
+    max-width: 95px;
     border: none;
 }
 

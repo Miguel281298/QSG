@@ -4,7 +4,7 @@ from models.member import Member
 from models.sale import Sale
 
 import time
-from datetime import date
+from datetime import datetime, date
 from dateutil.relativedelta import relativedelta
 
 duration = {
@@ -55,23 +55,19 @@ def insert_membership_payment_from_db(member_id, service_name, days_remaining=0)
             result = cursor.fetchone()
             
             service_id, price, days_duration = result
-            date_today = date.today() + relativedelta(days=days_remaining)
             
+            sale_id = insert_sale_from_db(cursor, price)
+            
+            date_start = date.today() + relativedelta(days=days_remaining)
             days_duration = duration.get(days_duration, relativedelta(days=days_duration))
-            date_end = date_today + days_duration
-            
-            hour = time.strftime("%I:%M %p")
-                    
-            query = """ INSERT INTO sales (date, hour, total) VALUES (?, ?, ?) """
-            cursor.execute(query, (date_today, hour, price))
-            sale_id = cursor.lastrowid
+            date_end = date_start + days_duration
             
             query = """ INSERT INTO details_sale (sale_id, service_id, quantity, price, subtotal) VALUES (?, ?, ?, ?, ?) """
             cursor.execute(query, (sale_id, service_id, 1, price, price))
             detail_sale_id = cursor.lastrowid
             
             query = """ INSERT INTO membership (member_id, service_id, detail_sale_id, date_start, date_end) VALUES (?, ?, ?, ?, ?) """
-            cursor.execute(query, (member_id, service_id, detail_sale_id, date_today, date_end))
+            cursor.execute(query, (member_id, service_id, detail_sale_id, date_start, date_end))
 
             conn.commit()
             return sale_id
@@ -89,12 +85,8 @@ def insert_product_sale_from_db(product_id, quantity):
             
             price = result[0]
             total = price * quantity
-            date_today = date.today()
-            hour = time.strftime("%I:%M %p")
-                    
-            query = """ INSERT INTO sales (date, hour, total) VALUES (?, ?, ?) """
-            cursor.execute(query, (date_today, hour, total))
-            sale_id = cursor.lastrowid
+            
+            sale_id = insert_sale_from_db(cursor, total)
             
             query = """ INSERT INTO details_sale (sale_id, product_id, quantity, price, subtotal) VALUES (?, ?, ?, ?, ?) """
             cursor.execute(query, (sale_id, product_id, quantity, price, total))
@@ -168,3 +160,40 @@ def get_sales_from_db(params, type_sale):
         rows = cursor.fetchall()
         
         return [Sale.from_row(row) for row in rows]
+    
+def insert_sale_from_db(cursor, total):
+    now = datetime.now()
+    date_today = now.date()
+    hour = time.strftime("%I:%M")
+    period = "AM" if now.hour < 12 else "PM"
+    hour = f"{hour} {period}"
+    query = """ INSERT INTO sales (date, hour, total) VALUES (?, ?, ?) """
+    cursor.execute(query, (date_today, hour, total))
+    sale_id = cursor.lastrowid
+    return sale_id
+
+def insert_cart_sale_from_db(cursor, sale_id, item):
+    if item["type"] == "membership":
+        query = """ SELECT id, duration FROM services WHERE name = ? """
+        cursor.execute(query, (item["service_name"],))
+        result = cursor.fetchone()
+        service_id, days_duration = result
+        
+        query = """ INSERT INTO details_sale (sale_id, service_id, quantity, price, subtotal) VALUES (?, ?, ?, ?, ?) """
+        cursor.execute(query, (sale_id, service_id, 1, item["price"], item["subtotal"]))
+        detail_sale_id = cursor.lastrowid
+        
+        date_start = date.today() + relativedelta(days=item["days_remaining"])
+        days_duration = duration.get(days_duration, relativedelta(days=days_duration))
+        date_end = date_start + days_duration
+        
+        query = """ INSERT INTO membership (member_id, service_id, detail_sale_id, date_start, date_end) VALUES (?, ?, ?, ?, ?) """
+        cursor.execute(query, (item["member_id"], service_id, detail_sale_id, date_start, date_end))
+    
+    elif item["type"] == "product":
+        query = """ INSERT INTO details_sale (sale_id, product_id, quantity, price, subtotal) VALUES (?, ?, ?, ?, ?) """
+        cursor.execute(query, (sale_id, item["product_id"], item["quantity"], item["price"], item["subtotal"]))
+        
+        if item["product_id"] != 1:
+            query = """ UPDATE products SET stock = stock - ? WHERE id = ? """
+            cursor.execute(query, (item["quantity"], item["product_id"]))

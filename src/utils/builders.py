@@ -23,13 +23,14 @@ def create_section(title, frame_name, config, fields):
     grid = QGridLayout()
     layout_buttons = QHBoxLayout()
     layout_buttons.setContentsMargins(0, 0, 0, 0)
+    layout_buttons.setAlignment(Qt.AlignmentFlag.AlignCenter)
     button = None
     
     row = 0
     for key, field in config.items():        
         if field["widget"] == QPushButton:
-            widget = create_button(field["text"], "btn-register", field.get("enabled", True))
-            layout_buttons.addWidget(widget, alignment=Qt.AlignmentFlag.AlignCenter)
+            widget = create_button(field["text"], field.get("class", "btn-register"), field.get("enabled", True))
+            layout_buttons.addWidget(widget)
             button = widget
         elif field["widget"] == QComboBox:
             widget = create_combobox("register", field.get("editable", False))

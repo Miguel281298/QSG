@@ -27,6 +27,10 @@ class SalesService:
         return price * quantity
 
     def pay_membership(self, member_id, service_name):
+        days_remaining = self.get_remaining_days(member_id)
+        return insert_membership_payment_from_db(member_id, service_name, days_remaining)
+    
+    def get_remaining_days(self, member_id):
         if not member_id:
             raise ValueError("Ingrese un ID")
         
@@ -36,8 +40,7 @@ class SalesService:
             raise ValueError(
                 f"La Membresia aún esta vigente."
                 f"Límite máximo de anticipación: 5 días.")
-        
-        return insert_membership_payment_from_db(member_id, service_name, days_remaining)
+        return days_remaining
 
     def pay_product(self, product_id, quantity):
         if not product_id:
@@ -56,3 +59,15 @@ class SalesService:
     
     def get_sales(self, params, type_sale):
         return get_sales_from_db(params, type_sale)
+    
+    def process_cart_checkout(self, cart, cart_total):
+        with get_connection() as conn:
+            try:
+                cursor = conn.cursor()
+                sale_id = insert_sale_from_db(cursor, cart_total)
+                for item in cart:
+                    insert_cart_sale_from_db(cursor, sale_id, item)
+                conn.commit()
+            except Exception:
+                conn.rollback()
+                raise
