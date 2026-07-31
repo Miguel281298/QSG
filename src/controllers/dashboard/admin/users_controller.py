@@ -23,7 +23,7 @@ class UsersController:
     def load_users(self):
         try:
             users_data = self.service.get_all_users()
-            data = [[u.id, u.username, u.role.capitalize(), u.password] for u in users_data]
+            data = [[u.id, u.password, u.username, u.role.capitalize()] for u in users_data]
             fill_table(self.view.users_table, data, self.actions, hidden_keys=self.hidden_keys)
             self.admin_data = self.view.users_table.item(0, 0).data(Qt.ItemDataRole.UserRole)
         except Exception:
@@ -128,9 +128,9 @@ class UsersController:
     def refresh_users_display(self, last_user):
         add_row_to_table(self.view.users_table,
                          [last_user.id,
+                          last_user.password,
                           last_user.username,
-                          last_user.role.capitalize(),
-                          last_user.password],
+                          last_user.role.capitalize()],
                          self.view.users_table.rowCount(),
                          self.actions,
                          hidden_keys=self.hidden_keys)

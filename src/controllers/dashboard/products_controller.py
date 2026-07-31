@@ -43,7 +43,7 @@ class ProductsController:
                 0: self.show_icon
             }
             for p in products_data:
-                data.append([p.id, "Producto", p.name, f"${p.price:.2f}", f"{p.stock} unidades", p.is_active])
+                data.append([p.id, p.is_active, "Producto", p.name, f"${p.price:.2f}", f"{p.stock} unidades"])
                 if p.stock > 0:
                     row_colors.append(None)
                 else:
@@ -156,11 +156,11 @@ class ProductsController:
         row_color = QColor(200, 50, 50) if last_product.stock == 0 else None
         add_row_to_table(self.view.products_table, 
                          [last_product.id, 
+                          last_product.is_active,
                           "Producto",
                           last_product.name, 
                           f"${last_product.price:.2f}", 
-                          f"{last_product.stock} unidades",
-                          last_product.is_active],
+                          f"{last_product.stock} unidades"],
                          self.view.products_table.rowCount(),
                          [(self.edit_icon, self.handle_edit), (self.hide_icon, self.handle_hide)],
                          row_color,

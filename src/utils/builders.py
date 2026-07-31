@@ -181,8 +181,10 @@ def fill_table(table, data_list, actions=None, row_colors=None, hidden_keys=None
         table.insertRow(row_idx)
         
         if hidden_keys:
-            hidden_data = {hidden_keys[0]: row_data[0], hidden_keys[1]: row_data[-1]}
-            visible_data = row_data[1:-1]
+            hidden_data = {}
+            for i, key in enumerate(hidden_keys):
+                hidden_data[key] = row_data[i]
+            visible_data = row_data[len(hidden_data):]
         else:
             visible_data = row_data
 
@@ -221,8 +223,10 @@ def add_row_to_table(table, row_data, row_idx, actions=None, row_color=None, hid
     actions = actions or []
     
     if hidden_keys:
-        hidden_data = {hidden_keys[0]: row_data[0], hidden_keys[1]: row_data[-1]}
-        visible_data = row_data[1:-1]
+        hidden_data = {}
+        for i, key in enumerate(hidden_keys):
+            hidden_data[key] = row_data[i]
+        visible_data = row_data[len(hidden_data):]
     else:
         visible_data = row_data
         
