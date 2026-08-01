@@ -33,7 +33,7 @@ class ProductsController:
         self.view.product_fields["type"].currentTextChanged.connect(self.clasify_product)
         self.view.product_fields["btn_register"].clicked.connect(self.register)
         self.view.product_fields["btn_cancel"].clicked.connect(self.cancel)
-        self.view.search_fields["product_name"].returnPressed.connect(self.search_product)
+        self.view.search_fields["item_data"].returnPressed.connect(self.search_product)
         self.view.search_fields["btn_search"].clicked.connect(self.search_product)
         self.view.search_fields["show_inactive"].clicked.connect(self.search_product)
         

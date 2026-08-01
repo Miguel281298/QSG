@@ -1,4 +1,6 @@
 from PyQt6.QtWidgets import QDialog
+from PyQt6.QtGui import QIcon
+from PyQt6.QtCore import QDate, Qt
 
 from controllers.dashboard.admin.dialog_controller import DialogController
 from services.expenses_service import ExpensesService
@@ -12,7 +14,8 @@ class ExpensesController:
     def __init__(self, view):
         self.view = view
         self.service = ExpensesService()
-        
+        self.hidden_keys = ["id"]
+        self.actions = [(QIcon("resource/edit.png"), self.handle_edit)]
         self.setup_connections()
         self.load_combobox()
         self.filter_expenses()
@@ -36,6 +39,24 @@ class ExpensesController:
         except Exception:
             self.view.show_message("Error", "No se pudieron cargar los productos", "error")
     
+    def filter_expenses(self):
+        try:
+            self.date_start = self.view.filter_fields["date_start"].date().toString("yyyy-MM-dd")
+            self.date_end = self.view.filter_fields["date_end"].date().toString("yyyy-MM-dd")
+            
+            self.expenses_data = self.service.get_expenses(self.date_start, self.date_end)
+            table_rows = []
+            self.total_expenses = 0.0
+            
+            for e in self.expenses_data:
+                table_rows.append([e.id, e.date, e.name, f"$ {e.total:.2f}"])
+                self.total_expenses += e.total
+                
+            fill_table(self.view.history_table, table_rows, self.actions, hidden_keys=self.hidden_keys)
+            self.view.update_total(self.total_expenses) 
+        except Exception:
+            self.view.show_message("Error", "No se pudieron cargar los datos", "error")
+    
     def register_expense(self):
         try:
             name = self.view.expense_fields["expenses"].currentText() if self.view.expense_fields["expenses"].currentIndex() != 0 else None
@@ -44,42 +65,74 @@ class ExpensesController:
             
             expense = {"name": name, "total": total, "date": date}
             
-            self.service.register_expense(expense)
-            self.view.show_message("Éxito", "Registrado Exitosamente")
-            if self.date_start <= date <= self.date_end:
-                self.refresh_expenses_display(expense["total"])
-            self.load_combobox()
-            self.view.clean_expense_fields()
+            if not self.editable:
+                self.service.register_expense(expense)
+                self.view.show_message("Éxito", "Registrado Exitosamente")
+                if self.date_start <= date <= self.date_end:
+                    self.refresh_expenses_display(expense["total"])
+                self.load_combobox()
+                self.view.clean_expense_fields()
+            else: 
+                self.edit_expense(expense)
+                
         except ValueError as e:
             self.view.show_message("Error", str(e), "error")
         except Exception as e:
             self.view.show_message("Error", "No se pudo registrar el gasto", "error")
     
+    def handle_edit(self, row_index):
+        try:
+            table = self.view.history_table
+            table.selectRow(row_index)
+
+            self.id = table.item(row_index, 0).data(Qt.ItemDataRole.UserRole)["id"]
+            date = table.item(row_index, 0).text()
+            concept = table.item(row_index, 1).text()
+            index = self.view.expense_fields["expenses"].findText(concept)
+            price = table.item(row_index, 2).text().replace("$", "").strip()
+
+            self.view.expense_fields["date"].setDate(QDate.fromString(date, "yyyy-MM-dd"))
+            self.view.expense_fields["expenses"].setCurrentIndex(index)
+            self.view.expense_fields["total"].setText(price)
+
+            self.editable = True
+            self.view.edition_mode()
+        except Exception:
+            self.view.show_message("Error", "Problemas al cargar los datos", "error")
+    
+    def edit_expense(self, expense):
+        try:
+            selected_items = self.view.history_table.selectedItems()
+            if not selected_items:
+                return
+            
+            expense["id"] = self.id            
+            action = self.view.confirm_action()
+            
+            if action:
+                self.service.register_expense(expense, self.editable)
+                self.refresh_expenses_display(expense["total"])
+                self.view.show_message("Éxito", "Gasto Actualizado")
+                self.view.registration_mode()
+                self.view.clean_expense_fields()
+                self.cancel()
+                
+        except ValueError as e:
+            self.view.show_message("Validacion", str(e), "error")
+        except Exception as e:
+            self.view.show_message("Error", f"No se pudo editar el gasto {str(e)}", "error")
+    
     def refresh_expenses_display(self, total_last_expense):
+        self.view.clean_expense_fields()
         self.filter_expenses()
         self.total_expenses += total_last_expense
         self.view.update_total(self.total_expenses)
     
     def cancel(self):
+        self.editable = False
+        self.view.registration_mode()
         self.view.clean_expense_fields()
-    
-    def filter_expenses(self):
-            try:
-                self.date_start = self.view.filter_fields["date_start"].date().toString("yyyy-MM-dd")
-                self.date_end = self.view.filter_fields["date_end"].date().toString("yyyy-MM-dd")
-                
-                self.expenses_data = self.service.get_expenses(self.date_start, self.date_end)
-                table_rows = []
-                self.total_expenses = 0.0
-                
-                for e in self.expenses_data:
-                    table_rows.append([e.date, e.name, f"$ {e.total:.2f}"])
-                    self.total_expenses += e.total
-                    
-                fill_table(self.view.history_table, table_rows)
-                self.view.update_total(self.total_expenses) 
-            except Exception:
-                self.view.show_message("Error", "No se pudieron cargar los datos", "error")
+        self.load_combobox()
     
     def export_report(self):
         try:

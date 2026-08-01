@@ -9,7 +9,7 @@ class ExpensesService:
     def get_name_expenses(self):
         return get_name_expense_from_db()
     
-    def register_expense(self, expense):
+    def register_expense(self, expense, editable=False):
         if not expense:
             raise ValueError("Campos invalidos")
         
@@ -31,4 +31,6 @@ class ExpensesService:
         if expense["total"] <= 0:
             raise ValueError("El Monto debe que ser mayor que 0")
         
+        if editable:
+            return edit_expense_from_db(expense)
         return register_expense_from_db(expense)
