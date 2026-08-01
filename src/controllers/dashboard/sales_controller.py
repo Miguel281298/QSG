@@ -60,6 +60,7 @@ class SalesController:
         try:
             member_id = self.view.membership_fields["member_id"].text()
             member = self.service.get_member_info(member_id)
+            self.service_active = member.service_active
             self.view.display_member(member, self.mode_cart)
         except ValueError as e:
             self.view.show_message("Error", str(e), "error")
@@ -104,6 +105,10 @@ class SalesController:
 
     def register_membership_payment(self):
         try:
+            if not self.service_active:
+                self.view.show_message("Informacion", f"Servicio desactivado. Active el servicio o cambie por uno disponible", "info")
+                return
+            
             member_id = self.view.membership_fields["member_id"].text()
             service_name = self.view.membership_fields["service"].text()
             
@@ -173,6 +178,10 @@ class SalesController:
     
     def add_membership_to_cart(self):
         try:
+            if not self.service_active:
+                self.view.show_message("info", f"Servicio desactivado. Active el servicio o cambie por uno disponible.")
+                return
+            
             member_id = self.view.membership_fields["member_id"].text()
             service_name = self.view.membership_fields["service"].text()
             

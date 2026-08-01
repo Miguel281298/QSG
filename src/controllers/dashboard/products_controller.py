@@ -5,11 +5,12 @@ from services.products_service import ProductsService
 from utils.builders import fill_table, add_row_to_table
 
 class ProductsController:
-    def __init__(self, view, on_product_callback=None, on_service_callback=None):
+    def __init__(self, view, on_product_callback=None, on_service_callback=None, on_membership_cb=None):
         self.view = view
         self.service = ProductsService()
         self.on_product_callback = on_product_callback
         self.on_service_callback = on_service_callback
+        self.on_membership_cb = on_membership_cb
         self.editable = False
         self.id = None
         self.hidden_keys = ["id", "status", "is_service", "from_service"]
@@ -208,8 +209,10 @@ class ProductsController:
                     data = ["Servicio", service.name, f"${service.price:.2f}", f"{service.duration} días"]
                     self.view.update_row_data(row_index, data)
                     self.view.show_message("Éxito", "Servicio Actualizado")
-                    # if self.on_product_callback:
-                    #     self.on_product_callback()
+                    if self.on_service_callback:
+                        self.on_service_callback()
+                    if self.on_membership_cb:
+                        self.on_membership_cb()
                     
                 self.editable = False
                 self.id = None

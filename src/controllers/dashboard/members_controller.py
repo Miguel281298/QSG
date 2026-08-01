@@ -1,4 +1,5 @@
 from PyQt6.QtGui import QIcon, QColor
+from PyQt6.QtCore import Qt
 
 from services.members_service import MembersService
 from utils.builders import fill_table, add_row_to_table
@@ -11,6 +12,7 @@ class MembersController:
         self.editable = False
         self.change_service = None
         self.actions = [(QIcon("resource/edit.png"), self.handle_edit)]
+        self.hidden_keys = ["service_active"]
 
         self.setup_connections()
         self.load_members()
@@ -40,12 +42,12 @@ class MembersController:
             data = []
             row_colors = []            
             for m in members_data:
-                data.append([m.id, m.name, m.lastname, m.service, m.date_end, m.expiration])
+                data.append([m.service_active, m.id, m.name, m.lastname, m.service, m.date_end, m.expiration])
                 if m.expiration == "Vencido":
                     row_colors.append(QColor(200, 50, 50))
                 else:
                     row_colors.append(None)
-            fill_table(self.view.members_table, data, self.actions, row_colors)
+            fill_table(self.view.members_table, data, self.actions, row_colors, hidden_keys=self.hidden_keys)
         except Exception:
             self.view.show_message("Error", "No se pudieron cargar los miembros", "error")
 
@@ -91,15 +93,19 @@ class MembersController:
         try:
             table = self.view.members_table
             table.selectRow(row_index)
-
+            
+            self.service_active = table.item(row_index, 0).data(Qt.ItemDataRole.UserRole)["service_active"]
+            
             member_name = table.item(row_index, 1).text()
             member_lastname = table.item(row_index, 2).text()
             member_service = table.item(row_index, 3).text()
 
             self.view.member_fields["name"].setText(member_name)
             self.view.member_fields["lastname"].setText(member_lastname)
-
+            
             index = self.view.member_fields["service"].findText(member_service)
+            if not self.service_active:
+                index = 0
             self.view.member_fields["service"].setCurrentIndex(index)
             self.change_service = index
             self.editable = True
@@ -149,14 +155,16 @@ class MembersController:
         try:
             add_row_to_table(
                 self.view.members_table, 
-                [last_member.id, 
+                [last_member.service_active, 
+                last_member.id,
                 last_member.name, 
                 last_member.lastname, 
                 last_member.service, 
                 last_member.date_end, 
                 last_member.expiration],
                 self.view.members_table.rowCount(), 
-                self.actions)
+                self.actions,
+                hidden_keys=self.hidden_keys)
         except Exception:
             self.load_members()
     

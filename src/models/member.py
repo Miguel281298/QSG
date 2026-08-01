@@ -1,5 +1,5 @@
 class Member:
-    def __init__(self, id=None, name=None, lastname=None, service=None, price=None, date_end=None, expiration=None, is_active=1):
+    def __init__(self, id=None, name=None, lastname=None, service=None, price=None, date_end=None, expiration=None, is_active=1, service_active=1):
         self.id = id
         self.name = name
         self.lastname = lastname
@@ -8,6 +8,7 @@ class Member:
         self.date_end = date_end
         self.expiration = expiration
         self.is_active = is_active
+        self.service_active = service_active
 
     @classmethod
     def from_row(cls, data):
@@ -19,5 +20,6 @@ class Member:
             price=data["price"] if "price" in data.keys() else None,
             date_end=data["date_end"] if "date_end" in data.keys() else None,
             expiration=data["expiration"] if "expiration" in data.keys() else None,
-            is_active=data["is_active"] if "is_active" in data.keys() else 1
+            is_active=data["is_active"] if "is_active" in data.keys() else 1,
+            service_active=data["service_active"] if "service_active" in data.keys() else 1
         )

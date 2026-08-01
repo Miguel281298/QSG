@@ -32,7 +32,8 @@ def get_all_members_from_db():
                 WHEN ms.date_end <= date(?) THEN 'Vencido'    
                 WHEN CAST(julianday(ms.date_end) - julianday(date(?)) AS INTEGER) = 1 THEN '1 día'
                 ELSE CAST(julianday(ms.date_end) - julianday(date(?)) AS INTEGER) || ' días'
-            END AS expiration
+            END AS expiration,
+            s.is_active AS service_active
         FROM members AS m
         JOIN membership AS ms ON m.id = ms.member_id
         JOIN services AS s ON ms.service_id = s.id

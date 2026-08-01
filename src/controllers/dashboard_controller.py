@@ -78,8 +78,9 @@ class DashboardController:
                     self.controllers["sales"].on_membership_renewal = controller.load_members
             elif page_name == "products":
                 products_cb = self.controllers["sales"].reload_products if "sales" in self.controllers else None
+                membership_cb = self.controllers["sales"].search_member if "sales" in self.controllers else None
                 service_cb = self.controllers["members"].load_services if "members" in self.controllers else None
-                controller = controller_class(view, on_product_callback=products_cb, on_service_callback=service_cb)
+                controller = controller_class(view, on_product_callback=products_cb, on_service_callback=service_cb, on_membership_cb=membership_cb)
             elif page_name == "admin":
                 controller = controller_class(self.app_controller, view)
             else:

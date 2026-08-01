@@ -35,7 +35,7 @@ def get_all_products_from_db():
 def get_member_info_from_db(member_id):
     with get_connection() as conn:
         cursor = conn.cursor()
-        query = """ SELECT m.name, m.lastname, s.name As service, s.price
+        query = """ SELECT m.name, m.lastname, s.name As service, s.price, s.is_active As service_active
         FROM members  as m
         JOIN membership as ms ON m.id = ms.member_id  
         JOIN services as s ON ms.service_id = s.id
