@@ -429,7 +429,7 @@ QMessageBox QPushButton {
     color: white;
     border-radius: 6px;
     padding: 6px 10px;
-    max-width: 95px;
+    width: 95px;
     border: none;
 }
 

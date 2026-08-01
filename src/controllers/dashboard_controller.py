@@ -52,7 +52,7 @@ class DashboardController:
         # If it already exists, just show it
         if page_name in self.pages:
             if page_name == "members" and "sales" in self.controllers:
-                self.controllers["members"].on_sale_callback = self.controllers["sales"].refresh_sales_display
+                self.controllers["members"].on_sale_cb = self.controllers["sales"].refresh_sales_display
             if page_name == "sales" and "members" in self.controllers:
                 self.controllers["sales"].on_membership_renewal = self.controllers["members"].load_members
             self.view.set_page(self.pages[page_name])
@@ -66,21 +66,17 @@ class DashboardController:
         if controller_class:
             if page_name == "sales":
                 members_cb = self.controllers["members"].load_members if "members" in self.controllers else None
-                def refresh_history_cb():
-                    admin_ctrl = self.controllers.get("admin")
-                    if admin_ctrl and hasattr(admin_ctrl, "sales_history_controller"):
-                        admin_ctrl.sales_history_controller.filter_sales()
-                controller = controller_class(view, on_stock_change=self.refresh_products_if_exists, on_membership_renewal=members_cb, on_sale_registered=refresh_history_cb)
+                products_cb = self.controllers["products"].load_products if "products" in self.controllers else None
+                controller = controller_class(view, on_stock_change=products_cb, on_membership_renewal=members_cb, on_sale_history=self.sales_history_cb)
             elif page_name == "members":
                 sales_cb = self.controllers["sales"].refresh_sales_display if "sales" in self.controllers else None
-                controller = controller_class(view, on_sale_callback=sales_cb)
-                if "sales" in self.controllers:
-                    self.controllers["sales"].on_membership_renewal = controller.load_members
+                controller = controller_class(view, on_sale_cb=sales_cb, on_sale_history=self.sales_history_cb)
             elif page_name == "products":
                 products_cb = self.controllers["sales"].reload_products if "sales" in self.controllers else None
                 membership_cb = self.controllers["sales"].search_member if "sales" in self.controllers else None
                 service_cb = self.controllers["members"].load_services if "members" in self.controllers else None
-                controller = controller_class(view, on_product_callback=products_cb, on_service_callback=service_cb, on_membership_cb=membership_cb)
+                members_cb = self.controllers["members"].load_members if "members" in self.controllers else None
+                controller = controller_class(view, on_product_cb=products_cb, on_service_cb=service_cb, on_membership_cb=membership_cb, on_member_cb=members_cb)
             elif page_name == "admin":
                 controller = controller_class(self.app_controller, view)
             else:
@@ -111,7 +107,8 @@ class DashboardController:
     def handle_logout(self):
         if self.view.ask_logout_confirmation():
             self.app_controller.logout()
-            
-    def refresh_products_if_exists(self):
-        if "products" in self.controllers:
-            self.controllers["products"].load_products()
+    
+    def sales_history_cb(self):
+        admin_ctrl = self.controllers.get("admin")
+        if admin_ctrl and hasattr(admin_ctrl, "sales_history_controller"):
+            admin_ctrl.sales_history_controller.filter_sales()

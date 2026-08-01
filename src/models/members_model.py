@@ -45,102 +45,110 @@ def get_all_members_from_db():
         cursor.execute(query, (date_today, date_today, date_today))
         rows = cursor.fetchall()
         return [Member.from_row(row) for row in rows]
+
+def get_last_member(cursor, member_id):
+    date_today = date.today()
+    query = """ SELECT m.id, m.name, m.lastname, s.name AS service, ms.date_end,
+        CASE 
+            WHEN ms.date_end <= date(?) THEN 'Vencido'    
+            WHEN CAST(julianday(ms.date_end) - julianday(date(?)) AS INTEGER) = 1 THEN '1 día'
+            ELSE CAST(julianday(ms.date_end) - julianday(date(?)) AS INTEGER) || ' días'
+        END AS expiration
+    FROM members AS m
+    JOIN membership AS ms ON m.id = ms.member_id
+    JOIN services AS s ON ms.service_id = s.id
+    WHERE m.id = ?
+    ORDER BY ms.id DESC
+    LIMIT 1	"""
+    cursor.execute(query, (date_today, date_today, date_today, member_id))
+    row = cursor.fetchone()
+    return Member.from_row(row) if row else None
     
 def register_membership_from_db(member, editable, days_remaining=None):
     with get_connection() as conn:
-        cursor = conn.cursor()
-        
-        if not editable:
-            query = """ INSERT INTO members (name, lastname) VALUES (?, ?) """
-            cursor.execute(query, (member["name"], member["lastname"]))
-            member["id"] = cursor.lastrowid
-        else:
-            query = """ UPDATE members SET name = ?, lastname = ? WHERE id = ? """
-            cursor.execute(query, (member["name"], member["lastname"], member["id"]))
-        
-        date_start = date.today() + relativedelta(days = days_remaining)
-        
-        days_duration = duration.get(member["duration_service"], relativedelta(days=member["duration_service"]))
-        date_end = date_start + days_duration
-        
-        hour = time.strftime("%I:%M %p")
+        try:
+            cursor = conn.cursor()
             
-        query = """ INSERT INTO sales (date, hour, total) VALUES (?, ?, ?) """
-        cursor.execute(query, (date.today(), hour, member["price_service"]))
-        sale_id = cursor.lastrowid
-        
-        query = """ INSERT INTO details_sale (sale_id, service_id, quantity, price, subtotal) VALUES (?, ?, ?, ?, ?) """
-        cursor.execute(query, (sale_id, member["service_id"], 1, member["price_service"], member["price_service"]))
-        detail_sale_id = cursor.lastrowid
-        
-        query = """ INSERT INTO membership (member_id, service_id, detail_sale_id, date_start, date_end) VALUES (?, ?, ?, ?, ?) """
-        cursor.execute(query, (member["id"], member["service_id"], detail_sale_id, date_start, date_end))
-        
-        conn.commit()
-        return sale_id, member["id"]
-
-def get_last_member_from_db(member_id):
-    with get_connection() as conn:
-        cursor = conn.cursor()
-        date_today = date.today()
-        
-        query = """ SELECT m.id, m.name, m.lastname, s.name AS service, ms.date_end,
-            CASE 
-                WHEN ms.date_end <= date(?) THEN 'Vencido'    
-                WHEN CAST(julianday(ms.date_end) - julianday(date(?)) AS INTEGER) = 1 THEN '1 día'
-                ELSE CAST(julianday(ms.date_end) - julianday(date(?)) AS INTEGER) || ' días'
-            END AS expiration
-        FROM members AS m
-        JOIN membership AS ms ON m.id = ms.member_id
-        JOIN services AS s ON ms.service_id = s.id
-        WHERE m.id = ?
-        ORDER BY ms.id DESC
-        LIMIT 1	"""
-        cursor.execute(query, (date_today, date_today, date_today, member_id))
-        row = cursor.fetchone()
-        return Member.from_row(row) if row else None
-    
-def edit_member_from_db(member, is_same_service):
-    with get_connection() as conn:
-        cursor = conn.cursor()
-        
-        query = """ UPDATE members SET name = ?, lastname = ? WHERE id = ? """
-        cursor.execute(query, (member["name"], member["lastname"], member["id"]))
-        
-        if not is_same_service:
-            query = """ SELECT ms.id AS membership_id, ms.detail_sale_id, ds.sale_id, ms.date_start
-                FROM membership AS ms
-                JOIN details_sale AS ds ON ms.detail_sale_id = ds.id
-                WHERE ms.member_id = ?
-                ORDER BY ms.id DESC 
-                LIMIT 1 """
-            cursor.execute(query, (member["id"],))
-            result = cursor.fetchone()
+            if not editable:
+                query = """ INSERT INTO members (name, lastname) VALUES (?, ?) """
+                cursor.execute(query, (member["name"], member["lastname"]))
+                member["id"] = cursor.lastrowid
+            else:
+                query = """ UPDATE members SET name = ?, lastname = ? WHERE id = ? """
+                cursor.execute(query, (member["name"], member["lastname"], member["id"]))
             
-            if not result:
-                return None
-            
-            membership_id = result["membership_id"]
-            detail_sale_id = result["detail_sale_id"]
-            sale_id = result["sale_id"]
-            date_start = result["date_start"]
-            
-            date_start = datetime.strptime(date_start, "%Y-%m-%d").date()
+            date_start = date.today() + relativedelta(days = days_remaining)
             
             days_duration = duration.get(member["duration_service"], relativedelta(days=member["duration_service"]))
             date_end = date_start + days_duration
             
-            query = """ UPDATE details_sale SET service_id = ?, price = ?, subtotal = ? WHERE id = ? """
-            cursor.execute(query,(member["service_id"], member["price_service"], member["price_service"], detail_sale_id))
+            hour = time.strftime("%I:%M %p")
+                
+            query = """ INSERT INTO sales (date, hour, total) VALUES (?, ?, ?) """
+            cursor.execute(query, (date.today(), hour, member["price_service"]))
+            sale_id = cursor.lastrowid
             
-            query = """ UPDATE sales SET total = (SELECT SUM(subtotal) FROM details_sale WHERE sale_id = ?) WHERE id = ?"""
-            cursor.execute(query, (sale_id, sale_id))
+            query = """ INSERT INTO details_sale (sale_id, service_id, quantity, price, subtotal) VALUES (?, ?, ?, ?, ?) """
+            cursor.execute(query, (sale_id, member["service_id"], 1, member["price_service"], member["price_service"]))
+            detail_sale_id = cursor.lastrowid
             
-            query = """ UPDATE membership SET service_id = ?, date_end = ? WHERE id = ? """
-            cursor.execute(query, (member["service_id"], date_end, membership_id))
-        
-        conn.commit()
-        return get_last_member_from_db(member["id"])
+            query = """ INSERT INTO membership (member_id, service_id, detail_sale_id, date_start, date_end) VALUES (?, ?, ?, ?, ?) """
+            cursor.execute(query, (member["id"], member["service_id"], detail_sale_id, date_start, date_end))
+            
+            new_member = get_last_member(cursor, member["id"])
+            
+            conn.commit()
+            return sale_id, new_member
+        except Exception:
+            conn.rollback()
+            raise 
+    
+def edit_member_from_db(member, is_same_service):
+    with get_connection() as conn:
+        try:
+            cursor = conn.cursor()
+            
+            query = """ UPDATE members SET name = ?, lastname = ? WHERE id = ? """
+            cursor.execute(query, (member["name"], member["lastname"], member["id"]))
+            
+            if not is_same_service:
+                query = """ SELECT ms.id AS membership_id, ms.detail_sale_id, ds.sale_id, ms.date_start
+                    FROM membership AS ms
+                    JOIN details_sale AS ds ON ms.detail_sale_id = ds.id
+                    WHERE ms.member_id = ?
+                    ORDER BY ms.id DESC 
+                    LIMIT 1 """
+                cursor.execute(query, (member["id"],))
+                result = cursor.fetchone()
+                
+                if not result:
+                    return None
+                
+                membership_id = result["membership_id"]
+                detail_sale_id = result["detail_sale_id"]
+                sale_id = result["sale_id"]
+                date_start = result["date_start"]
+                
+                date_start = datetime.strptime(date_start, "%Y-%m-%d").date()
+                
+                days_duration = duration.get(member["duration_service"], relativedelta(days=member["duration_service"]))
+                date_end = date_start + days_duration
+                
+                query = """ UPDATE details_sale SET service_id = ?, price = ?, subtotal = ? WHERE id = ? """
+                cursor.execute(query,(member["service_id"], member["price_service"], member["price_service"], detail_sale_id))
+                
+                query = """ UPDATE sales SET total = (SELECT SUM(subtotal) FROM details_sale WHERE sale_id = ?) WHERE id = ?"""
+                cursor.execute(query, (sale_id, sale_id))
+                
+                query = """ UPDATE membership SET service_id = ?, date_end = ? WHERE id = ? """
+                cursor.execute(query, (member["service_id"], date_end, membership_id))
+            
+            updated_member = get_last_member(cursor, member["id"])
+            conn.commit()
+            return updated_member
+        except Exception:
+            conn.rollback()
+            raise
     
 def get_remaining_days_from_db(member_id):
     with get_connection() as conn:

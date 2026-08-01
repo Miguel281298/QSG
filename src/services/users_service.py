@@ -34,9 +34,6 @@ class UsersService:
             return edit_user_from_db(user)
         return register_user_from_db(user)
     
-    def get_last_user(self, user_id):
-        return get_last_user_from_db(user_id)
-    
     def delete_user(self, user_id):
         if not user_id:
             raise ValueError("Usuario no valido")

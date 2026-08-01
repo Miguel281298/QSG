@@ -5,12 +5,13 @@ from services.products_service import ProductsService
 from utils.builders import fill_table, add_row_to_table
 
 class ProductsController:
-    def __init__(self, view, on_product_callback=None, on_service_callback=None, on_membership_cb=None):
+    def __init__(self, view, on_product_cb=None, on_service_cb=None, on_membership_cb=None, on_member_cb=None):
         self.view = view
         self.service = ProductsService()
-        self.on_product_callback = on_product_callback
-        self.on_service_callback = on_service_callback
+        self.on_product_cb = on_product_cb
+        self.on_service_cb = on_service_cb
         self.on_membership_cb = on_membership_cb
+        self.on_member_cb = on_member_cb
         self.editable = False
         self.id = None
         self.hidden_keys = ["id", "status", "is_service", "from_service"]
@@ -51,22 +52,21 @@ class ProductsController:
                 1: self.hide_icon,
                 0: self.show_icon
             }
+            actions = [(self.edit_icon, self.handle_edit), (status_icons, self.handle_hide)]
             for p in products_data:
                 data.append([p.id, p.is_active, 0, 0, "Producto", p.name, f"${p.price:.2f}", f"{p.stock} unidades"])
                 if p.stock > 0:
                     row_colors.append(None)
                 else:
                     row_colors.append(QColor(200, 50, 50))
-            
-            actions = [(self.edit_icon, self.handle_edit), (status_icons, self.handle_hide)]
             fill_table(self.view.products_table, data, actions, row_colors, hidden_keys=self.hidden_keys)
         except Exception:
             self.view.show_message("Error", "No se pudieron cargar los productos", "error")
     
     def load_services(self):
         try:
-            row = self.view.products_table.rowCount()
             services_data = self.service.get_all_services()
+            row = self.view.products_table.rowCount()
             status_icons = {
                 1: self.hide_icon,
                 0: self.show_icon
@@ -100,22 +100,20 @@ class ProductsController:
             item = {"name": name, "type": kind, "price": price, "quantity": quantity}
             
             if not self.editable:
-                id = self.service.validations_item(item)
+                new_item = self.service.validations_item(item)
                 if item["type"] == "Producto":
                     self.view.show_message("Éxito", "Producto Registrado")
-                    new_item = self.service.get_last_product(id)
                     row_index = self.service.get_row_index() - 1
                     
-                    if self.on_product_callback:
-                        self.on_product_callback()
+                    if self.on_product_cb:
+                        self.on_product_cb()
                     
                 elif item["type"] == "Servicio":
                     self.view.show_message("Éxito", "Servicio Registrado")
-                    new_item = self.service.get_last_service(id)
                     row_index = self.view.products_table.rowCount()
                     
-                    if self.on_service_callback:
-                        self.on_service_callback()
+                    if self.on_service_cb:
+                        self.on_service_cb()
                 
                 self.refresh_products_display(new_item, item["type"], row_index)
                 self.view.clean_product_fields()
@@ -139,8 +137,8 @@ class ProductsController:
             hidden_data = table.item(row_index, 0).data(Qt.ItemDataRole.UserRole)
             self.id = hidden_data["id"]
             item_type = hidden_data["is_service"]
-            index = self.view.product_fields["type"].findData(item_type)
             name = table.item(row_index, 1).text()
+            index = self.view.product_fields["type"].findData(item_type)
             price = table.item(row_index, 2).text().replace("$", "").strip()
             quantity = table.item(row_index, 3).text().split()[0]
 
@@ -176,14 +174,16 @@ class ProductsController:
                 msg = "Elemento Ocultado" if new_status == 0 else "Elemento Activado"
                 self.view.show_message("Informacion", msg)
                 self.load_table()
-                if self.on_product_callback:
-                    self.on_product_callback()
-                if self.on_service_callback:
-                    self.on_service_callback()
+                if self.on_product_cb:
+                    self.on_product_cb()
+                if self.on_service_cb and self.on_member_cb:
+                    self.on_service_cb()
+                    self.on_member_cb()
+                
         except Exception as e:
             self.view.show_message("Error", str(e), "error")
 
-    def edition(self, item):
+    def edition(self, item, empty=False):
         try:
             selected_items = self.view.products_table.selectedItems()
             if not selected_items:
@@ -195,25 +195,24 @@ class ProductsController:
             action = self.view.confirm_edition()
             
             if action == "edit":
+                updated_item = self.service.validations_item(item, self.editable)
                 if item["type"] == "Producto":
-                    product = self.service.validations_item(item, self.editable)
-                    empty = str(product.stock) == "0"
-                    data = ["Producto", product.name, f"${product.price:.2f}", f"{product.stock} unidades"]
-                    self.view.update_row_data(row_index, data, empty)
+                    empty = str(updated_item.stock) == "0"
+                    data = ["Producto", updated_item.name, f"${updated_item.price:.2f}", f"{updated_item.stock} unidades"]
                     self.view.show_message("Éxito", "Producto Actualizado")
-                    if self.on_product_callback:
-                        self.on_product_callback()
+                    if self.on_product_cb:
+                        self.on_product_cb()
                         
                 elif item["type"] == "Servicio":
-                    service = self.service.validations_item(item, self.editable)
-                    data = ["Servicio", service.name, f"${service.price:.2f}", f"{service.duration} días"]
-                    self.view.update_row_data(row_index, data)
+                    data = ["Servicio", updated_item.name, f"${updated_item.price:.2f}", f"{updated_item.duration} días"]
                     self.view.show_message("Éxito", "Servicio Actualizado")
-                    if self.on_service_callback:
-                        self.on_service_callback()
+                    if self.on_service_cb:
+                        self.on_service_cb()
                     if self.on_membership_cb:
                         self.on_membership_cb()
-                    
+                
+                self.view.update_row_data(row_index, data, empty)
+                
                 self.editable = False
                 self.id = None
                 self.view.registration_mode()

@@ -30,22 +30,12 @@ class MembersService:
                     f"La Membresia aún esta vigente."
                     f"Límite máximo de anticipación: 5 días.")
         
-        sale_id, member_id = register_membership_from_db(member, editable, days_remaining)
-        
-        if not member_id:
-            raise ValueError("Error al registrar membresía")
-        
-        return sale_id, member_id
-    
-    def get_last_member(self, member_id):
-        if not member_id:
-            raise ValueError("ID de miembro invalido")
-        
-        member = get_last_member_from_db(member_id)
+        sale_id, member = register_membership_from_db(member, editable, days_remaining)
         
         if not member:
-            raise ValueError("Miembro no encontrado")
-        return member
+            raise ValueError("Error al registrar membresía")
+        
+        return sale_id, member
         
     def edit_member(self, member, is_same_service):
         if not member["id"]:
@@ -56,6 +46,9 @@ class MembersService:
         
         if not member["lastname"]:
             raise ValueError("Apellido Vacio")
+        
+        if not member["service_id"]:
+            raise ValueError("No se ha seleccionado un servicio")
         
         update_member = edit_member_from_db(member, is_same_service)
         

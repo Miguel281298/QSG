@@ -56,12 +56,6 @@ class ProductsService:
             else:
                 return register_service_from_db(item)
     
-    def get_last_product(self, product_id):
-        return get_last_product_from_db(product_id)
-    
-    def get_last_service(self, service_id):
-        return get_last_service_from_db(service_id)
-    
     def get_row_index(self):
         return get_row_index_from_db()
     

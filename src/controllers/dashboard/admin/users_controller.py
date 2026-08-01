@@ -42,9 +42,8 @@ class UsersController:
             user = {"username": username, "password": password}
             
             if not self.editable:
-                user_id = self.service.register_user(user)
+                new_user = self.service.register_user(user)
                 self.view.show_message("Éxito", "Usuario Registrado")
-                new_user = self.service.get_last_user(user_id)
                 self.refresh_users_display(new_user)
                 self.view.clean_user_fields()
             else:
@@ -92,7 +91,7 @@ class UsersController:
                                                              self.hidden_keys[1]: updated_user.password})
                 self.view.show_message("Éxito", "Usuario Actualizado")
                 self.view.registration_mode()
-                self.view.clean_user_fields()
+                self.cancel()
                 
         except ValueError as e:
             self.view.show_message("Validacion", str(e), "error")

@@ -5,10 +5,11 @@ from services.members_service import MembersService
 from utils.builders import fill_table, add_row_to_table
 
 class MembersController:
-    def __init__(self, view, on_sale_callback=None):
+    def __init__(self, view, on_sale_cb=None, on_sale_history=None):
         self.view = view
         self.service = MembersService()
-        self.on_sale_callback = on_sale_callback
+        self.on_sale_cb = on_sale_cb
+        self.on_sale_history = on_sale_history
         self.editable = False
         self.change_service = None
         self.actions = [(QIcon("resource/edit.png"), self.handle_edit)]
@@ -37,10 +38,11 @@ class MembersController:
             self.view.show_message("Error", "No se pudieron cargar los servicios", "error")
 
     def load_members(self):
+        self.cancel()
         try:
             members_data = self.service.get_all_members()
             data = []
-            row_colors = []            
+            row_colors = []
             for m in members_data:
                 data.append([m.service_active, m.id, m.name, m.lastname, m.service, m.date_end, m.expiration])
                 if m.expiration == "Vencido":
@@ -79,8 +81,8 @@ class MembersController:
                 sale_id, member_id = self.service.register_membership(member)
                 self.view.show_message("Éxito", "Miembro Registrado")
                 self.refresh_members_display(self.service.get_last_member(member_id))
-                if self.on_sale_callback:
-                    self.on_sale_callback(sale_id)
+                if self.on_sale_cb:
+                    self.on_sale_cb(sale_id)
                 self.view.clean_member_fields()
             else:
                 self.edit_member(member)
@@ -103,9 +105,10 @@ class MembersController:
             self.view.member_fields["name"].setText(member_name)
             self.view.member_fields["lastname"].setText(member_lastname)
             
-            index = self.view.member_fields["service"].findText(member_service)
             if not self.service_active:
                 index = 0
+            else: 
+                index = self.view.member_fields["service"].findText(member_service)
             self.view.member_fields["service"].setCurrentIndex(index)
             self.change_service = index
             self.editable = True
@@ -131,16 +134,17 @@ class MembersController:
                 updated_member = self.service.edit_member(member, is_same_service)
                 self.view.show_message("Éxito", "Miembro Actualizado")
                 self.view.update_row_data(row_index, updated_member)
-                if self.on_sale_callback:
-                    self.on_sale_callback()
+                if self.on_sale_cb:
+                    self.on_sale_cb()
             
             elif action == "new_sale":
-                sale_id, member_id = self.service.register_membership(member, editable=True)
+                sale_id, updated_member = self.service.register_membership(member, editable=True)
                 self.view.show_message("Éxito", "Membresia Registrada")
-                updated_member = self.service.get_last_member(member_id)
                 self.view.update_row_data(row_index, updated_member)
-                if self.on_sale_callback:
-                    self.on_sale_callback(sale_id)
+                if self.on_sale_cb:
+                    self.on_sale_cb(sale_id)
+                if self.on_sale_history:
+                    self.on_sale_history()
 
             self.editable = False
             self.view.registration_mode()

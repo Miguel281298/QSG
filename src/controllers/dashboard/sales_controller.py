@@ -2,14 +2,14 @@ from services.sales_service import SalesService
 from utils.builders import fill_table, add_row_to_table
 
 class SalesController:
-    def __init__(self, view, on_stock_change=None, on_membership_renewal=None, on_sale_registered=None):
+    def __init__(self, view, on_stock_change=None, on_membership_renewal=None, on_sale_history=None):
         self.total = 0.0
         self.view = view
         self.service = SalesService()
         self.on_stock_change = on_stock_change
         self.on_membership_renewal = on_membership_renewal
-        self.on_sale_registered = on_sale_registered
-        
+        self.on_sale_history = on_sale_history
+
         self.cart = []
         self.mode_cart = False
         
@@ -57,15 +57,16 @@ class SalesController:
             self.view.show_message("Error", "No se pudieron cargar las ventas", "error")
 
     def search_member(self):
-        try:
-            member_id = self.view.membership_fields["member_id"].text()
-            member = self.service.get_member_info(member_id)
-            self.service_active = member.service_active
-            self.view.display_member(member, self.mode_cart)
-        except ValueError as e:
-            self.view.show_message("Error", str(e), "error")
-        except Exception:
-            self.view.show_message("Error", "Ocurrió un error inesperado", "error")
+        member_id = self.view.membership_fields["member_id"].text()
+        if member_id:
+            try:
+                member = self.service.get_member_info(member_id)
+                self.service_active = member.service_active
+                self.view.display_member(member, self.mode_cart)
+            except ValueError as e:
+                self.view.show_message("Error", str(e), "error")
+            except Exception:
+                self.view.show_message("Error", "Ocurrió un error inesperado", "error")
 
     def search_product(self):
         try:
@@ -122,8 +123,8 @@ class SalesController:
             if self.on_membership_renewal:
                 self.on_membership_renewal()
             
-            if self.on_sale_registered:
-                self.on_sale_registered()
+            if self.on_sale_history:
+                self.on_sale_history()
         except ValueError as e:
             self.view.show_message("Error", str(e), "error")
         except Exception:
@@ -148,8 +149,8 @@ class SalesController:
             if self.on_stock_change:
                 self.on_stock_change()
             
-            if self.on_sale_registered:
-                self.on_sale_registered()
+            if self.on_sale_history:
+                self.on_sale_history()
         except ValueError as e:
             self.view.show_message("Error", str(e), "error")
         except Exception:
@@ -302,11 +303,14 @@ class SalesController:
             
             self.load_products()
             self.load_sales()
+            if self.on_membership_renewal:
+                self.on_membership_renewal()
+            
             self.view.table_title.setText("Ventas del Día")
             
             if self.on_stock_change:
                 self.on_stock_change()
-            if self.on_sale_registered:
-                self.on_sale_registered()
+            if self.on_sale_history:
+                self.on_sale_history()
         except Exception as e:
             self.view.show_message("Error", f"No se pudo procesar el cobro: {str(e)}", "error")

@@ -27,7 +27,7 @@ def get_member_by_id(member_id):
 def get_all_products_from_db():
     with get_connection() as conn:
         cursor = conn.cursor()
-        query = """ SELECT * FROM products WHERE is_active = 1 ORDER BY is_service DESC, name ASC """
+        query = """ SELECT * FROM products WHERE is_active = 1 ORDER BY is_service DESC, LOWER(name) ASC """
         cursor.execute(query)
         rows = cursor.fetchall()
         return [Product.from_row(row) for row in rows]
