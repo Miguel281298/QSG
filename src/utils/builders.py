@@ -43,6 +43,8 @@ def create_section(title, frame_name, config, fields):
             row += 1
         else:
             label = create_label(field["label"], "form-label")
+            if field.get("type", False):
+                fields["label"] = label
             if field["widget"] == QLineEdit:
                 widget = create_line_edit(field["placeholder"], "register", field.get("readonly", False))
                 if field.get("validator"):
@@ -250,6 +252,9 @@ def add_row_to_table(table, row_data, row_idx, actions=None, row_color=None, hid
         icon_cell_item = QTableWidgetItem("")
         icon_cell_item.setBackground(row_color)
         table.setItem(row_idx, current_col, icon_cell_item)
+        
+        if isinstance(icon, dict):
+            icon = icon[hidden_data["status"]]
         
         btn = insert_icon_to_table(icon)
         btn.clicked.connect(lambda checked, r=row_idx, cb=callback: cb(r))

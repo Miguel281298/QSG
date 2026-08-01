@@ -18,7 +18,7 @@ duration = {
 def get_all_services_from_db():
     with get_connection() as conn:
         cursor = conn.cursor()
-        cursor.execute("SELECT * FROM services")
+        cursor.execute("SELECT * FROM services WHERE is_active = 1")
         rows = cursor.fetchall()
         return [Service.from_row(row) for row in rows]
         

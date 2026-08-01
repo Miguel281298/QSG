@@ -6,13 +6,13 @@ from utils.builders import *
 
 class Products(QWidget):
     def __init__(self):
-        super().__init__()  
+        super().__init__()
         self.product_config = {
             "name": {"label": "Nombre", "widget": QLineEdit, "placeholder": "Ingrese el nombre"},
             "type": {"widget": QComboBox},
             "price": {"label": "Precio", "widget": QLineEdit, "placeholder": "Ingrese el precio", 
                       "validator": QRegularExpressionValidator(QRegularExpression(r"^[0-9]+(\.[0-9]{1,2})?$"))},
-            "stock": {"label": "Stock", "widget": QLineEdit, "placeholder": "Piezas disponibles", 
+            "quantity": {"label": "Stock", "widget": QLineEdit, "placeholder": "Piezas disponibles", "type": True, 
                       "validator": QRegularExpressionValidator(QRegularExpression(r"^[0-9]+$"))},
             "btn_register": {"text": "Registrar", "widget": QPushButton},
             "btn_cancel": {"text": "Cancelar", "widget": QPushButton}
@@ -54,7 +54,7 @@ class Products(QWidget):
         table_section.addWidget(create_search_section("search-product-frame", self.search_config, self.search_fields))
         
         self.products_table = create_table(
-            ["Tipo", "Nombre", "Precio", "Stock", "Editar", "Desactivar"],
+            ["Tipo", "Nombre", "Precio", "Stock / Cantidad", "Editar", "Desactivar"],
             resize_mode=QHeaderView.ResizeMode.ResizeToContents)
         header = self.products_table.horizontalHeader()
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
@@ -80,12 +80,13 @@ class Products(QWidget):
                 field.setText("")
             if isinstance(field, QComboBox):
                 field.setCurrentIndex(0)
+                field.setEnabled(True)
                 
-    def edition_mode(self):
-        self.title.setText("Edición de Producto")
+    def edition_mode(self, kind):
+        self.title.setText(f"Edición de {kind}")
         self.product_fields["btn_register"].setText("Editar")
         for field in self.product_fields.values():
-            if not isinstance(field, QPushButton):
+            if not isinstance(field, QPushButton) and not isinstance(field, QLabel):
                 field.setProperty("class", "editing")
                 field.style().unpolish(field)
                 field.style().polish(field)
@@ -94,7 +95,7 @@ class Products(QWidget):
         self.title.setText("Registro de Producto")
         self.product_fields["btn_register"].setText("Registrar")
         for field in self.product_fields.values():
-            if not isinstance(field, QPushButton):
+            if not isinstance(field, QPushButton) and not isinstance(field, QLabel):
                 field.setProperty("class", "register")
                 field.style().unpolish(field)
                 field.style().polish(field)
@@ -114,12 +115,9 @@ class Products(QWidget):
             return "edit"
         return "cancel"
     
-    def update_row_data(self, row_index, data):
-        empty = str(data.stock) == "0"
+    def update_row_data(self, row_index, values, empty=False):
         row_color = QColor(200, 50, 50) if empty else QBrush()
         font_color = QColor(255, 255, 255) if row_color == QBrush(QColor(200, 50, 50)) else QBrush()
-
-        values = ["Producto", data.name, f"${data.price:.2f}", f"{data.stock} unidades"]
         
         for col, val in enumerate(values):
             item = self.products_table.item(row_index, col)

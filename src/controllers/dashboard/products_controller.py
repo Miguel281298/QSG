@@ -5,23 +5,31 @@ from services.products_service import ProductsService
 from utils.builders import fill_table, add_row_to_table
 
 class ProductsController:
-    def __init__(self, view, on_product_callback=None):
+    def __init__(self, view, on_product_callback=None, on_service_callback=None):
         self.view = view
         self.service = ProductsService()
         self.on_product_callback = on_product_callback
+        self.on_service_callback = on_service_callback
         self.editable = False
         self.id = None
-        self.hidden_keys = ["id", "status"]
+        self.hidden_keys = ["id", "status", "is_service", "from_service"]
         self.edit_icon = QIcon("resource/edit.png")
         self.hide_icon = QIcon("resource/hide.png")
         self.show_icon = QIcon("resource/show.png")
 
         self.setup_connections()
-        self.load_products()
+        self.load_table()
         self.load_combobox()
+    
+    def load_table(self):
+        self.load_products()
+        self.load_services()
+        self.view.products_table.scrollToTop()
+        self.search_product()
 
     def setup_connections(self):
-        self.view.product_fields["btn_register"].clicked.connect(self.register_product)
+        self.view.product_fields["type"].currentTextChanged.connect(self.clasify_product)
+        self.view.product_fields["btn_register"].clicked.connect(self.register)
         self.view.product_fields["btn_cancel"].clicked.connect(self.cancel)
         self.view.search_fields["product_name"].returnPressed.connect(self.search_product)
         self.view.search_fields["btn_search"].clicked.connect(self.search_product)
@@ -30,8 +38,8 @@ class ProductsController:
     def load_combobox(self):
         combo = self.view.product_fields["type"]
         combo.addItem("------- Seleccionar el tipo -------")
-        combo.addItem("Producto")
-        combo.addItem("Servicio")
+        combo.addItem("Producto", 0)
+        combo.addItem("Servicio", 1)
 
     def load_products(self):
         try:
@@ -43,7 +51,7 @@ class ProductsController:
                 0: self.show_icon
             }
             for p in products_data:
-                data.append([p.id, p.is_active, "Producto", p.name, f"${p.price:.2f}", f"{p.stock} unidades"])
+                data.append([p.id, p.is_active, 0, 0, "Producto", p.name, f"${p.price:.2f}", f"{p.stock} unidades"])
                 if p.stock > 0:
                     row_colors.append(None)
                 else:
@@ -51,53 +59,98 @@ class ProductsController:
             
             actions = [(self.edit_icon, self.handle_edit), (status_icons, self.handle_hide)]
             fill_table(self.view.products_table, data, actions, row_colors, hidden_keys=self.hidden_keys)
-            self.search_product()
         except Exception:
             self.view.show_message("Error", "No se pudieron cargar los productos", "error")
-
-    def register_product(self):
+    
+    def load_services(self):
+        try:
+            row = self.view.products_table.rowCount()
+            services_data = self.service.get_all_services()
+            status_icons = {
+                1: self.hide_icon,
+                0: self.show_icon
+            }
+            actions = [(self.edit_icon, self.handle_edit), (status_icons, self.handle_hide)]
+            for s in services_data:
+                row_data = [s.id, s.is_active, s.is_service, 1, "Servicio", s.name, f"${s.price:.2f}", f"{s.duration} días"]
+                add_row_to_table(self.view.products_table, row_data, row, actions, hidden_keys=self.hidden_keys)
+                row += 1
+        except Exception:
+            self.view.show_message("Error", f"No se pudieron cargar los servicios", "error")
+    
+    def clasify_product(self):
+        item_type = self.view.product_fields["type"].currentData()
+        if item_type:
+            self.view.title.setText("Registro de Servicio")
+            self.view.product_fields["label"].setText("Vigencia")
+            self.view.product_fields["quantity"].setPlaceholderText("Ingrese los días de duración")
+        else:
+            self.view.title.setText("Registro de Producto")
+            self.view.product_fields["label"].setText("Stock")
+            self.view.product_fields["quantity"].setPlaceholderText("Piezas disponibles")
+    
+    def register(self):
         try:
             name = self.view.product_fields["name"].text().strip()
             kind = self.view.product_fields["type"].currentText() if self.view.product_fields["type"].currentIndex() != 0 else None
             price = self.view.product_fields["price"].text().strip()
-            stock = self.view.product_fields["stock"].text().strip()
+            quantity = self.view.product_fields["quantity"].text().strip()
             
-            product = {"name": name, "type": kind, "price": price, "stock": stock}
+            item = {"name": name, "type": kind, "price": price, "quantity": quantity}
             
             if not self.editable:
-                product_id = self.service.register_product(product)
-                self.view.show_message("Éxito", "Producto Registrado")
-                new_product = self.service.get_last_product(product_id)
-                self.refresh_products_display(new_product)
+                id = self.service.validations_item(item)
+                if item["type"] == "Producto":
+                    self.view.show_message("Éxito", "Producto Registrado")
+                    new_item = self.service.get_last_product(id)
+                    row_index = self.service.get_row_index() - 1
+                    
+                    if self.on_product_callback:
+                        self.on_product_callback()
+                    
+                elif item["type"] == "Servicio":
+                    self.view.show_message("Éxito", "Servicio Registrado")
+                    new_item = self.service.get_last_service(id)
+                    row_index = self.view.products_table.rowCount()
+                    
+                    if self.on_service_callback:
+                        self.on_service_callback()
                 
-                if self.on_product_callback:
-                    self.on_product_callback()
+                self.refresh_products_display(new_item, item["type"], row_index)
                 self.view.clean_product_fields()
-                
+            
             else:
-                self.edit_product(product)
+                if item["type"] == "Producto":
+                    self.edition(item)
+                elif item["type"] == "Servicio":
+                    self.edition(item)
         
         except ValueError as e:
             self.view.show_message("Error", str(e), "error")
-        except:
-            self.view.show_message("Error", "Problemas con la conexión", "error")
+        except Exception as e:
+            self.view.show_message("Error", "Problemas con la conexión " + str(e), "error")
             
     def handle_edit(self, row_index):
         try:
             table = self.view.products_table
             table.selectRow(row_index)
 
-            self.id = table.item(row_index, 0).data(Qt.ItemDataRole.UserRole)["id"]
-            product_name = table.item(row_index, 1).text()
-            product_price = table.item(row_index, 2).text().replace("$", "").strip()
-            product_stock = table.item(row_index, 3).text().split()[0]
+            hidden_data = table.item(row_index, 0).data(Qt.ItemDataRole.UserRole)
+            self.id = hidden_data["id"]
+            item_type = hidden_data["is_service"]
+            index = self.view.product_fields["type"].findData(item_type)
+            name = table.item(row_index, 1).text()
+            price = table.item(row_index, 2).text().replace("$", "").strip()
+            quantity = table.item(row_index, 3).text().split()[0]
 
-            self.view.product_fields["name"].setText(product_name)
-            self.view.product_fields["price"].setText(product_price)
-            self.view.product_fields["stock"].setText(product_stock)
+            self.view.product_fields["name"].setText(name)
+            self.view.product_fields["type"].setCurrentIndex(index)
+            self.view.product_fields["type"].setEnabled(False)
+            self.view.product_fields["price"].setText(price)
+            self.view.product_fields["quantity"].setText(quantity)
 
             self.editable = True
-            self.view.edition_mode()
+            self.view.edition_mode("Producto" if item_type == 0 else "Servicio")
         except Exception:
             self.view.show_message("Error", "Problemas al obtener los datos del producto", "error")
     
@@ -107,40 +160,56 @@ class ProductsController:
             if not item:
                 raise ValueError("Fila vacia o no seleccionada")
             
-            product = item.data(Qt.ItemDataRole.UserRole)
-            if product["id"] == 1:
+            item = item.data(Qt.ItemDataRole.UserRole)
+            if item["id"] == 1 and not item["from_service"]:
                 self.view.show_message("Informacion", "Este producto no puede ser ocultado")
                 return
             
-            new_status = 0 if product["status"] == 1 else 1
-            success = self.service.update_product_status(product["id"], new_status)
+            new_status = 0 if item["status"] == 1 else 1
+            if item["is_service"] == 0 and not item["from_service"]:
+                success = self.service.update_product_status(item["id"], new_status)
+            else:
+                success = self.service.update_service_status(item["id"], new_status)
             
             if success:
-                msg = "Producto Ocultado" if new_status == 0 else "Producto Activado"
+                msg = "Elemento Ocultado" if new_status == 0 else "Elemento Activado"
                 self.view.show_message("Informacion", msg)
-                self.load_products()
+                self.load_table()
                 if self.on_product_callback:
                     self.on_product_callback()
+                if self.on_service_callback:
+                    self.on_service_callback()
         except Exception as e:
             self.view.show_message("Error", str(e), "error")
 
-    def edit_product(self, product):
+    def edition(self, item):
         try:
             selected_items = self.view.products_table.selectedItems()
             if not selected_items:
                 return
                 
             row_index = selected_items[0].row()
-            product["id"] = self.id
+            item["id"] = self.id
 
             action = self.view.confirm_edition()
             
             if action == "edit":
-                updated_product = self.service.register_product(product, self.editable)
-                self.view.update_row_data(row_index, updated_product)
-                self.view.show_message("Éxito", "Producto Actualizado")
-                if self.on_product_callback:
-                    self.on_product_callback()
+                if item["type"] == "Producto":
+                    product = self.service.validations_item(item, self.editable)
+                    empty = str(product.stock) == "0"
+                    data = ["Producto", product.name, f"${product.price:.2f}", f"{product.stock} unidades"]
+                    self.view.update_row_data(row_index, data, empty)
+                    self.view.show_message("Éxito", "Producto Actualizado")
+                    if self.on_product_callback:
+                        self.on_product_callback()
+                        
+                elif item["type"] == "Servicio":
+                    service = self.service.validations_item(item, self.editable)
+                    data = ["Servicio", service.name, f"${service.price:.2f}", f"{service.duration} días"]
+                    self.view.update_row_data(row_index, data)
+                    self.view.show_message("Éxito", "Servicio Actualizado")
+                    # if self.on_product_callback:
+                    #     self.on_product_callback()
                     
                 self.editable = False
                 self.id = None
@@ -150,18 +219,21 @@ class ProductsController:
         except ValueError as e:
             self.view.show_message("Validacion", str(e), "error")
         except Exception as e:
-            self.view.show_message("Error", f"No se pudo editar el producto {str(e)}", "error")
+            self.view.show_message("Error", f"No se pudo terminar la edicion {str(e)}", "error")
     
-    def refresh_products_display(self, last_product):
-        row_color = QColor(200, 50, 50) if last_product.stock == 0 else None
+    def refresh_products_display(self, last_item, from_service, row_index, row_color=None):
+        if last_item.is_service == 0:
+            row_color = QColor(200, 50, 50) if last_item.stock == 0 else None
         add_row_to_table(self.view.products_table, 
-                         [last_product.id, 
-                          last_product.is_active,
-                          "Producto",
-                          last_product.name, 
-                          f"${last_product.price:.2f}", 
-                          f"{last_product.stock} unidades"],
-                         self.view.products_table.rowCount(),
+                         [last_item.id, 
+                          last_item.is_active,
+                          last_item.is_service,
+                          1 if from_service == "Servicio" else 0,
+                          "Producto" if last_item.is_service == 0 else "Servicio",
+                          last_item.name, 
+                          f"${last_item.price:.2f}", 
+                          f"{last_item.stock} unidades" if last_item.is_service == 0 else f"{last_item.duration} días"],
+                         row_index,
                          [(self.edit_icon, self.handle_edit), (self.hide_icon, self.handle_hide)],
                          row_color,
                          hidden_keys=self.hidden_keys)
