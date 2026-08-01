@@ -11,13 +11,20 @@ class MembersController:
         self.on_sale_cb = on_sale_cb
         self.on_sale_history = on_sale_history
         self.editable = False
+        self.id = None
         self.change_service = None
-        self.actions = [(QIcon("resource/edit.png"), self.handle_edit)]
-        self.hidden_keys = ["service_active"]
+        self.edit_icon = QIcon("resource/edit.png")
+        self.hide_icon = QIcon("resource/hide.png")
+        self.show_icon = QIcon("resource/show.png")
+        self.hidden_keys = ["status", "service_active"]
 
         self.setup_connections()
-        self.load_members()
         self.load_services()
+        self.load_table()
+        
+    def load_table(self):
+        self.load_members()
+        self.search_member()
 
     def setup_connections(self):
         self.view.member_fields["service"].currentIndexChanged.connect(self.show_price)
@@ -25,6 +32,7 @@ class MembersController:
         self.view.member_fields["btn_cancel"].clicked.connect(self.cancel)
         self.view.search_fields["member_data"].returnPressed.connect(self.search_member)
         self.view.search_fields["btn_search"].clicked.connect(self.search_member)
+        self.view.search_fields["show_inactive"].clicked.connect(self.search_member)
 
     def load_services(self):
         try:
@@ -43,8 +51,13 @@ class MembersController:
             members_data = self.service.get_all_members()
             data = []
             row_colors = []
+            status_icons = {
+                1: self.hide_icon,
+                0: self.show_icon
+            }
+            self.actions = [(self.edit_icon, self.handle_edit), (status_icons, self.handle_hide)]
             for m in members_data:
-                data.append([m.service_active, m.id, m.name, m.lastname, m.service, m.date_end, m.expiration])
+                data.append([m.is_active, m.service_active, m.id, m.name, m.lastname, m.service, m.date_end, m.expiration])
                 if m.expiration == "Vencido":
                     row_colors.append(QColor(200, 50, 50))
                 else:
@@ -154,12 +167,33 @@ class MembersController:
             self.view.show_message("Error", str(e), "error")
         except Exception:
             self.view.show_message("Error", "Error al editar el miembro", "error")
+            
+    def handle_hide(self, row_index):
+        try:
+            item = self.view.members_table.item(row_index, 0)
+            if not item:
+                raise ValueError("Fila vacia o no seleccionada")
+            
+            item = item.data(Qt.ItemDataRole.UserRole)
+            member_id = self.view.members_table.item(row_index, 0).text()
+            
+            new_status = 0 if item["status"] == 1 else 1
+            success = self.service.update_member_status(member_id, new_status)
+            
+            if success:
+                msg = "Miembro Ocultado" if new_status == 0 else "Miembro Activado"
+                self.view.show_message("Informacion", msg)
+                self.load_table()
+                
+        except Exception as e:
+            self.view.show_message("Error", str(e), "error")
     
     def refresh_members_display(self, last_member):
         try:
             add_row_to_table(
                 self.view.members_table, 
-                [last_member.service_active, 
+                [last_member.is_active,
+                last_member.service_active, 
                 last_member.id,
                 last_member.name, 
                 last_member.lastname, 
@@ -180,4 +214,5 @@ class MembersController:
     
     def search_member(self):
         text = self.view.search_fields["member_data"].text()
-        self.view.search_member(text)
+        show_all = self.view.search_fields["show_inactive"].isChecked()
+        self.view.search_member(text, show_all)

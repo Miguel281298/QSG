@@ -20,7 +20,8 @@ class Members(QWidget):
         self.search_config = {
             "member_data": {"label": "Miembro a buscar", "widget": QLineEdit, "placeholder": "ID, Nombre o Apellido",
                             "validator": QRegularExpressionValidator(QRegularExpression(r"^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s]*$"))},
-            "btn_search": {"text": "Buscar", "widget": QPushButton}
+            "btn_search": {"text": "Buscar", "widget": QPushButton},
+            "show_inactive": {"label": "Mostrar inactivos", "widget": QCheckBox}
         }
 
         self.member_fields = {}
@@ -30,7 +31,7 @@ class Members(QWidget):
 
     def initialize_ui(self):
         main_layout = QVBoxLayout()
-        main_layout.setContentsMargins(150, 10, 150, 15)
+        main_layout.setContentsMargins(130, 10, 130, 15)
         main_layout.setSpacing(20)
         
         logo = create_image(350, 130, "resource/logo.png")
@@ -54,7 +55,7 @@ class Members(QWidget):
         table_section.addWidget(create_search_section("search-frame", self.search_config, self.search_fields))
         
         self.members_table = create_table(
-            ["ID", "Nombre(s)", "Apellidos", "Servicio", "Fecha Fin", "Vencimiento", "Editar"],
+            ["ID", "Nombre(s)", "Apellidos", "Servicio", "Fecha Fin", "Vencimiento", "Editar", "Ocultar"],
             resize_mode=QHeaderView.ResizeMode.ResizeToContents)
         header = self.members_table.horizontalHeader()
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
@@ -137,14 +138,30 @@ class Members(QWidget):
         icon_item = self.members_table.item(row_index, column_icon)
         if icon_item:
             icon_item.setBackground(row_color)
-        
-    def search_member(self, text):
+    
+    def search_member(self, text, show_all=False):
         search_text = text.lower()
+        show_all = self.search_fields["show_inactive"].isChecked()
+        
         for row in range(self.members_table.rowCount()):
-            match = False
-            for column in [0, 1, 2]: 
-                item = self.members_table.item(row, column)
-                if item and search_text in item.text().lower():
-                    match = True
-                    break
-            self.members_table.setRowHidden(row, not match) #  They hiden the rows that don't match the search text
+            item = self.members_table.item(row, 0)
+            if not item:
+                continue
+                
+            member = item.data(Qt.ItemDataRole.UserRole)
+            is_active = member["status"]
+                
+            pass_active_filter = show_all or is_active == 1
+            
+            pass_search_filter = True
+            if search_text:
+                match = False
+                for column in [0, 1, 2]:
+                    cell_item = self.members_table.item(row, column)
+                    if cell_item and search_text in cell_item.text().lower():
+                        match = True
+                        break
+                pass_search_filter = match
+                
+            should_hide = not (pass_active_filter and pass_search_filter)
+            self.members_table.setRowHidden(row, should_hide)

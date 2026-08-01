@@ -20,8 +20,8 @@ class ProductsController:
         self.show_icon = QIcon("resource/show.png")
 
         self.setup_connections()
-        self.load_table()
         self.load_combobox()
+        self.load_table()
     
     def load_table(self):
         self.load_products()
@@ -247,6 +247,6 @@ class ProductsController:
         self.view.clean_product_fields()
         
     def search_product(self):
-        product_name = self.view.search_fields["product_name"].text()
+        text = self.view.search_fields["item_data"].text()
         show_all = self.view.search_fields["show_inactive"].isChecked()
-        self.view.search_product(product_name, show_all)
+        self.view.search_product(text, show_all)

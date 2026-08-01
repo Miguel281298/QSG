@@ -56,3 +56,6 @@ class MembersService:
             raise ValueError("Error al editar miembro")
         
         return update_member
+    
+    def update_member_status(self, member_id, new_status):
+        return update_member_status_from_db(member_id, new_status)

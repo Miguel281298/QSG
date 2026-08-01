@@ -33,7 +33,8 @@ def get_all_members_from_db():
                 WHEN CAST(julianday(ms.date_end) - julianday(date(?)) AS INTEGER) = 1 THEN '1 día'
                 ELSE CAST(julianday(ms.date_end) - julianday(date(?)) AS INTEGER) || ' días'
             END AS expiration,
-            s.is_active AS service_active
+            s.is_active AS service_active,
+            m.is_active
         FROM members AS m
         JOIN membership AS ms ON m.id = ms.member_id
         JOIN services AS s ON ms.service_id = s.id
@@ -168,3 +169,11 @@ def get_remaining_days_from_db(member_id):
         row = cursor.fetchone()
         
         return row[0] if row else 0
+
+def update_member_status_from_db(member_id, new_status):
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        query = """ UPDATE members SET is_active = ? WHERE id = ? """
+        cursor.execute(query, (new_status, member_id))
+        conn.commit()
+        return True

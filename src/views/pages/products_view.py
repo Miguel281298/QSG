@@ -18,7 +18,7 @@ class Products(QWidget):
             "btn_cancel": {"text": "Cancelar", "widget": QPushButton}
         }
         self.search_config = {
-            "product_name": {"label": "Producto a buscar", "widget": QLineEdit, "placeholder": "Ingrese Nombre"},
+            "item_data": {"label": "Producto a buscar", "widget": QLineEdit, "placeholder": "Tipo, Nombre"},
             "btn_search": {"text": "Buscar", "widget": QPushButton},
             "show_inactive": {"label": "Mostrar inactivos", "widget": QCheckBox}
         }
@@ -49,9 +49,9 @@ class Products(QWidget):
         table_section = QVBoxLayout()
         table_section.setSpacing(0)
 
-        table_title = create_label("Productos", "title-label")
+        table_title = create_label("Productos y Servicios", "title-label")
         table_section.addWidget(table_title)
-        table_section.addWidget(create_search_section("search-product-frame", self.search_config, self.search_fields))
+        table_section.addWidget(create_search_section("search-frame", self.search_config, self.search_fields))
         
         self.products_table = create_table(
             ["Tipo", "Nombre", "Precio", "Stock / Cantidad", "Editar", "Desactivar"],
@@ -132,8 +132,8 @@ class Products(QWidget):
             if icon_item:
                 icon_item.setBackground(row_color)
     
-    def search_product(self, product_name, show_all=False):
-        product_name = product_name.lower()
+    def search_product(self, text, show_all=False):
+        search_text = text.lower()
         show_all = self.search_fields["show_inactive"].isChecked()
         
         for row in range(self.products_table.rowCount()):
@@ -146,10 +146,15 @@ class Products(QWidget):
                 
             pass_active_filter = show_all or is_active == 1
             
-            name_item = self.products_table.item(row, 1)
             pass_search_filter = True
-            if product_name and name_item:
-                pass_search_filter = product_name in name_item.text().lower()
+            if search_text:
+                match = False
+                for column in [0, 1]:
+                    cell_item = self.products_table.item(row, column)
+                    if cell_item and search_text in cell_item.text().lower():
+                        match = True
+                        break
+                pass_search_filter = match
                 
             should_hide = not (pass_active_filter and pass_search_filter)
             self.products_table.setRowHidden(row, should_hide)

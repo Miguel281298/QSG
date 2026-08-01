@@ -75,7 +75,7 @@ QLineEdit:focus, QComboBox:focus, QSpinBox:focus {
     border: 2px solid #d32700;
 }
 
-QFrame#search-frame QLineEdit, QFrame#search-product-frame QLineEdit {
+QFrame#search-frame QLineEdit {
     background-color: #ede7c4;
 }
 
@@ -222,11 +222,7 @@ QFrame#user-frame {
 }
 
 QFrame#search-frame {
-    max-width: 580px
-}
-
-QFrame#search-product-frame {
-    max-width: 690px
+    max-width: 730px
 }
 
 QFrame#filter-frame {
@@ -257,7 +253,7 @@ QFrame#footer {
     margin: 0;
 }
 
-QFrame#search-frame, QFrame#search-product-frame {
+QFrame#search-frame {
     border: none;
 }
 
