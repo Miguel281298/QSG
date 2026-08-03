@@ -146,7 +146,12 @@ class ProductsController:
             self.view.product_fields["type"].setCurrentIndex(index)
             self.view.product_fields["type"].setEnabled(False)
             self.view.product_fields["price"].setText(price)
-            self.view.product_fields["quantity"].setText(quantity)
+            if self.id == 1 and hidden_data["from_service"] == 0:
+                self.view.product_fields["quantity"].setText("N/A")
+                self.view.product_fields["quantity"].setEnabled(False)
+            else:
+                self.view.product_fields["quantity"].setText(quantity)
+                self.view.product_fields["quantity"].setEnabled(True)
 
             self.editable = True
             self.view.edition_mode("Producto" if item_type == 0 else "Servicio")

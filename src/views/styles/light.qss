@@ -360,6 +360,11 @@ QTableWidget {
     border: 2px solid #D4AF37;
     qproperty-alternatingRowColors: true;
     alternate-background-color: #ede7c4;
+    outline: none;
+}
+
+QTableWidget::item:hover {
+    background-color: transparent;
 }
 
 QTableWidget::item:selected {

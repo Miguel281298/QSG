@@ -99,8 +99,12 @@ class Sales(QWidget):
 
     def display_product(self, product, mode_cart):
         self.product_fields["price"].setText(f"$ {product.price:.2f}")
-        self.product_fields["stock"].setText(str(product.stock))
-        self.product_fields["quantity"].setRange(min(1, product.stock), product.stock)
+        if product.id == 1:
+            self.product_fields["stock"].setText("N/A")
+            self.product_fields["quantity"].setRange(1, 25)
+        else:
+            self.product_fields["stock"].setText(str(product.stock))
+            self.product_fields["quantity"].setRange(min(1, product.stock), product.stock)
         self.product_fields["quantity"].setValue(min(1, product.stock))
         if not mode_cart:
             self.product_fields["btn_sale"].setEnabled(True)

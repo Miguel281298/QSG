@@ -59,7 +59,6 @@ class Products(QWidget):
         header = self.products_table.horizontalHeader()
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
-        header.setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
         table_section.addWidget(self.products_table)
 
         main_layout.addLayout(table_section)
@@ -78,6 +77,7 @@ class Products(QWidget):
         for field in self.product_fields.values():
             if isinstance(field, QLineEdit):
                 field.setText("")
+                field.setEnabled(True)
             if isinstance(field, QComboBox):
                 field.setCurrentIndex(0)
                 field.setEnabled(True)
