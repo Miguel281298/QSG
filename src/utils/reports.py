@@ -1,4 +1,4 @@
-from datetime import date
+from PyQt6.QtCore import QDate
 from pathlib import Path
 import pandas as pd
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
@@ -9,11 +9,23 @@ def get_home_path():
         home_path = Path.home() / "Desktop"
     return home_path
 
-def export_excel(file_name, report_data):
-    today = date.today()
-    file_path = get_home_path() / "Reportes QSG" / str(today.year)
-    file_path.mkdir(parents=True, exist_ok=True)
-    file_path = file_path / file_name
+def get_report_file_path(prev_month, filename=None):
+    if filename is None:
+        months = {
+            1: "Enero", 2: "Febrero", 3: "Marzo", 4: "Abril", 
+            5: "Mayo", 6: "Junio", 7: "Julio", 8: "Agosto", 
+            9: "Septiembre", 10: "Octubre", 11: "Noviembre", 12: "Diciembre"
+        }
+        filename = f"{months[prev_month.month()]}_{prev_month.year()}"
+        
+    dir_path = get_home_path() / "Reportes QSG" / str(prev_month.year())
+    file_path = dir_path / (filename + ".xlsx")
+    file_path.parent.mkdir(parents=True, exist_ok=True)
+    return file_path
+
+def export_excel(report_data, prev_month, filename=None):
+    
+    file_path = get_report_file_path(prev_month, filename)
 
     sales = report_data.get('sales', [])
     memberships = []
@@ -29,7 +41,7 @@ def export_excel(file_name, report_data):
     expenses_list = report_data.get('expenses', [])
     expenses = [[e.date, e.name, e.total] for e in expenses_list]
 
-    df_m = pd.DataFrame(memberships, columns=['Fecha', 'Hora', 'Tipo de Membresía', 'Cantidad', 'Precio', 'Total'])
+    df_m = pd.DataFrame(memberships, columns=['Fecha', 'Hora', 'Plan', 'Cantidad', 'Precio', 'Total'])
     df_p = pd.DataFrame(products, columns=['Fecha', 'Hora', 'Producto', 'Cantidad', 'Precio', 'Total'])
     df_e = pd.DataFrame(expenses, columns=['Fecha', 'Concepto', 'Monto'])
     

@@ -1,4 +1,5 @@
 from PyQt6.QtWidgets import QDialog
+from PyQt6.QtCore import QDate
 
 from controllers.dashboard.admin.dialog_controller import DialogController
 from services.sales_service import SalesService
@@ -58,7 +59,8 @@ class SalesHistoryController:
         try:
             dialog_controller = DialogController(self.view, mode='filename')
             if dialog_controller.execute() == QDialog.DialogCode.Accepted:
-                filename = dialog_controller.view.input.text() + ".xlsx"
+                filename = dialog_controller.view.input.text()
+                prev_month = QDate.fromString(self.params[0], "yyyy-MM-dd")
                 
                 report_data = ReportService.build_report_data(
                     sales_data=self.sales_data,
@@ -69,7 +71,7 @@ class SalesHistoryController:
                     type_sale=self.type_sale
                 )
                 
-                export_excel(filename, report_data)
+                export_excel(report_data, prev_month, filename)
                 self.view.show_message("Éxito", "Reporte exportado exitosamente")
         except Exception:
             self.view.show_message("Error", "No se pudo generar el archivo", "error")

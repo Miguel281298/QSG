@@ -1,5 +1,10 @@
+from PyQt6.QtCore import QDate
+
 from services.sales_service import SalesService
+from services.report_service import ReportService
+
 from utils.builders import fill_table, add_row_to_table
+from utils.reports import get_report_file_path, export_excel
 
 class SalesController:
     def __init__(self, view, on_stock_change=None, on_membership_renewal=None, on_sale_history=None):
@@ -16,6 +21,7 @@ class SalesController:
         self.setup_connections()
         self.load_products()
         self.load_sales()
+        self.export_monthly_report()
     
     def setup_connections(self):
         self.view.membership_fields["member_id"].returnPressed.connect(self.search_member)
@@ -314,3 +320,17 @@ class SalesController:
                 self.on_sale_history()
         except Exception as e:
             self.view.show_message("Error", f"No se pudo procesar el cobro: {str(e)}", "error")
+    
+    def export_monthly_report(self):
+        date = QDate(2028,1,26)
+        prev_month = date.addMonths(-1)
+        file_path = get_report_file_path(prev_month)
+        
+        if file_path.exists():
+            return
+        
+        date_start = f"{prev_month.year():04d}-{prev_month.month():02d}-01"
+        date_end = f"{prev_month.year():04d}-{prev_month.month():02d}-{prev_month.daysInMonth():02d}"
+        
+        data = ReportService.build_report_data(date_start=date_start, date_end=date_end)
+        export_excel(data, prev_month)

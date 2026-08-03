@@ -138,7 +138,8 @@ class ExpensesController:
         try:
             dialog_controller = DialogController(self.view, mode='filename')
             if dialog_controller.execute() == QDialog.DialogCode.Accepted:
-                filename = dialog_controller.view.input.text() + ".xlsx"
+                filename = dialog_controller.view.input.text()
+                prev_month = QDate.fromString(self.date_start, "yyyy-MM-dd")
                 
                 report_data = ReportService.build_report_data(
                     expenses_data=self.expenses_data,
@@ -147,7 +148,7 @@ class ExpensesController:
                     date_end=self.date_end
                 )
                 
-                export_excel(filename, report_data)
+                export_excel(report_data, prev_month, filename)
                 self.view.show_message("Éxito", "Reporte exportado exitosamente")
         except Exception:
             self.view.show_message("Error", "No se pudo generar el archivo", "error")
