@@ -1,9 +1,10 @@
 from PyQt6.QtGui import QIcon
 from PyQt6.QtCore import Qt
 
+from controllers.dashboard.admin.dialog_controller import DialogController
 from services.users_service import UsersService
 from utils.builders import fill_table, add_row_to_table
-from controllers.dashboard.admin.dialog_controller import DialogController
+from utils.resources import resource_path
 
 class UsersController:
     def __init__(self, view):
@@ -11,7 +12,8 @@ class UsersController:
         self.service = UsersService()
         self.editable = False
         self.hidden_keys = ["id", "password"]
-        self.actions = [(QIcon("resource/edit.png"), self.handle_edit), (QIcon("resource/hide.png"), self.delete_user)]
+        self.actions = [(QIcon(str(resource_path("edit.png"))), self.handle_edit),
+                        (QIcon(str(resource_path("hide.png"))), self.delete_user)]
         
         self.setup_connections()
         self.load_users()

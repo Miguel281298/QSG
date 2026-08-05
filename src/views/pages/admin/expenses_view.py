@@ -25,7 +25,7 @@ class Expenses(QWidget):
             "btn_cancel": {"text": "Cancelar", "widget": QPushButton}
         }
         self.footer_config = {
-            "icons": {"width": 300, "height": 75, "path": "resource/icons.png"},
+            "icons": {"width": 300, "height": 75, "path": "icons.png"},
             "total": {"label": "Total de gastos", "widget": QLabel, "text": "$0.00", "class": "total-sales", "Spacing": 0, "Alignment": Qt.AlignmentFlag.AlignCenter},
             "btn_export": {"text": "Exportar Excel", "widget": QPushButton, "class": "btn-export"},
             "btn_graph": {"text": "Ver Gráfica", "widget": QPushButton, "class": "btn-graph"},
@@ -42,7 +42,7 @@ class Expenses(QWidget):
         main_layout.setContentsMargins(50, 10, 50, 15)
         main_layout.setSpacing(20)
         
-        logo = create_image(350, 130, "resource/logo.png")
+        logo = create_image(350, 130, "logo.png")
         main_layout.addWidget(logo)
         
         title = create_label("Historial de Gastos", "title-label")

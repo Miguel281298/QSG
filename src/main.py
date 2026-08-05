@@ -1,19 +1,18 @@
 import sys
 from PyQt6.QtWidgets import QApplication
+from PyQt6.QtGui import QIcon
 from controllers.app_controller import AppController
-from pathlib import Path
+from utils.resources import load_stylesheet, resource_path
 
 def main():
     app = QApplication(sys.argv)
+    app.setWindowIcon(QIcon(str(resource_path("logo.ico"))))
     try:
-        STYLE_PATH = Path(__file__).resolve().parent / "views" / "styles" / "light.qss"
-        with open(STYLE_PATH, "r") as file:
-            app.setStyleSheet(file.read())
-    except FileNotFoundError:
-        print("Advertencia: No se encontró el archivo de estilos QSS. Usando diseño nativo.")
+        app.setStyleSheet(load_stylesheet("light.qss"))
     except Exception as e:
         print(f"Error inesperado al cargar estilos: {e}")
-    
+        return
+
     controller = AppController()
     controller.show_login()
 

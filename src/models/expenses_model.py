@@ -28,8 +28,8 @@ def edit_expense_from_db(expense):
     with get_connection() as conn:
         try:
             cursor = conn.cursor()
-            query = """ UPDATE expenses SET name = ?, total = ? WHERE id = ? """
-            cursor.execute(query, (expense["name"], expense["total"], expense["id"]))
+            query = """ UPDATE expenses SET name = ?, total = ?, date = ? WHERE id = ? """
+            cursor.execute(query, (expense["name"], expense["total"], expense["date"], expense["id"]))
             conn.commit()
         except Exception:
             raise ValueError("No se pudo editar el gasto")

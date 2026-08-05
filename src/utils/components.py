@@ -1,12 +1,13 @@
 from PyQt6.QtWidgets import (QLabel, QPushButton, QLineEdit, QCheckBox, QToolButton, QComboBox, QSpinBox, QListView, QDateEdit)
-from PyQt6.QtGui import QIcon, QPixmap
+from PyQt6.QtGui import QIcon, QPixmap, QTextCharFormat
 from PyQt6.QtCore import QSize, Qt, QDate
 
 from .effects import *
+from utils.resources import resource_path
 
 def create_image(width, height, path):
     label = QLabel()
-    logo = QPixmap(path)
+    logo = QPixmap(str(resource_path(path)))
     label.setPixmap(logo.scaled(width, height, Qt.AspectRatioMode.KeepAspectRatio, 
                                  Qt.TransformationMode.SmoothTransformation))
     label.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -55,7 +56,7 @@ def create_spinbox(class_name):
 def create_nav_btn(text, icon_path, layout=None, button_group=None, checkable=True):
     btn = QToolButton()
     btn.setText(text)
-    btn.setIcon(QIcon(icon_path))
+    btn.setIcon(QIcon(str(resource_path(icon_path))))
     btn.setIconSize(QSize(100, 100))
     btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
     btn.setProperty("class", "btn-option")
@@ -76,14 +77,29 @@ def create_date_edit(year, month, day):
     date_edit = QDateEdit(QDate(year, month, day))
     date_edit.setCalendarPopup(True)
     date_edit.setCursor(Qt.CursorShape.PointingHandCursor)
-    
+
     calendar = date_edit.calendarWidget()
-    
+
+    last_selection_date = [None]
+
+    def update_selection__format(date):
+        if last_selection_date[0] is not None:
+            calendar.setDateTextFormat(last_selection_date[0], QTextCharFormat())
+
+        fmt = QTextCharFormat()
+        fmt.setBackground(QColor("#8f0011"))
+        fmt.setForeground(QColor("#ffffff"))
+        calendar.setDateTextFormat(date, fmt)
+        last_selection_date[0] = date
+
+    update_selection__format(date_edit.date())
+    calendar.clicked.connect(update_selection__format)
+
     prev_button = calendar.findChild(QToolButton, "qt_calendar_prevmonth")
-    prev_button.setIcon(QIcon(f"resource/left_arrow.png"))
+    prev_button.setIcon(QIcon(str(resource_path("left_arrow.png"))))
     prev_button.setIconSize(QSize(25, 20))
-    
+
     next_button = calendar.findChild(QToolButton, "qt_calendar_nextmonth")
-    next_button.setIcon(QIcon(f"resource/right_arrow.png"))
+    next_button.setIcon(QIcon(str(resource_path("right_arrow.png"))))
     next_button.setIconSize(QSize(25, 20))
     return date_edit

@@ -33,7 +33,7 @@ class SalesHistory(QWidget):
         main_layout.setContentsMargins(50, 10, 50, 15)
         main_layout.setSpacing(20)
         
-        logo = create_image(350, 130, "resource/logo.png")
+        logo = create_image(350, 130, "logo.png")
         main_layout.addWidget(logo)
         
         title = create_label("Historial de Ventas", "title-label")

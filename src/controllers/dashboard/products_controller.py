@@ -3,6 +3,7 @@ from PyQt6.QtCore import Qt
 
 from services.products_service import ProductsService
 from utils.builders import fill_table, add_row_to_table
+from utils.resources import resource_path
 
 class ProductsController:
     def __init__(self, view, on_product_cb=None, on_service_cb=None, on_membership_cb=None, on_member_cb=None):
@@ -15,9 +16,9 @@ class ProductsController:
         self.editable = False
         self.id = None
         self.hidden_keys = ["id", "status", "is_service", "from_service"]
-        self.edit_icon = QIcon("resource/edit.png")
-        self.hide_icon = QIcon("resource/hide.png")
-        self.show_icon = QIcon("resource/show.png")
+        self.edit_icon = QIcon(str(resource_path("edit.png")))
+        self.hide_icon = QIcon(str(resource_path("hide.png")))
+        self.show_icon = QIcon(str(resource_path("show.png")))
 
         self.setup_connections()
         self.load_combobox()
@@ -147,9 +148,11 @@ class ProductsController:
             self.view.product_fields["type"].setEnabled(False)
             self.view.product_fields["price"].setText(price)
             if self.id == 1 and hidden_data["from_service"] == 0:
+                self.view.product_fields["name"].setEnabled(False)
                 self.view.product_fields["quantity"].setText("N/A")
                 self.view.product_fields["quantity"].setEnabled(False)
             else:
+                self.view.product_fields["name"].setEnabled(True)
                 self.view.product_fields["quantity"].setText(quantity)
                 self.view.product_fields["quantity"].setEnabled(True)
 

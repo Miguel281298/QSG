@@ -3,6 +3,7 @@ from PyQt6.QtCore import Qt
 
 from services.members_service import MembersService
 from utils.builders import fill_table, add_row_to_table
+from utils.resources import resource_path
 
 class MembersController:
     def __init__(self, view, on_sale_cb=None, on_sale_history=None):
@@ -13,9 +14,9 @@ class MembersController:
         self.editable = False
         self.id = None
         self.change_service = None
-        self.edit_icon = QIcon("resource/edit.png")
-        self.hide_icon = QIcon("resource/hide.png")
-        self.show_icon = QIcon("resource/show.png")
+        self.edit_icon = QIcon(str(resource_path("edit.png")))
+        self.hide_icon = QIcon(str(resource_path("hide.png")))
+        self.show_icon = QIcon(str(resource_path("show.png")))
         self.hidden_keys = ["status", "service_active"]
 
         self.setup_connections()
@@ -77,7 +78,7 @@ class MembersController:
             self.view.member_fields["total"].setText("")
 
     def register_member(self):
-        try:
+        # try:
             name = self.view.member_fields["name"].text()
             lastname = self.view.member_fields["lastname"].text()
             service_data = self.view.member_fields["service"].currentData() if self.view.member_fields["service"].currentIndex() != 0 else None
@@ -91,18 +92,18 @@ class MembersController:
             }
             
             if not self.editable:
-                sale_id, member_id = self.service.register_membership(member)
+                sale_id, member = self.service.register_membership(member)
                 self.view.show_message("Éxito", "Miembro Registrado")
-                self.refresh_members_display(self.service.get_last_member(member_id))
+                self.refresh_members_display(member)
                 if self.on_sale_cb:
                     self.on_sale_cb(sale_id)
                 self.view.clean_member_fields()
             else:
                 self.edit_member(member)
-        except ValueError as e:
-            self.view.show_message("Datos Invalidos", str(e), "error")
-        except:
-            self.view.show_message("Error", "Ocurrio un error al procesar registro", "error")
+        # except ValueError as e:
+        #     self.view.show_message("Datos Invalidos", str(e), "error")
+        # except:
+        #     self.view.show_message("Error", "Ocurrio un error al procesar registro", "error")
     
     def handle_edit(self, row_index):
         try:

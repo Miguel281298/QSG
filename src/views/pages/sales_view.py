@@ -8,7 +8,7 @@ class Sales(QWidget):
     def __init__(self):
         super().__init__()
         self.membership_config = {
-            "member_id": {"label": "Matricula", "widget": QLineEdit, "placeholder": "Ingrese la matrícula", "validator": QIntValidator(0, 9999)},
+            "member_id": {"label": "Matricula", "widget": QLineEdit, "placeholder": "Ingrese la matrícula", "validator": QIntValidator(0, 99999)},
             "name": {"label": "Nombre", "widget": QLineEdit, "readonly": True, "placeholder": "Nombre"},
             "lastname": {"label": "Apellido", "widget": QLineEdit, "readonly": True, "placeholder": "Apellido"},
             "service": {"label": "Servicio", "widget": QLineEdit, "readonly": True, "placeholder": "Tipo de Servicio"},
@@ -36,7 +36,7 @@ class Sales(QWidget):
         main_layout.setContentsMargins(150, 10, 150, 15)
         main_layout.setSpacing(15)
         
-        logo = create_image(350, 130, "resource/logo.png")
+        logo = create_image(350, 130, "logo.png")
         main_layout.addWidget(logo)
         
         panels_layout = QHBoxLayout()
@@ -71,7 +71,7 @@ class Sales(QWidget):
 
         self.table_title = create_label("Ventas del Día", "title-label")
         table_section.addWidget(self.table_title)
-        self.sales_table = create_table(["Concepto", "Cantidad", "Precio", "Total"], 225)
+        self.sales_table = create_table(["Concepto", "Cantidad", "Precio", "Total"], 250)
         table_section.addWidget(self.sales_table)
         main_layout.addLayout(table_section)
         

@@ -33,9 +33,9 @@ class Admin(QMainWindow):
         self.nav_group.setExclusive(True)
         
         # Create navegation buttons
-        self.btn_users = create_nav_btn("Usuarios", "resource/users.png", side_layout, self.nav_group)
-        self.btn_history = create_nav_btn("Historial\nVentas", "resource/sales_history.png", side_layout, self.nav_group)
-        self.btn_expenses = create_nav_btn("Gastos", "resource/expenses.png", side_layout, self.nav_group)
+        self.btn_users = create_nav_btn("Usuarios", "users.png", side_layout, self.nav_group)
+        self.btn_history = create_nav_btn("Historial\nVentas", "sales_history.png", side_layout, self.nav_group)
+        self.btn_expenses = create_nav_btn("Gastos", "expenses.png", side_layout, self.nav_group)
 
         # ===== Stack Side Panel =====
         self.stack = QStackedWidget()

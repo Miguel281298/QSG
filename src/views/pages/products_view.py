@@ -33,7 +33,7 @@ class Products(QWidget):
         main_layout.setContentsMargins(150, 10, 150, 15)
         main_layout.setSpacing(20)
         
-        logo = create_image(350, 130, "resource/logo.png")
+        logo = create_image(350, 130, "logo.png")
         main_layout.addWidget(logo)
         
         self.title = create_label("Registro de Producto", "title-label")
@@ -80,7 +80,7 @@ class Products(QWidget):
                 field.setEnabled(True)
             if isinstance(field, QComboBox):
                 field.setCurrentIndex(0)
-                field.setEnabled(True)
+            field.setEnabled(True)
                 
     def edition_mode(self, kind):
         self.title.setText(f"Edición de {kind}")

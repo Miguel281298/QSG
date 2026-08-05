@@ -109,7 +109,7 @@ def edit_member_from_db(member, is_same_service):
         try:
             cursor = conn.cursor()
             
-            query = """ UPDATE members SET name = ?, lastname = ? WHERE id = ? """
+            query = """ UPDATE members SET name = ?, lastname = ?, is_active = 1 WHERE id = ? """
             cursor.execute(query, (member["name"], member["lastname"], member["id"]))
             
             if not is_same_service:

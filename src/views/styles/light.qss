@@ -222,7 +222,7 @@ QFrame#user-frame {
 }
 
 QFrame#search-frame {
-    max-width: 730px
+    max-width: 735px
 }
 
 QFrame#filter-frame {
@@ -361,10 +361,6 @@ QTableWidget {
     qproperty-alternatingRowColors: true;
     alternate-background-color: #ede7c4;
     outline: none;
-}
-
-QTableWidget::item:hover {
-    background-color: transparent;
 }
 
 QTableWidget::item:selected {

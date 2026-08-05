@@ -34,7 +34,7 @@ class Members(QWidget):
         main_layout.setContentsMargins(130, 10, 130, 15)
         main_layout.setSpacing(20)
         
-        logo = create_image(350, 130, "resource/logo.png")
+        logo = create_image(350, 130, "logo.png")
         main_layout.addWidget(logo)
         
         self.title = create_label("Registro de Miembro", "title-label")

@@ -322,7 +322,7 @@ class SalesController:
             self.view.show_message("Error", f"No se pudo procesar el cobro: {str(e)}", "error")
     
     def export_monthly_report(self):
-        date = QDate(2028,1,26)
+        date = QDate.currentDate()
         prev_month = date.addMonths(-1)
         file_path = get_report_file_path(prev_month)
         

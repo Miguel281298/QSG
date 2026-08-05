@@ -17,7 +17,7 @@ class LoginWindow(QWidget):
         main_layout.setContentsMargins(10, 5, 10, 10)
         main_layout.setSpacing(10)
 
-        logo = create_image(150, 80, "resource/logo.png")
+        logo = create_image(150, 80, "logo.png")
         main_layout.addWidget(logo)
 
         user_label = create_label("Usuario:", "form-label")

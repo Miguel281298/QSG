@@ -1,10 +1,18 @@
 from PyQt6.QtWidgets import (QFrame, QVBoxLayout, QHBoxLayout, QGridLayout, QPushButton, QComboBox, 
-                             QListView, QLineEdit, QSpinBox, QTableWidget, QHeaderView, QTableWidgetItem)
+                             QListView, QLineEdit, QSpinBox, QTableWidget, QHeaderView, QTableWidgetItem,
+                             QStyledItemDelegate, QStyle)
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QBrush
 
 from .components import *
 from .effects import *
+
+
+class NoHoverDelegate(QStyledItemDelegate):
+    def initStyleOption(self, option, index):
+        super().initStyleOption(option, index)
+        option.state &= ~QStyle.StateFlag.State_MouseOver
+
 
 def create_section(title, frame_name, config, fields):
     frame = QFrame()
@@ -145,7 +153,7 @@ def create_panels(shadow, frame_name, config, fields):
 def create_table(headers, height=300, resize_mode=QHeaderView.ResizeMode.Stretch):
     table = QTableWidget()
     table.setColumnCount(len(headers))
-    
+
     table.setHorizontalHeaderLabels(headers)
 
     table.horizontalHeader().setSectionResizeMode(resize_mode)
@@ -162,6 +170,7 @@ def create_table(headers, height=300, resize_mode=QHeaderView.ResizeMode.Stretch
     table.setIconSize(QSize(32, 32))
 
     table.setGraphicsEffect(gold_shadow())
+    table.setItemDelegate(NoHoverDelegate(table))
 
     return table
 
@@ -171,9 +180,10 @@ def insert_icon_to_table(icon):
     btn_edit.setIcon(icon)
     btn_edit.setIconSize(icon_size)
     btn_edit.setCursor(Qt.CursorShape.PointingHandCursor)
+    btn_edit.setFocusPolicy(Qt.FocusPolicy.NoFocus)
     btn_edit.setStyleSheet("border: none; background-color: transparent; ")
     return btn_edit
-    
+
 def fill_table(table, data_list, actions=None, row_colors=None, hidden_keys=None):
     table.setRowCount(0)
     actions = actions or []
@@ -198,6 +208,9 @@ def fill_table(table, data_list, actions=None, row_colors=None, hidden_keys=None
             item.setTextAlignment(Qt.AlignmentFlag.AlignCenter) 
             item.setBackground(row_color)
             item.setForeground(font_color)
+            
+            item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsSelectable)
+            
             table.setItem(row_idx, col_idx, item)
             
             if col_idx == 0 and hidden_keys:
@@ -218,8 +231,8 @@ def fill_table(table, data_list, actions=None, row_colors=None, hidden_keys=None
             btn.clicked.connect(lambda checked, r=row_idx, cb=callback: cb(r))
             table.setCellWidget(row_idx, current_col, btn)
     table.viewport().update()
-    
-        
+
+
 def add_row_to_table(table, row_data, row_idx, actions=None, row_color=None, hidden_keys=None):
     table.insertRow(row_idx)
     actions = actions or []
@@ -274,8 +287,8 @@ def create_footer(total_label):
 
     grid = QGridLayout()
     
-    icons_left = create_image(300, 75, "resource/icons.png")
-    icons_right = create_image(300, 75, "resource/icons.png")
+    icons_left = create_image(300, 75, "icons.png")
+    icons_right = create_image(300, 75, "icons.png")
     
     grid.addWidget(icons_left, 0, 0)
     grid.addWidget(total_label, 0, 1, Qt.AlignmentFlag.AlignCenter)

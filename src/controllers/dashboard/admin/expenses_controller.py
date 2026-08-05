@@ -7,7 +7,9 @@ from services.expenses_service import ExpensesService
 from services.report_service import ReportService
 
 from utils.builders import fill_table
+from utils.components import create_date_edit
 from utils.reports import export_excel
+from utils.resources import resource_path
 from views.pages.admin.graph_view import GraphDialog
 
 class ExpensesController:
@@ -15,7 +17,9 @@ class ExpensesController:
         self.view = view
         self.service = ExpensesService()
         self.hidden_keys = ["id"]
-        self.actions = [(QIcon("resource/edit.png"), self.handle_edit)]
+        self.actions = [(QIcon(str(resource_path("edit.png"))), self.handle_edit)]
+        self.editable = False
+        
         self.setup_connections()
         self.load_combobox()
         self.filter_expenses()
@@ -69,7 +73,7 @@ class ExpensesController:
                 self.service.register_expense(expense)
                 self.view.show_message("Éxito", "Registrado Exitosamente")
                 if self.date_start <= date <= self.date_end:
-                    self.refresh_expenses_display(expense["total"])
+                    self.refresh_expenses_display()
                 self.load_combobox()
                 self.view.clean_expense_fields()
             else: 
@@ -90,8 +94,14 @@ class ExpensesController:
             concept = table.item(row_index, 1).text()
             index = self.view.expense_fields["expenses"].findText(concept)
             price = table.item(row_index, 2).text().replace("$", "").strip()
+            
+            qdate = QDate.fromString(date, "yyyy-MM-dd")
 
-            self.view.expense_fields["date"].setDate(QDate.fromString(date, "yyyy-MM-dd"))
+            if qdate.isValid():
+                date_edit_widget = self.view.expense_fields["date"]
+                date_edit_widget.setDate(qdate)
+                                
+            # self.view.expense_fields["date"].setDate(date)
             self.view.expense_fields["expenses"].setCurrentIndex(index)
             self.view.expense_fields["total"].setText(price)
 
@@ -111,7 +121,7 @@ class ExpensesController:
             
             if action:
                 self.service.register_expense(expense, self.editable)
-                self.refresh_expenses_display(expense["total"])
+                self.refresh_expenses_display()
                 self.view.show_message("Éxito", "Gasto Actualizado")
                 self.view.registration_mode()
                 self.view.clean_expense_fields()
@@ -122,11 +132,12 @@ class ExpensesController:
         except Exception as e:
             self.view.show_message("Error", f"No se pudo editar el gasto {str(e)}", "error")
     
-    def refresh_expenses_display(self, total_last_expense):
+    def refresh_expenses_display(self):
         self.view.clean_expense_fields()
         self.filter_expenses()
-        self.total_expenses += total_last_expense
-        self.view.update_total(self.total_expenses)
+        self.editable = False
+        # self.total_expenses += total_last_expense
+        # self.view.update_total(self.total_expenses)
     
     def cancel(self):
         self.editable = False
