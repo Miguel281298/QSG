@@ -80,20 +80,24 @@ def create_date_edit(year, month, day):
 
     calendar = date_edit.calendarWidget()
 
-    last_selection_date = [None]
+    state = {"last_date": None}
 
-    def update_selection__format(date):
-        if last_selection_date[0] is not None:
-            calendar.setDateTextFormat(last_selection_date[0], QTextCharFormat())
+    def update_selection_format(date):
+        cal = date_edit.calendarWidget()
+        if not cal:
+            return
+
+        if state["last_date"] is not None:
+            cal.setDateTextFormat(state["last_date"], QTextCharFormat())
 
         fmt = QTextCharFormat()
         fmt.setBackground(QColor("#8f0011"))
         fmt.setForeground(QColor("#ffffff"))
-        calendar.setDateTextFormat(date, fmt)
-        last_selection_date[0] = date
+        cal.setDateTextFormat(date, fmt)
+        state["last_date"] = date
 
-    update_selection__format(date_edit.date())
-    calendar.clicked.connect(update_selection__format)
+    update_selection_format(date_edit.date())
+    date_edit.userDateChanged.connect(update_selection_format)
 
     prev_button = calendar.findChild(QToolButton, "qt_calendar_prevmonth")
     prev_button.setIcon(QIcon(str(resource_path("left_arrow.png"))))

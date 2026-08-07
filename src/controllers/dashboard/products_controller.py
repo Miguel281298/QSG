@@ -167,29 +167,40 @@ class ProductsController:
             if not item:
                 raise ValueError("Fila vacia o no seleccionada")
             
-            item = item.data(Qt.ItemDataRole.UserRole)
-            if item["id"] == 1 and not item["from_service"]:
+            item_data = item.data(Qt.ItemDataRole.UserRole)
+            if item_data["id"] == 1 and not item_data["from_service"]:
                 self.view.show_message("Informacion", "Este producto no puede ser ocultado")
                 return
             
-            new_status = 0 if item["status"] == 1 else 1
-            if item["is_service"] == 0 and not item["from_service"]:
-                success = self.service.update_product_status(item["id"], new_status)
+            new_status = 0 if item_data["status"] == 1 else 1
+            if item_data["is_service"] == 0 and not item_data["from_service"]:
+                success = self.service.update_product_status(item_data["id"], new_status)
             else:
-                success = self.service.update_service_status(item["id"], new_status)
+                success = self.service.update_service_status(item_data["id"], new_status)
             
             if success:
+                item_data["status"] = new_status
+                item.setData(Qt.ItemDataRole.UserRole, item_data)
+                
+                status_icons = {1: self.hide_icon, 0: self.show_icon}
+                new_icon = status_icons[new_status]
+                
+                last_col = self.view.products_table.columnCount() - 1
+                btn = self.view.products_table.cellWidget(row_index, last_col)
+                if btn:
+                    btn.setIcon(new_icon)
+                
                 msg = "Elemento Ocultado" if new_status == 0 else "Elemento Activado"
                 self.view.show_message("Informacion", msg)
-                self.load_table()
+                
                 if self.on_product_cb:
                     self.on_product_cb()
                 if self.on_service_cb and self.on_member_cb:
                     self.on_service_cb()
                     self.on_member_cb()
-                
+                self.search_product()
         except Exception as e:
-            self.view.show_message("Error", str(e), "error")
+            self.view.show_message("Error", f"No se pudo ocultar el producto {str(e)}", "error")
 
     def edition(self, item, empty=False):
         try:

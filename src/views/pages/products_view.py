@@ -54,7 +54,7 @@ class Products(QWidget):
         table_section.addWidget(create_search_section("search-frame", self.search_config, self.search_fields))
         
         self.products_table = create_table(
-            ["Tipo", "Nombre", "Precio", "Stock / Cantidad", "Editar", "Desactivar"],
+            ["Tipo", "Nombre", "Precio", "Stock / Días", "Editar", "Desactivar"],
             resize_mode=QHeaderView.ResizeMode.ResizeToContents)
         header = self.products_table.horizontalHeader()
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)

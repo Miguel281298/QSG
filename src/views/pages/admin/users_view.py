@@ -1,4 +1,6 @@
 from PyQt6.QtWidgets import (QWidget, QLineEdit, QPushButton, QMessageBox, QVBoxLayout, QHBoxLayout)
+from PyQt6.QtGui import QRegularExpressionValidator
+from PyQt6.QtCore import QRegularExpression
 
 from utils.builders import *
 
@@ -6,8 +8,10 @@ class Users(QWidget):
     def __init__(self):
         super().__init__()  
         self.user_config = {
-            "username": {"label": "Usuario", "widget": QLineEdit, "placeholder": "Ingrese el usuario"},
-            "password": {"label": "Password", "widget": QLineEdit, "placeholder": "Mín. 6 caracteres"},
+            "username": {"label": "Usuario", "widget": QLineEdit, "placeholder": "Ingrese el usuario",
+                         "validator": QRegularExpressionValidator(QRegularExpression(r"^[a-zA-Z0-9_\-\.]+$"))},
+            "password": {"label": "Password", "widget": QLineEdit, "placeholder": "Mín. 6 caracteres",
+                         "validator": QRegularExpressionValidator(QRegularExpression(r"^[a-zA-Z0-9_\-\.]+$"))},
             "confirm": {"label": "Confirmación", "widget": QLineEdit, "placeholder": "Confirmar contraseña"},
             "btn_register": {"text": "Registrar", "widget": QPushButton},
             "btn_cancel": {"text": "Cancelar", "widget": QPushButton}

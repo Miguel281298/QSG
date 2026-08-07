@@ -83,7 +83,10 @@ def register_membership_from_db(member, editable, days_remaining=None):
             days_duration = duration.get(member["duration_service"], relativedelta(days=member["duration_service"]))
             date_end = date_start + days_duration
             
-            hour = time.strftime("%I:%M %p")
+            now = datetime.now()
+            hour = time.strftime("%I:%M")
+            period = "AM" if now.hour < 12 else "PM"
+            hour = f"{hour} {period}"
                 
             query = """ INSERT INTO sales (date, hour, total) VALUES (?, ?, ?) """
             cursor.execute(query, (date.today(), hour, member["price_service"]))

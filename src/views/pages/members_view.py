@@ -134,10 +134,11 @@ class Members(QWidget):
                 item.setBackground(row_color)
                 item.setForeground(font_color)
         
-        column_icon = len(values)
-        icon_item = self.members_table.item(row_index, column_icon)
-        if icon_item:
-            icon_item.setBackground(row_color)
+        column_icon = [len(values), len(values) + 1]
+        for col in column_icon:
+            icon_item = self.members_table.item(row_index, col)
+            if icon_item:
+                icon_item.setBackground(row_color)
     
     def search_member(self, text, show_all=False):
         search_text = text.lower()

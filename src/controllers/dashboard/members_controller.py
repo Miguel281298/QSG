@@ -47,7 +47,6 @@ class MembersController:
             self.view.show_message("Error", "No se pudieron cargar los servicios", "error")
 
     def load_members(self):
-        self.cancel()
         try:
             members_data = self.service.get_all_members()
             data = []
@@ -78,7 +77,7 @@ class MembersController:
             self.view.member_fields["total"].setText("")
 
     def register_member(self):
-        # try:
+        try:
             name = self.view.member_fields["name"].text()
             lastname = self.view.member_fields["lastname"].text()
             service_data = self.view.member_fields["service"].currentData() if self.view.member_fields["service"].currentIndex() != 0 else None
@@ -100,10 +99,10 @@ class MembersController:
                 self.view.clean_member_fields()
             else:
                 self.edit_member(member)
-        # except ValueError as e:
-        #     self.view.show_message("Datos Invalidos", str(e), "error")
-        # except:
-        #     self.view.show_message("Error", "Ocurrio un error al procesar registro", "error")
+        except ValueError as e:
+            self.view.show_message("Datos Invalidos", str(e), "error")
+        except:
+            self.view.show_message("Error", "Ocurrio un error al procesar registro", "error")
     
     def handle_edit(self, row_index):
         try:
@@ -175,19 +174,32 @@ class MembersController:
             if not item:
                 raise ValueError("Fila vacia o no seleccionada")
             
-            item = item.data(Qt.ItemDataRole.UserRole)
-            member_id = self.view.members_table.item(row_index, 0).text()
+            item_data = item.data(Qt.ItemDataRole.UserRole)
+            member_id = item.text()
             
-            new_status = 0 if item["status"] == 1 else 1
+            new_status = 0 if item_data["status"] == 1 else 1
             success = self.service.update_member_status(member_id, new_status)
             
             if success:
+                item_data["status"] = new_status
+                item.setData(Qt.ItemDataRole.UserRole, item_data)
+                
+                status_icons = {
+                    1: self.hide_icon,
+                    0: self.show_icon
+                }
+                new_icon = status_icons[new_status]
+                last_col = self.view.members_table.columnCount() - 1
+                
+                btn = self.view.members_table.cellWidget(row_index, last_col)
+                if btn:
+                    btn.setIcon(new_icon)
+                
                 msg = "Miembro Ocultado" if new_status == 0 else "Miembro Activado"
                 self.view.show_message("Informacion", msg)
-                self.load_table()
-                
+                self.search_member()
         except Exception as e:
-            self.view.show_message("Error", str(e), "error")
+                self.view.show_message("Error", str(e), "error")
     
     def refresh_members_display(self, last_member):
         try:
